@@ -169,6 +169,9 @@ playwright/.cache/
 !.sdd/steering/
 .sdd/steering/*
 !.sdd/steering/*.md
+!.sdd/security/
+.sdd/security/*
+!.sdd/security/reviewed-decisions.md
 .specify/
 .serena/
 
