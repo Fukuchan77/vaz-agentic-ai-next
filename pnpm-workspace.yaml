@@ -52,23 +52,23 @@ pmOnFail: ignore
 #   resolves 4.3.2, not back down to 4.3.0) and re-running `pnpm audit --audit-level=moderate`
 #   clean.
 
-# Audit ignores (GHSA ids). Unlike the retired overrides above, these two have NO
-# non-breaking fix: the patched lines (minimatch >=11.0.1, glob >=14.0.2) are major
-# jumps over what the pinning parents accept (rimraf@5 -> glob@10 -> minimatch@9;
-# @redocly/openapi-core@1.34.22 -> minimatch@5.1.9), and forcing them with an override
-# would break those CJS callers. Recorded 2026-11-01; retire each when its condition holds
-# (clear the entry, re-resolve, `pnpm audit --audit-level=moderate` stays clean):
-# - GHSA-3g3m-2fjr-6pw4 (glob AbortSignal bypass): reachable only via
-#   inngest > @opentelemetry/auto-instrumentations-node > resource-detector-gcp >
-#   gcp-metadata > gaxios@7 > rimraf@5 > glob@10. No AbortSignal is passed there.
-#   Retire when gaxios drops rimraf (gaxios 8 / gcp-metadata >=8.3.1) in the resolved tree.
-# - GHSA-g3hv-75wg-m249 (minimatch globparts DoS): same chain above, plus dev-only
-#   openapi-typescript > @redocly/openapi-core (codegen over our own committed specs).
-#   Retire when @redocly/openapi-core moves off minimatch 5.x, or the glob chain above is gone.
-auditConfig:
-  ignoreGhsas:
-    - GHSA-3g3m-2fjr-6pw4
-    - GHSA-g3hv-75wg-m249
+# Override (2026-12-02): minimatch GHSA-c859-jr93-m5j4 (`minimatch.escape()` output
+# differs from the literal input; vulnerable >=7.4.0 <=11.0.7, patched 11.0.8). Only the
+# worker-side chain inngest > ... > gaxios@7 > rimraf@5 > glob@10 > minimatch@9 is in range
+# (the @redocly/openapi-core minimatch@5 is below 7.4.0). Forcing minimatch 11 under glob@10
+# is NOT safe: glob@10 then silently returns no matches (verified: `globSync("*.yaml")` -> []).
+# So the override moves glob itself to 14.x, which depends on minimatch 11. Scoped to rimraf@5
+# so nothing else moves; rimraf's glob mode was checked to still delete `d/*` with glob 14.
+# Retire when rimraf@5 / glob@10 leave the resolved tree (gaxios >= 8 drops rimraf), then
+# clear the entry, re-resolve and re-run `pnpm audit --audit-level=moderate`.
+overrides:
+  "rimraf@5>glob": 14.0.7
+
+# Audit ignores retired 2026-12-02: GHSA-3g3m-2fjr-6pw4 (glob) and GHSA-g3hv-75wg-m249
+# (minimatch) were ignored from 2026-11-01 because no non-breaking fix existed. With the
+# rimraf@5>glob override above (glob 14.0.7 / minimatch 11.0.8) and minimatch 5.1.9 under
+# @redocly/openapi-core, `pnpm audit --audit-level=moderate` reports no vulnerabilities with
+# the ignore list empty, so the `auditConfig.ignoreGhsas` block is removed.
 
 # pnpm blocks dependency install/postinstall scripts by default.
 # allowBuilds (pnpm 12) records the audited decision explicitly (false = deny):
