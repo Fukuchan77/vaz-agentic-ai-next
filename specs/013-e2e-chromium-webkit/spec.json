@@ -1,0 +1,17 @@
+{
+	"feature_name": "013-e2e-chromium-webkit",
+	"language": "ja",
+	"phase": "implementation-complete",
+	"created_at": "2026-12-02T21:00:00+0900",
+	"updated_at": "2026-12-02T21:00:00+0900",
+	"project_description": "Playwright E2E のブラウザを Chromium と WebKit(Safari)の 2 系に絞り、Firefox を外す。",
+	"source_documents": {
+		"origin": "承認者 GitHub アカウント `Fukuchan77` の依頼(クラウドでの pre-push の Firefox E2E 迂回を解消する)",
+		"governance": [".sdd/memory/constitution.md", "specs/011-node-26-runtime-upgrade/spec.md"]
+	},
+	"approvals": {
+		"requirements": { "generated": true, "approved": false },
+		"design": { "generated": true, "approved": false },
+		"tasks": { "generated": true, "approved": false }
+	}
+}

@@ -58,8 +58,8 @@ jobs:
   # (pre-push owns the full E2E suite, including the real Ollama chat round-trip
   # — see .githooks/pre-push and README's CI section). This job deliberately does
   # NOT try to reproduce that: no Postgres/Redis/Ollama service containers, no
-  # ANTHROPIC_API_KEY, chromium only (not the firefox+chromium matrix pre-push
-  # runs) — the specs that need real infra/secrets (`chat-anthropic.spec.ts` /
+  # ANTHROPIC_API_KEY, chromium + webkit (the same matrix pre-push runs) — the
+  # specs that need real infra/secrets (`chat-anthropic.spec.ts` /
   # `chat-ollama.spec.ts` / `locator-citation.spec.ts`) self-skip via their own
   # `test.skip(...)` guards, same as they do for a developer running
   # `test:e2e` without that infra locally. What this job DOES cover for real:
@@ -80,19 +80,19 @@ jobs:
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Install Playwright browsers (chromium only)
-        run: pnpm exec playwright install --with-deps chromium
+      - name: Install Playwright browsers (chromium + webkit)
+        run: pnpm exec playwright install --with-deps chromium webkit
 
       - name: Build web app
         run: mise run build
 
-      - name: E2E (chromium)
+      - name: E2E (chromium + webkit)
         # X-3: --reporter=list for human-readable CI logs, json to a file so the
         # next step can assert a non-empty run instead of trusting a green exit
         # code alone (a 0-test collection is Playwright's own hard failure, but
         # an all-skipped run — every infra-gated spec above self-skipping at
         # once — would otherwise still exit 0 and look identical to a real pass).
-        run: pnpm exec playwright test --project=chromium --reporter=list,json
+        run: pnpm exec playwright test --project=chromium --project=webkit --reporter=list,json
         env:
           PLAYWRIGHT_JSON_OUTPUT_NAME: playwright-report.json
 

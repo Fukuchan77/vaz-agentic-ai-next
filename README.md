@@ -24,7 +24,7 @@ By eliminating boilerplate optimization via the React Compiler and leveraging a 
 | Language                 | [TypeScript 7](https://www.typescriptlang.org)                                                                                                 |
 | Lint / Format            | [Biome 2.5+](https://biomejs.dev)                                                                                                              |
 | Unit testing             | [Vitest 5](https://vitest.dev) + [Testing Library](https://testing-library.com)                                                                |
-| E2E testing              | [Playwright](https://playwright.dev) (Chromium / Firefox)                                                                                      |
+| E2E testing              | [Playwright](https://playwright.dev) (Chromium / WebKit)                                                                                             |
 | UI components            | [shadcn/ui](https://ui.shadcn.com) + [Tailwind CSS v4](https://tailwindcss.com) (Carbon retired in spec 009, [ADR-0008](docs/adr/0008-ui-component-standard.md)) |
 | Database                 | [PostgreSQL](https://www.postgresql.org) + [pgvector](https://github.com/pgvector/pgvector) via [Drizzle ORM](https://orm.drizzle.team)        |
 | Durable workflow engine  | [Inngest](https://www.inngest.com) (self-hosted, drives `apps/worker`)                                                                          |
@@ -148,7 +148,7 @@ services/api/      # Standalone Python agent API lane with an independent qualit
 - **pre-push** — Playwright E2E; if a local Ollama is detected, it automatically runs with
   `AI_PROVIDER=ollama`, including a real chat round-trip against the local LLM
 
-Bypass in an emergency with `--no-verify`. CI still runs the infrastructure-free Chromium
+Bypass in an emergency with `--no-verify`. CI still runs the infrastructure-free Chromium + WebKit
 E2E lane, but the local-Ollama real chat round-trip runs only from the pre-push hook;
 `--no-verify` skips that live-model coverage.
 
@@ -174,7 +174,7 @@ anything that calls a real model is manual or opt-in.
   status check and fails if any of the five jobs fails. `worker-image` builds
   `apps/worker/Dockerfile` and imports every worker module inside the image
   (`mise run worker:image`, needs Docker; no live Postgres/Redis/Inngest run). `bundle-size` builds `apps/web` and runs `size-limit`
-  against `.size-limit.json`. The `e2e` job runs Chromium-only without infra; the local-Ollama
+  against `.size-limit.json`. The `e2e` job runs Chromium + WebKit without infra; the local-Ollama
   chat round-trip stays with the pre-push hook
 - **python** (`main` + PR) — `services/agent`'s `mise run py:check`; path-filtered to only
   run when `services/agent/**` changes
@@ -281,7 +281,7 @@ Ollama は `granite4.2:latest` を汎用の既定値とし、リソース制約�
 - **pre-commit** — lint/format(biome)→ 型チェック(全ワークスペース)→ 単体テスト → `pnpm audit` → モデル ID ハードコード検出ゲート(`scripts/forbid-model-ids.sh`)
 - **pre-push** — Playwright E2E。ローカルで Ollama を検出すると自動的に `AI_PROVIDER=ollama` で実行し、ローカル LLM とのチャット実往復テストも走ります
 
-緊急時は `--no-verify` でスキップできます。CI ではインフラ不要の Chromium E2E が実行されますが、ローカル Ollama との実往復は pre-push フックだけが担当するため、`--no-verify` するとその実モデル検証は省略されます。
+緊急時は `--no-verify` でスキップできます。CI ではインフラ不要の Chromium + WebKit E2E が実行されますが、ローカル Ollama との実往復は pre-push フックだけが担当するため、`--no-verify` するとその実モデル検証は省略されます。
 
 ### サプライチェーン対策
 
@@ -297,7 +297,7 @@ Ollama は `granite4.2:latest` を汎用の既定値とし、リソース制約�
 ランナー使用量を抑えるため、GitHub Actions は **`main` への push と pull request** でのみ発火します(作業ブランチへの中間 push では走りません。ローカルの git フックが一次防衛線です)。実モデルを叩くワークフローは手動 / opt-in です。
 
 - `lint`(`main`+PR)— モデル ID ゲート→biome→tsc
-- `tests`(`main`+PR)— `unit`・`audit`・`e2e`・`bundle-size`・`worker-image` を独立実行し、5 ジョブのいずれかが失敗すると唯一の必須ステータス `gate` が失敗します。`worker-image` は worker の Docker イメージをビルドし、イメージ内で全 worker モジュールの読み込みを確認します(`mise run worker:image`、Docker が必要。実 Postgres/Redis/Inngest での起動は対象外)。`bundle-size` は JS 420 kB / CSS 4.0 kB(brotli)を検査し、`e2e` はインフラなしの Chromium のみです。ローカル Ollama との実往復は pre-push フックが担当します
+- `tests`(`main`+PR)— `unit`・`audit`・`e2e`・`bundle-size`・`worker-image` を独立実行し、5 ジョブのいずれかが失敗すると唯一の必須ステータス `gate` が失敗します。`worker-image` は worker の Docker イメージをビルドし、イメージ内で全 worker モジュールの読み込みを確認します(`mise run worker:image`、Docker が必要。実 Postgres/Redis/Inngest での起動は対象外)。`bundle-size` は JS 420 kB / CSS 4.0 kB(brotli)を検査し、`e2e` はインフラなしの Chromium + WebKitです。ローカル Ollama との実往復は pre-push フックが担当します
 - `python`(`main`+PR)— `services/agent/**` の変更時のみ path-filter 発火
 - `api`(`main`+PR)— `services/api/**` の変更時に `mise run api:check` と Redis live lane を path-filter 実行
 - `security-daily`(`cron "0 17 * * *"` + 手動)— 日次のスケジュール実行。pnpm・`services/agent`・`services/api` の 3 依存レーンを別ジョブで監査し、full-history gitleaks も実行します。コミットが無い日でも新規アドバイザリや検出ルール追加を検知します

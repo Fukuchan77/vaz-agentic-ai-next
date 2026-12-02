@@ -263,3 +263,25 @@ describe("worker image gate (spec 012)", () => {
 		expect(script).toContain("all-loaded $expected");
 	});
 });
+
+/**
+ * Spec 013: the E2E browser matrix is Chromium + WebKit, and the local pre-push gate and the CI
+ * `e2e` job must stay on the same matrix. Firefox was dropped (it cannot start in the cloud
+ * sandbox and crashed under Playwright 1.65 axe runs); nothing may re-add it silently.
+ */
+describe("E2E browser matrix (spec 013)", () => {
+	test("playwright.config.ts declares exactly chromium and webkit", async () => {
+		const source = await readFile(new URL("../../playwright.config.ts", import.meta.url), "utf8");
+		const names = [...source.matchAll(/name:\s*"([^"]+)"/g)].map((m) => m[1]);
+		expect(names).toEqual(["chromium", "webkit"]);
+		expect(source).not.toMatch(/Desktop Firefox/);
+	});
+
+	test("the CI e2e job installs and runs both browsers", async () => {
+		const doc = parse(await readFile(new URL("tests.yml", WORKFLOWS_DIR), "utf8")) as WorkflowDoc;
+		const runs = (doc.jobs?.e2e?.steps ?? []).map((step) => step.run ?? "").join("\n");
+		expect(runs).toContain("playwright install --with-deps chromium webkit");
+		expect(runs).toContain("--project=chromium --project=webkit");
+		expect(runs).not.toMatch(/firefox/i);
+	});
+});

@@ -12,7 +12,7 @@
 #
 # This hook is the fuller of the two E2E gates — tests.yml's `e2e` job (X-14) runs
 # a partial CI-side safety net (chromium only, no infra-gated specs), but only this
-# hook covers the full chromium+firefox matrix and the real Ollama round-trip.
+# hook covers the full chromium+webkit matrix and the real Ollama round-trip.
 # `--no-verify` skips this hook, leaving only that partial CI safety net.
 #
 # The services/api leg runs first because it consumes git's pre-push stdin (the
