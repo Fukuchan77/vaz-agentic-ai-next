@@ -57,6 +57,13 @@ description = "Run unit tests with coverage"
 run = "pnpm exec size-limit"
 description = "Check apps/web client bundle size against .size-limit.json (requires build)"
 
+# Builds apps/worker/Dockerfile and imports every worker module inside the image (spec 012).
+# Needs a running Docker daemon; not part of `check` (which never builds images). CI runs
+# it as tests.yml's `worker-image` job.
+[tasks."worker:image"]
+run = "scripts/verify-worker-image.sh"
+description = "Build the worker image and load every worker module in it (requires Docker)"
+
 # --- E2E: uses the root playwright.config.ts (webServer is scoped with --filter) ---
 [tasks."test:e2e"]
 run = "pnpm exec playwright test"
