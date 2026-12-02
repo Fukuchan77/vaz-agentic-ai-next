@@ -170,8 +170,10 @@ anything that calls a real model is manual or opt-in.
 
 - **lint** (`main` + PR) — hardcoded-model-ID gate → `biome check` → `tsc --noEmit`
 - **tests** (`main` + PR) — `unit` (`vitest run --coverage`), `audit` (`pnpm audit`),
-  `e2e`, and `bundle-size` run independently; `gate` is the single required status check and
-  fails if any of the four jobs fails. `bundle-size` builds `apps/web` and runs `size-limit`
+  `e2e`, `bundle-size`, and `worker-image` run independently; `gate` is the single required
+  status check and fails if any of the five jobs fails. `worker-image` builds
+  `apps/worker/Dockerfile` and imports every worker module inside the image
+  (`mise run worker:image`, needs Docker; no live Postgres/Redis/Inngest run). `bundle-size` builds `apps/web` and runs `size-limit`
   against `.size-limit.json`. The `e2e` job runs Chromium-only without infra; the local-Ollama
   chat round-trip stays with the pre-push hook
 - **python** (`main` + PR) — `services/agent`'s `mise run py:check`; path-filtered to only
@@ -295,7 +297,7 @@ Ollama は `granite4.2:latest` を汎用の既定値とし、リソース制約�
 ランナー使用量を抑えるため、GitHub Actions は **`main` への push と pull request** でのみ発火します(作業ブランチへの中間 push では走りません。ローカルの git フックが一次防衛線です)。実モデルを叩くワークフローは手動 / opt-in です。
 
 - `lint`(`main`+PR)— モデル ID ゲート→biome→tsc
-- `tests`(`main`+PR)— `unit`・`audit`・`e2e`・`bundle-size` を独立実行し、4 ジョブのいずれかが失敗すると唯一の必須ステータス `gate` が失敗します。`bundle-size` は JS 420 kB / CSS 4.0 kB(brotli)を検査し、`e2e` はインフラなしの Chromium のみです。ローカル Ollama との実往復は pre-push フックが担当します
+- `tests`(`main`+PR)— `unit`・`audit`・`e2e`・`bundle-size`・`worker-image` を独立実行し、5 ジョブのいずれかが失敗すると唯一の必須ステータス `gate` が失敗します。`worker-image` は worker の Docker イメージをビルドし、イメージ内で全 worker モジュールの読み込みを確認します(`mise run worker:image`、Docker が必要。実 Postgres/Redis/Inngest での起動は対象外)。`bundle-size` は JS 420 kB / CSS 4.0 kB(brotli)を検査し、`e2e` はインフラなしの Chromium のみです。ローカル Ollama との実往復は pre-push フックが担当します
 - `python`(`main`+PR)— `services/agent/**` の変更時のみ path-filter 発火
 - `api`(`main`+PR)— `services/api/**` の変更時に `mise run api:check` と Redis live lane を path-filter 実行
 - `security-daily`(`cron "0 17 * * *"` + 手動)— 日次のスケジュール実行。pnpm・`services/agent`・`services/api` の 3 依存レーンを別ジョブで監査し、full-history gitleaks も実行します。コミットが無い日でも新規アドバイザリや検出ルール追加を検知します

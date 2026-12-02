@@ -1,0 +1,17 @@
+{
+	"feature_name": "012-worker-image-ci-gate",
+	"language": "ja",
+	"phase": "implementation-complete",
+	"created_at": "2026-12-02T20:00:00+0900",
+	"updated_at": "2026-12-02T20:00:00+0900",
+	"project_description": "worker の Docker イメージをビルドし、イメージ内で全 worker モジュールの読み込みを確認する CI ジョブを tests.yml に追加する。",
+	"source_documents": {
+		"origin": "specs/011-node-26-runtime-upgrade/spec.md (Out of Scope / Future Work, R6.4・R6.5)",
+		"governance": [".sdd/memory/constitution.md", "docs/adr/0010-worker-typescript-loader.md"]
+	},
+	"approvals": {
+		"requirements": { "generated": true, "approved": false },
+		"design": { "generated": true, "approved": false },
+		"tasks": { "generated": true, "approved": false }
+	}
+}

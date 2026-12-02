@@ -219,3 +219,47 @@ describe("security-daily covers every audit lane", () => {
 		expect(uncovered).toEqual([]);
 	});
 });
+
+/**
+ * Worker image gate (spec 012).
+ *
+ * Nothing in `mise run check` builds `apps/worker/Dockerfile`, so the `worker-image` job in
+ * `tests.yml` is the only thing that does. Two ways it can silently stop guarding: the job
+ * (or its script call) is dropped, or it stays but `gate` — the sole required status check —
+ * stops depending on it, so a red image build no longer blocks a merge. Both are pinned here.
+ */
+describe("worker image gate (spec 012)", () => {
+	const TESTS_WORKFLOW = new URL("tests.yml", WORKFLOWS_DIR);
+
+	test("tests.yml builds the image through the verify script", async () => {
+		const doc = parse(await readFile(TESTS_WORKFLOW, "utf8")) as WorkflowDoc;
+		const job = doc.jobs?.["worker-image"];
+		expect(job, "tests.yml has no `worker-image` job").toBeDefined();
+
+		const runs = (job?.steps ?? []).map((step) => step.run ?? "");
+		expect(runs.some((run) => run.includes("scripts/verify-worker-image.sh"))).toBe(true);
+	});
+
+	test("`gate` depends on worker-image and checks its result", async () => {
+		const text = await readFile(TESTS_WORKFLOW, "utf8");
+		const doc = parse(text) as WorkflowDoc & {
+			jobs?: Record<string, { needs?: string[]; steps?: WorkflowStep[] }>;
+		};
+		const gate = doc.jobs?.gate;
+		expect(gate?.needs).toContain("worker-image");
+		const gateRun = (gate?.steps ?? []).map((step) => step.run ?? "").join("\n");
+		expect(gateRun).toContain("needs.worker-image.result");
+	});
+
+	test("the verify script builds the Dockerfile and asserts a non-empty module count", async () => {
+		const script = await readFile(
+			new URL("../../scripts/verify-worker-image.sh", import.meta.url),
+			"utf8",
+		);
+		expect(script).toContain("docker build -f apps/worker/Dockerfile");
+		expect(script).toContain("--throw-deprecation");
+		// Anti-false-green: it must refuse an empty module set and compare counts.
+		expect(script).toContain('"$expected" -eq 0');
+		expect(script).toContain("all-loaded $expected");
+	});
+});

@@ -144,13 +144,30 @@ jobs:
       - name: Bundle Size Check
         run: mise run size
 
+  # Spec 012: nothing else in CI builds apps/worker/Dockerfile or loads the worker
+  # through its hand-written TypeScript loader (ADR-0010), so a loader / pin / dependency
+  # regression stays invisible until a deploy. This job builds the image and imports every
+  # worker module inside the runtime image (`scripts/verify-worker-image.sh`). It needs only
+  # Docker (preinstalled on ubuntu-latest): no mise/pnpm on the host, because the Dockerfile
+  # installs its own pinned toolchain — which is exactly what is under test. It does not
+  # start the worker or connect to Postgres/Redis/Inngest.
+  worker-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Build worker image and load every worker module
+        run: scripts/verify-worker-image.sh
+
   # Sole required status check (branch protection targets this job, not the
-  # individual jobs above) so `unit`/`audit`/`e2e` can stay independent and
+  # individual jobs above) so `unit`/`audit`/`e2e`/`worker-image` can stay independent and
   # visible even when one of them fails.
   gate:
     runs-on: ubuntu-latest
     timeout-minutes: 2
-    needs: [unit, audit, e2e, bundle-size]
+    needs: [unit, audit, e2e, bundle-size, worker-image]
     if: always()
 
     steps:
@@ -159,7 +176,8 @@ jobs:
           if [ "${{ needs.unit.result }}" != "success" ] || \
              [ "${{ needs.audit.result }}" != "success" ] || \
              [ "${{ needs.e2e.result }}" != "success" ] || \
-             [ "${{ needs.bundle-size.result }}" != "success" ]; then
-            echo "unit=${{ needs.unit.result }} audit=${{ needs.audit.result }} e2e=${{ needs.e2e.result }} bundle-size=${{ needs.bundle-size.result }}"
+             [ "${{ needs.bundle-size.result }}" != "success" ] || \
+             [ "${{ needs.worker-image.result }}" != "success" ]; then
+            echo "unit=${{ needs.unit.result }} audit=${{ needs.audit.result }} e2e=${{ needs.e2e.result }} bundle-size=${{ needs.bundle-size.result }} worker-image=${{ needs.worker-image.result }}"
             exit 1
           fi
