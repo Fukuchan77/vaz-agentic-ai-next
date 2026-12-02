@@ -19,8 +19,10 @@ export default defineConfig({
 			use: { ...devices["Desktop Chrome"] },
 		},
 		{
-			name: "firefox",
-			use: { ...devices["Desktop Firefox"] },
+			// Safari engine. Firefox was dropped (spec 013): it could not start in the
+			// cloud sandbox and crashed under Playwright 1.65 axe runs.
+			name: "webkit",
+			use: { ...devices["Desktop Safari"] },
 		},
 	],
 	webServer: {
