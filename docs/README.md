@@ -19,6 +19,9 @@
 - [`agentic-engineering-review.md`](./agentic-engineering-review.md) は 8 手法全体の一次情報レビュー、
   [`guide/agentic-engineering.md`](./guide/agentic-engineering.md) は AE 手法だけの実装・教材案内であり、
   役割が異なるため両方を維持する。
+- 外部のハーネス設計書との差分は [`agentic-harness-design-review.md`](./agentic-harness-design-review.md)
+  が正本で、採否は [`adr/0011-harness-design-intake.md`](./adr/0011-harness-design-intake.md)
+  (Proposed)に残す。実装検証は `pydantic-ai-sandbox` のベータレーンで行う。
 - 比較調査が採用判断に至り、その判断が実装済みになった文書は `spikes/` に残さず ADR に昇格する。
   耐久ワークフローは [`adr/0005-durable-workflow-engine.md`](./adr/0005-durable-workflow-engine.md)、
   IdP は [`adr/0006-idp-integration.md`](./adr/0006-idp-integration.md) が正本である。
