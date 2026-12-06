@@ -248,3 +248,44 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 4. **設定ファイルを丸ごとコピーしない。** ベータレーンの `tsconfig` / `vitest.config` /
    `pyproject.toml` は前提（ワークスペース構成、テスト分割）がハブと違う。ハブでは差分として再構成し、
    ハブ自身のゲート（`mise run check`、`api:check`、`py:check`、`size`）で確認する。
+
+---
+
+## 9. 6 リポジトリの版方針と統一マトリクス
+
+2026-12-06 の棚卸し(承認者 GitHub アカウント `Fukuchan77`)で決めた方針。ハブがこの表の正本で、
+他のリポジトリは自分の行を参照する(他リポジトリのパスはコードスパンで書き、リンクにしない)。
+
+### 9.1 3 区分
+
+| 区分 | リポジトリ | 版の方針 |
+|---|---|---|
+| 本番 | `vaz-agentic-ai-next`(ハブ)、`secure-dev-roadmap` | npm / PyPI の `latest` の stable を exact または `^` で固定する。`rc` / `beta` / `canary` / `next` タグと、`next-*` などの先行チャネルは入れない |
+| 学習 | `genai-lab-ts`、`from-genai-to-agentic-ai` | main は stable の exact pin(公開から 24 時間以上)。先行版は `mise.<name>.toml` の overlay と、`continue-on-error: true` の非ブロック CI ジョブで試し、結果を `docs/<name>/` に記録する(`genai-lab-ts` の Node 27 レーンが原型) |
+| 検証 | `next-agentic-stack`、`pydantic-ai-sandbox` | rc / canary / next の最新を追う。ハブへは §8 の手順で取り込む |
+
+### 9.2 版マトリクス(2026-12-06 時点の最新)
+
+| 項目 | 本番・学習の目標 | 検証 | 備考 |
+|---|---|---|---|
+| Node | 26.14.0(ハブは `mise.toml` で 26 系) | 26.14.0 | ハブの Dockerfile は `ARG NODE_VERSION` が `mise.toml` の major に一致する(guard あり) |
+| pnpm | 12.26.0(npm の `latest`) | 12.26.0 以降 | 12.27.0 は `next-12` タグで、本番・学習には入れない。ハブは `packageManager` と Dockerfile の `PNPM_VERSION` を同時に動かす |
+| TypeScript | 7.0.2(stable)。`@vaz/schemas` の 6.0.3 は ADR-0009 の隔離 | 7.2-dev | |
+| Next.js | 16.5.0 | 16.6 canary | |
+| React | 19.3.1 | 19.3.1 | |
+| ai / @ai-sdk/react | 7.1.1 / 4.0.196(組で上げる) | 同左 | |
+| Zod / Tailwind / Vitest | 4.6.7 / 4.3.5 / 5.1.2 | 同左 | |
+| Playwright | 1.65.2。ブラウザは chromium と webkit の 2 系(Firefox は外す、spec 013) | 1.66 alpha | |
+| Biome | 2.6.10 | 同左 | |
+| uv | 0.13.13 | `latest` | |
+| pydantic-ai-slim | 2.79.0 | 2.79.0(openai 3.50 以上への移行 PR 後) | |
+| ruff / FastAPI | 0.17.6 / 0.165.2 | 同左 | |
+
+### 9.3 CI の統一事項
+
+- すべての `uses:` を 40 桁 SHA で固定する。`actions/checkout` は v7.0.1、`jdx/mise-action` は v5.5.0、`actions/upload-artifact` は v7.0.2 にそろえる。
+- 本番と学習の `runs-on` は `ubuntu-24.04` に固定する。検証は `ubuntu-latest` でよい。
+- PR で動くワークフローを持つ(検証の `next-agentic-stack` も `pull_request` を足した)。
+- 先行版のレーンは必須チェックに入れない。
+
+この表は更新時に 9.2 の「最新」列を確認し直す。どこかの行を動かすときは、同じ PR で `AGENTS.md` と(該当する場合)ADR を更新する。

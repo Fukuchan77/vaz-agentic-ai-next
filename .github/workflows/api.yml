@@ -37,7 +37,7 @@ permissions:
 
 jobs:
   api-check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     # Ported source's own run 31862477318 hung on an unbounded asyncio wait in
     # the test suite and burned 5h59m before the default 360-minute limit
     # killed it, losing pytest's failure summary along with it (the kill
@@ -55,7 +55,7 @@ jobs:
           --health-retries 5
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Provisions node/pnpm/uv from mise.toml [tools]; api:check needs uv
       # only, but the shared action keeps provisioning identical to the other

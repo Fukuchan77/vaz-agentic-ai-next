@@ -19,11 +19,11 @@ permissions:
 
 jobs:
   unit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
 
@@ -38,11 +38,11 @@ jobs:
   # Independent of `unit` so an advisory failure never hides unit test results
   # (see docs/dependency-policy.md for the response runbook).
   audit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
 
@@ -67,11 +67,11 @@ jobs:
   # `DurableEngine`, no Docker — see that spec's SCOPE/FIDELITY note), so a push
   # that skips pre-push still gets a real (if partial) E2E signal instead of none.
   e2e:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
 
@@ -125,11 +125,11 @@ jobs:
   # Carbon is the usual culprit — add per-component SCSS / imports, never the
   # whole package (see AGENTS.md "Carbon Design System").
   bundle-size:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
 
@@ -152,11 +152,11 @@ jobs:
   # installs its own pinned toolchain — which is exactly what is under test. It does not
   # start the worker or connect to Postgres/Redis/Inngest.
   worker-image:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build worker image and load every worker module
         run: scripts/verify-worker-image.sh
@@ -165,7 +165,7 @@ jobs:
   # individual jobs above) so `unit`/`audit`/`e2e`/`worker-image` can stay independent and
   # visible even when one of them fails.
   gate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 2
     needs: [unit, audit, e2e, bundle-size, worker-image]
     if: always()
