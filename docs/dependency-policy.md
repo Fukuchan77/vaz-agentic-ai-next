@@ -217,9 +217,9 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 兄弟リポジトリで行う。長命ブランチは、本ハブの規模（約 650 ファイル）と週次の Dependabot 更新に
 追従しきれず、検証結果が出る前に腐る。
 
-| レーン | リポジトリ | 検証対象（2026-10-03 時点） |
+| レーン | リポジトリ | 検証対象（2026-10-03 時点。版の現況は各リポの `package.json` / `mise.toml` が正本） |
 |---|---|---|
-| TypeScript ベータ | `Fukuchan77/next-agentic-stack` | TypeScript 7.1 nightly、Next.js canary、Playwright alpha（Node 26 LTS はハブへ取り込み済み、2026-11-15。記録は `next-agentic-stack` の `docs/beta-lane/2026-11-15-node-26.md`） |
+| TypeScript ベータ | `Fukuchan77/next-agentic-stack` | TypeScript 7.x nightly(確認日 2026-12-06 時点 7.2)、Next.js canary、Playwright alpha（Node 26 LTS はハブへ取り込み済み、2026-11-15。記録は `next-agentic-stack` の `docs/beta-lane/2026-11-15-node-26.md`） |
 | Python ベータ | `Fukuchan77/pydantic-ai-sandbox` | Python 3.15、pydantic-ai のベータ機能（slowapi を外した starlette 1.x / 最新 FastAPI はハブへ取り込み済み、2026-10-03） |
 
 ### 8.1 据え置き中のメジャーと、取り込みに必要な証拠

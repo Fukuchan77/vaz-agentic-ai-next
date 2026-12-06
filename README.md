@@ -24,13 +24,29 @@ By eliminating boilerplate optimization via the React Compiler and leveraging a 
 | Language                 | [TypeScript 7](https://www.typescriptlang.org)                                                                                                 |
 | Lint / Format            | [Biome 2.5+](https://biomejs.dev)                                                                                                              |
 | Unit testing             | [Vitest 5](https://vitest.dev) + [Testing Library](https://testing-library.com)                                                                |
-| E2E testing              | [Playwright](https://playwright.dev) (Chromium / WebKit)                                                                                             |
+| E2E testing              | [Playwright](https://playwright.dev) (Chromium / WebKit)                                                                                        |
 | UI components            | [shadcn/ui](https://ui.shadcn.com) + [Tailwind CSS v4](https://tailwindcss.com) (Carbon retired in spec 009, [ADR-0008](docs/adr/0008-ui-component-standard.md)) |
 | Database                 | [PostgreSQL](https://www.postgresql.org) + [pgvector](https://github.com/pgvector/pgvector) via [Drizzle ORM](https://orm.drizzle.team)        |
 | Durable workflow engine  | [Inngest](https://www.inngest.com) (self-hosted, drives `apps/worker`)                                                                          |
 | Auth                     | [Auth.js](https://authjs.dev) (`next-auth@5`; Entra ID / Google Workspace)                                                                      |
 | Package manager          | [pnpm 12](https://pnpm.io)                                                                                                                     |
 | Task runner / toolchain  | [mise](https://mise.jdx.dev) (Node 26 LTS + pnpm 12 + `uv` + gitleaks pinned)                                                                    |
+
+### Where to start (learning path)
+
+This repository is the production hub, not a first tutorial. The sibling repositories feed it and
+form a reading order (each links to the next; prose is never duplicated):
+
+| Step | Repository | What you get |
+| --- | --- | --- |
+| 0 | [`secure-dev-roadmap`](https://github.com/Fukuchan77/secure-dev-roadmap) | Security fundamentals (optional, can run in parallel) |
+| 1 | [`genai-lab-ts`](https://github.com/Fukuchan77/genai-lab-ts) | 8 hands-on stages: LLM calls to approval-gated tools |
+| 2 | [`from-genai-to-agentic-ai`](https://github.com/Fukuchan77/from-genai-to-agentic-ai) | 19-module learning path (RAG, workflows, agents, evals) |
+| 3 | **this repository** | Production decisions (ADRs), defenses and operations; start at [`docs/guide/`](docs/guide/README.md) |
+
+Beta lanes that try the next versions first: [`next-agentic-stack`](https://github.com/Fukuchan77/next-agentic-stack) (TypeScript) and
+[`pydantic-ai-sandbox`](https://github.com/Fukuchan77/pydantic-ai-sandbox) (Python). Their results reach the hub only through
+[`docs/dependency-policy.md`](docs/dependency-policy.md) §8.
 
 ### Getting Started
 
@@ -87,9 +103,8 @@ ollama pull granite4.2:latest
 AI_PROVIDER=ollama pnpm dev
 ```
 
-Ollama は `granite4.2:latest` を汎用の既定値とし、リソース制約時は
-`granite4.2:3b` / `gemma4:e2b`、品質優先の代替は `gemma4:e4b` を
-`OLLAMA_MODEL` に指定します。
+Default is `granite4.2:latest`. Under resource limits set `OLLAMA_MODEL` to
+`granite4.2:3b` / `gemma4:e2b`; for higher quality use `gemma4:e4b`.
 
 ### Tasks
 
@@ -111,7 +126,7 @@ equivalents also work.
 | Hardcoded-model-ID gate         | `mise run lint:model-ids`    | fails the build if a model ID leaks outside `@vaz/config`  |
 | Type check                      | `mise run typecheck`         | `pnpm -r run typecheck` (each workspace member)            |
 | Dependency audit                | `mise run audit`             | `pnpm audit --audit-level=moderate`                        |
-| Bundle size budget              | `mise run size`              | `.size-limit.json` (JS 420 kB / CSS 22 kB, brotli); needs `mise run build` |
+| Bundle size budget              | `mise run size`              | `.size-limit.json` (JS 420 kB / CSS 4.0 kB, brotli); needs `mise run build` |
 | Apply DB baseline DDL           | `mise run db:migrate`        | `packages/db/drizzle/*.sql` → `DATABASE_URL`, idempotent   |
 | **Aggregate quality gate**      | `mise run check`             | lint + typecheck + test:run + audit + lint:model-ids       |
 | Python sidecar quality gate     | `mise run py:check`          | `services/agent`; NOT a dependency of `check` (NFR-1)      |
@@ -212,6 +227,10 @@ The pre-001 root `src/`/`tests/` layout was migrated into `apps/web`; see
 **VAZ** = **V**ercel AI SDK(堅牢な LLM ストリーミング)× Next.js 16 **A**pp Router(サーバー/クライアント統合アーキテクチャ)× **Z**od v4(厳格なランタイム型検証)。2 apps + 7 つの source-only `@vaz/*` パッケージからなる pnpm monorepo に、opt-in の文書解析・評価サイドカーと、独立した agent API レーンの 2 つの Python サービスを組み合わせています。
 
 React Compiler による最適化ボイラープレートの排除と、Rust 製高速ツールチェーン(Turbopack・Biome・Vitest)により、開発体験と実行速度の最高峰を目指すリポジトリです。
+
+### 学習の始め方
+
+このリポジトリは本番向けの統合ハブです。初めての方は上の英語節「Where to start (learning path)」の順(`secure-dev-roadmap` → `genai-lab-ts` → `from-genai-to-agentic-ai` → 本リポジトリの [`docs/guide/`](docs/guide/README.md))で読み進めてください。
 
 ### はじめに
 
