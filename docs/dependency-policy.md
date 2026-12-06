@@ -261,7 +261,7 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 | 区分 | リポジトリ | 版の方針 |
 |---|---|---|
 | 本番 | `vaz-agentic-ai-next`(ハブ)、`secure-dev-roadmap` | npm / PyPI の `latest` の stable を exact または `^` で固定する。`rc` / `beta` / `canary` / `next` タグと、`next-*` などの先行チャネルは入れない |
-| 学習 | `genai-lab-ts`、`from-genai-to-agentic-ai` | main は stable の exact pin(公開から 24 時間以上)。先行版は `mise.<name>.toml` の overlay と、`continue-on-error: true` の非ブロック CI ジョブで試し、結果を `docs/<name>/` に記録する(`genai-lab-ts` の Node 27 レーンが原型) |
+| 学習 | `genai-lab-ts`、`from-genai-to-agentic-ai` | main は stable の exact pin(公開から 24 時間以上)。先行版は `mise.<name>.toml` の overlay と、`continue-on-error: true` の非ブロック CI ジョブで試し、結果を `docs/<name>/` に記録する(`genai-lab-ts` の Node 27 レーンが原型、`from-genai-to-agentic-ai` も同じ方式)。例外は §9.4 |
 | 検証 | `next-agentic-stack`、`pydantic-ai-sandbox` | rc / canary / next の最新を追う。ハブへは §8 の手順で取り込む |
 
 ### 9.2 版マトリクス(2026-12-06 時点の最新)
@@ -289,3 +289,13 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 - 先行版のレーンは必須チェックに入れない。
 
 この表は更新時に 9.2 の「最新」列を確認し直す。どこかの行を動かすときは、同じ PR で `AGENTS.md` と(該当する場合)ADR を更新する。
+
+### 9.4 例外(2026-12-06 の決定)
+
+- **`secure-dev-roadmap` は 7 日クールダウン**: 自身の `minimumReleaseAge`(10080 分)と Dependabot の cooldown(7 日)を満たす最新に
+  そろえる。`latest` との差は、公開から 7 日たつと次の定期更新で解消する(同日時点: Node 26.13.1、uv 0.13.10、Biome 2.6.9、pnpm 12.24.0)。
+- **学習用 2 リポジトリの TypeScript は 7.1 の先行版を exact pin のまま**: `genai-lab-ts`(7.1.0-beta)は
+  `tsconfig.json` の `es2026` と、7.1 のコンパイラ API(`typescript/ast`、`typescript/sync`)を読む 26 本のテストが 7.0.2 では通らない。
+  `from-genai-to-agentic-ai`(7.1.0-dev の exact pin)は spec 001 と ADR-2、解説モジュール 1-1 が 7.1 先行版の方針を前提にしている。
+  両者とも **7.1.0 の stable が公開されたら stable へ上げる**(解除条件)。それまで 7.0.2 には戻さない。
+- **`pnpm`**: npm の `latest` タグ(12.26.0)を採る。`next-12` タグの 12.27.0 は本番・学習には入れない。
