@@ -167,7 +167,9 @@ def build_docker_image(project_root: Path, docker_image_name: str) -> Iterator[s
         cwd=project_root,
         capture_output=True,
         text=True,
-        timeout=300,
+        # A cold CI build takes 260-300s (builder compiles chroma-hnswlib), so 300s
+        # timed out intermittently (2026-12-02, 2026-12-06). 600s leaves 2x headroom.
+        timeout=600,
     )
 
     if result.returncode != 0:
