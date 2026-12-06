@@ -37,11 +37,11 @@ permissions:
 
 jobs:
   audit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
 
@@ -58,11 +58,11 @@ jobs:
         run: pnpm audit --audit-level=moderate
 
   py-audit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Provisions uv from mise.toml [tools]; no pnpm/action-setup here, the
       # Python leg needs nothing from the npm side.
@@ -84,11 +84,11 @@ jobs:
   # "no fix release exists" exclusions whose reachability arguments are only valid
   # until upstream changes) had no standing detection net at all.
   api-audit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Provisions uv from mise.toml [tools]; no pnpm/action-setup here, the
       # Python leg needs nothing from the npm side.
@@ -113,7 +113,7 @@ jobs:
   # anywhere — not in CI, not in .githooks/pre-commit (which runs
   # biome/tsc/vitest/audit/model-ids only).
   secret-scan:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
 
     steps:
@@ -122,7 +122,7 @@ jobs:
       # scan exactly one of them and pass. It is also what makes the
       # `.gitleaksignore` baseline resolvable at all — every entry is keyed by
       # `<commit>:<file>:<rule>:<line>`, so the commits have to be present.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
