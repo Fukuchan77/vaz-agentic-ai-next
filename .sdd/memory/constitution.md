@@ -269,7 +269,7 @@ allowlist を 1 か所に集約する。
 
 **ツールチェーン**: 版の正本はツールごとに 1 か所とする。他の箇所（`mise.toml` の pnpm major、Dockerfile の
 `ARG` / `FROM`、`requires-python`、Ruff / pyright の target 等）は正本に追随させ、ガードテストがある箇所はそれで一致を検証する。
-Node 26 LTS と uv 0.13 系は `mise.toml`、pnpm 12 系は root `package.json` の `packageManager`（完全固定）が正本である。
+Node 26 LTS（26.14.0）・uv 0.13.13・gitleaks 8.30.1 は `mise.toml`（exact pin）、pnpm 12 系は root `package.json` の `packageManager`（完全固定）が正本である。
 Python はレーンごとの `.python-version`（uv が interpreter を選ぶときに読むファイル）が正本であり、root の `mise.toml` は
 Python の版を持たない。
 `services/api` は Python 3.14、`services/agent` は Python 3.13 とし、片方の版上げはもう片方を動かさない。

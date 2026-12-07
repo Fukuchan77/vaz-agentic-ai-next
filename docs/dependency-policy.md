@@ -268,7 +268,7 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 
 | 項目 | 本番・学習の目標 | 検証 | 備考 |
 |---|---|---|---|
-| Node | 26.14.0(ハブは `mise.toml` で 26 系) | 26.14.0 | ハブの Dockerfile は `ARG NODE_VERSION` が `mise.toml` の major に一致する(guard あり) |
+| Node | 26.14.0(ハブも `mise.toml` で exact) | 26.14.0 | ハブの Dockerfile は `ARG NODE_VERSION` が `mise.toml` の major に一致する(guard あり) |
 | pnpm | 12.26.0(npm の `latest`) | 12.26.0 以降 | 12.27.0 は `next-12` タグで、本番・学習には入れない。ハブは `packageManager` と Dockerfile の `PNPM_VERSION` を同時に動かす |
 | TypeScript | 7.0.2(stable)。`@vaz/schemas` の 6.0.3 は ADR-0009 の隔離 | 7.2-dev | |
 | Next.js | 16.5.0 | 16.6 canary | |
@@ -306,11 +306,11 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 | `pnpm/action-setup` | v6.1.1 | pnpm を使うハブのみ |
 | `astral-sh/setup-uv` | v5.4.2 | `pydantic-ai-sandbox` のみ。他は `mise` の `uv` を使う |
 | `runs-on` | `ubuntu-24.04`(本番・学習)/ `ubuntu-latest`(検証) | §9.3 のとおり |
-| gitleaks(バイナリ) | 8.30.1 | `mise.toml`。ハブは `"8"` のゆるい指定のまま |
+| gitleaks(バイナリ) | 8.30.1 | `mise.toml`(ハブも 2026-12-07 に exact へ固定) |
 | スキャナーの追加(osv-scanner / trivy / semgrep) | osv-scanner 2.7.1 / trivy 0.76.2 / semgrep 1.187.0 | `secure-dev-roadmap` の `mise.toml` で固定。trivy 0.77.0 と semgrep 1.188.0 は公開から 7 日未満のため見送り |
 | Juice Shop(DAST の対象) | v20.5.0 | `secure-dev-roadmap` の `labs/docker-compose.yml` と `dast.yml` をそろえた |
 
-残る差分: ハブの `mise.toml` は `node = "26"` / `uv = "0.13"` / `gitleaks = "8"` のゆるい指定、`pydantic-ai-sandbox` は `uv = "latest"`(検証区分なので許容)。
+残る差分: `pydantic-ai-sandbox` は `uv = "latest"`(検証区分なので許容)。
 `docling-llamaindex-pipeline` は `python = "3.14"` / `uv = "0.13"` で、`jdx/mise-action` を v5.5.0 にそろえた。
 
 ### 9.4 例外(2026-12-06 の決定)
