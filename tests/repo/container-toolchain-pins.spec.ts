@@ -76,7 +76,7 @@ describe("apps/worker/Dockerfile toolchain pins", () => {
 		const dockerfile = await readFile(DOCKERFILE, "utf8");
 		const miseToml = await readFile(MISE_TOML, "utf8");
 
-		const expected = /^node = "(\d+)"$/m.exec(miseToml)?.[1];
+		const expected = /^node = "(\d+)(?:\.\d+\.\d+)?"$/m.exec(miseToml)?.[1];
 		expect(expected).toMatch(/^\d+$/);
 
 		expect(readArg(dockerfile, "NODE_VERSION")).toBe(expected);
@@ -89,7 +89,7 @@ describe("apps/worker/Dockerfile toolchain pins", () => {
 		};
 
 		// Anti-false-green: both sides must parse, or the comparison is undefined === undefined.
-		const expected = /^node = "(\d+)"$/m.exec(miseToml)?.[1];
+		const expected = /^node = "(\d+)(?:\.\d+\.\d+)?"$/m.exec(miseToml)?.[1];
 		expect(expected).toMatch(/^\d+$/);
 		const actual = /^>=(\d+)$/.exec(engines?.node ?? "")?.[1];
 		expect(actual).toMatch(/^\d+$/);
