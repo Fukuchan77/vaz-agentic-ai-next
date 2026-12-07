@@ -290,6 +290,29 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 
 この表は更新時に 9.2 の「最新」列を確認し直す。どこかの行を動かすときは、同じ PR で `AGENTS.md` と(該当する場合)ADR を更新する。
 
+### 9.3.1 CI 版マトリクス(2026-12-07 の確認)
+
+6 リポジトリ + `docling-llamaindex-pipeline`(Python のみ、本番相当)の `.github/workflows` を突き合わせた結果。SHA は各リポジトリのコメントの版と一致する。
+
+| 項目 | 目標の版 | 備考 |
+|---|---|---|
+| `actions/checkout` | v7.0.1 | 全リポジトリ一致 |
+| `jdx/mise-action` | v5.5.0 | `secure-dev-roadmap` は 7 日クールダウンのため v5.4.0 のまま(次の定期更新で解消) |
+| `actions/upload-artifact` | v7.0.2 | 全リポジトリ一致 |
+| `github/codeql-action` | v4.39.5 | ハブ・`next-agentic-stack`・`pydantic-ai-sandbox`。`secure-dev-roadmap` と `docling-llamaindex-pipeline` は CodeQL 未導入(導入は Fukuchan77 の判断待ち) |
+| `gitleaks/gitleaks-action` | v3.0.0 | `pydantic-ai-sandbox` を v2.3.9 から更新 |
+| `actions/dependency-review-action` | v5.0.1 | ハブ。`pydantic-ai-sandbox` を v5.0.0 から更新 |
+| `actions/cache` | v6.1.0 | ハブ(`cache/save`・`cache/restore`)と `pydantic-ai-sandbox` |
+| `pnpm/action-setup` | v6.1.1 | pnpm を使うハブのみ |
+| `astral-sh/setup-uv` | v5.4.2 | `pydantic-ai-sandbox` のみ。他は `mise` の `uv` を使う |
+| `runs-on` | `ubuntu-24.04`(本番・学習)/ `ubuntu-latest`(検証) | §9.3 のとおり |
+| gitleaks(バイナリ) | 8.30.1 | `mise.toml`。ハブは `"8"` のゆるい指定のまま |
+| スキャナーの追加(osv-scanner / trivy / semgrep) | osv-scanner 2.7.1 / trivy 0.76.2 / semgrep 1.187.0 | `secure-dev-roadmap` の `mise.toml` で固定。trivy 0.77.0 と semgrep 1.188.0 は公開から 7 日未満のため見送り |
+| Juice Shop(DAST の対象) | v20.5.0 | `secure-dev-roadmap` の `labs/docker-compose.yml` と `dast.yml` をそろえた |
+
+残る差分: ハブの `mise.toml` は `node = "26"` / `uv = "0.13"` / `gitleaks = "8"` のゆるい指定、`pydantic-ai-sandbox` は `uv = "latest"`(検証区分なので許容)。
+`docling-llamaindex-pipeline` は `python = "3.14"` / `uv = "0.13"` で、`jdx/mise-action` を v5.5.0 にそろえた。
+
 ### 9.4 例外(2026-12-06 の決定)
 
 - **`secure-dev-roadmap` は 7 日クールダウン**: 自身の `minimumReleaseAge`(10080 分)と Dependabot の cooldown(7 日)を満たす最新に
