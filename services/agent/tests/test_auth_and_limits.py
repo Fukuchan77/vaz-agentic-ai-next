@@ -194,3 +194,82 @@ class TestPreParserGate:
         )
 
         assert response.status_code == 401
+
+
+async def _drive_asgi(
+    path: str, chunks: list[bytes], headers: list[tuple[bytes, bytes]]
+) -> tuple[int, int]:
+    """Run the real app over raw ASGI; return (status, number of receive() calls).
+
+    Reading past the last chunk fails the test, so a gate that stops early is the only
+    way to pass; a spy on `receive` is what proves the body was not consumed.
+    """
+    reads = 0
+    status = 0
+    queue = list(chunks)
+
+    async def receive() -> dict[str, object]:
+        nonlocal reads
+        reads += 1
+        if not queue:
+            return {"type": "http.disconnect"}
+        body = queue.pop(0)
+        return {"type": "http.request", "body": body, "more_body": bool(queue)}
+
+    async def send(message: dict[str, object]) -> None:
+        nonlocal status
+        if message["type"] == "http.response.start":
+            status = int(message["status"])  # type: ignore[arg-type]
+
+    scope = {
+        "type": "http",
+        "asgi": {"version": "3.0"},
+        "http_version": "1.1",
+        "method": "POST",
+        "scheme": "http",
+        "path": path,
+        "raw_path": path.encode(),
+        "query_string": b"",
+        "headers": headers,
+        "client": ("127.0.0.1", 1),
+        "server": ("test", 80),
+    }
+    await app(scope, receive, send)  # type: ignore[arg-type]
+    return status, reads
+
+
+class TestGateReadsNoBodyBeforeDeciding:
+    """Direct-ASGI proof that the middleware, not the route, makes the decision."""
+
+    async def test_an_unauthenticated_upload_is_refused_with_zero_body_reads(self) -> None:
+        status, reads = await _drive_asgi(
+            "/parse",
+            [b"x" * 1024] * 8,
+            [(b"content-type", b"multipart/form-data; boundary=b")],
+        )
+
+        assert status == 401
+        assert reads == 0
+
+    async def test_a_chunked_upload_stops_being_read_once_the_cap_is_crossed(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(parse_route, "MAX_UPLOAD_BYTES", 1024)
+        mib = 1024 * 1024
+        head = b'--b\r\nContent-Disposition: form-data; name="file"; filename="f.txt"\r\n\r\n'
+        # No Content-Length: the gate has to count bytes as they arrive.
+        chunks = [head, *(b"x" * mib for _ in range(10))]
+
+        status, reads = await _drive_asgi(
+            "/parse",
+            chunks,
+            [
+                (b"content-type", b"multipart/form-data; boundary=b"),
+                (b"x-api-key", TEST_SERVICE_KEY.encode()),
+            ],
+        )
+
+        assert status == 413
+        # limit = 1 KiB + 1 MiB slack: head + the first 1 MiB chunk stay under it, the
+        # second crosses it, so the remaining nine chunks are never requested.
+        assert reads <= 3
