@@ -44,6 +44,12 @@ export default defineConfig({
 			// deployment secret belongs in TOOL_APPROVAL_SECRET, never here) — see
 			// packages/agents/src/chat-agent.ts's experimental_toolApprovalSecret wiring.
 			TOOL_APPROVAL_SECRET: "e2e-fixed-test-secret-not-for-production-use",
+			// E2E has no IdP tenant, so run the cost-bearing routes anonymously (spec 016
+			// / ADR-0013). The rate limits still apply; they are raised so a whole suite
+			// from one IP is not throttled. Production never sets these.
+			AUTH_REQUIRED: "false",
+			RATE_LIMIT_CHAT_PER_WINDOW: "100000",
+			RATE_LIMIT_JOBS_PER_WINDOW: "100000",
 		},
 	},
 });

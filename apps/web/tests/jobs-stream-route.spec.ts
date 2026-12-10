@@ -221,3 +221,30 @@ test("does not close the stream on a step-level completion (stepId set)", async 
 	await getReader(res).read();
 	expect(fakeClient.quit).not.toHaveBeenCalled();
 });
+
+test("drops frames that are not valid JobEvents or belong to another job, and re-serializes the rest (spec 016 R8)", async () => {
+	const fakeClient = makeFakeClient();
+	createClient.mockReturnValue(fakeClient);
+
+	const res = await GET(streamRequest(), { params: Promise.resolve({ id: jobId }) });
+	await vi.waitFor(() => expect(fakeClient.subscribe).toHaveBeenCalledTimes(1));
+
+	const other = "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d";
+	fakeClient.emit("not json");
+	fakeClient.emit(JSON.stringify({ type: "nonsense" }));
+	fakeClient.emit(
+		JSON.stringify({ jobId: other, ts: "2026-01-01T00:00:00.000Z", type: "completion" }),
+	);
+	// Whitespace/ordering differences are normalized away by re-serialization.
+	const valid = {
+		jobId,
+		ts: "2026-01-01T00:00:01.000Z",
+		type: "step-start",
+		stepId: other,
+		kind: "rag-research",
+	};
+	fakeClient.emit(`  ${JSON.stringify(valid, null, 2)}  `);
+
+	const { value } = await getReader(res).read();
+	expect(new TextDecoder().decode(value)).toBe(`data: ${JSON.stringify(valid)}\n\n`);
+});

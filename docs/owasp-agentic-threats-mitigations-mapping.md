@@ -117,18 +117,21 @@ Supervisor はプランを自分で生成せず固定の typed step 列をディ
 エージェント自身が無限ループへ発散する経路はない。その step 列の長さは
 `MAX_PLAN_STEPS`（`supervisorPlanSchema` の `max()`）が縛る。
 
-**残余リスク（受容）**: プランはクライアント供給であり、`POST /api/jobs` は未認証でも
-401 を返さない（auth は Phase 5。`apps/worker/src/main.ts` の `JobRequest.userId` が
-`string | null`）。1 リクエストあたりの step 数は縛られたが、リクエスト数自体は縛られていない。
-さらに `JOB_TOKEN_BUDGET`（ジョブ横断のトークン上限）は承認再開経路でしか参照されず、
-現状 `apps/worker/src/start.ts` の `requiresApprovalForKind` が読む
-`SPECIALIST_APPROVAL_POLICY`（`packages/agents/src/approval-policy.ts`）は全 kind が `false` なので、
-本番のジョブはこの予算ゲートを一度も通らない。
+2026-12-10 のセキュリティレビュー（[`.sdd/reviews/security-review-20261210.md`](../.sdd/reviews/security-review-20261210.md)）
+を受け、リクエスト数の上限を足した。`POST /api/jobs` と `POST /api/chat` は共通のアクセスガード
+（`guardCostRoute`、spec 016 / [ADR-0013](./adr/0013-api-access-guard.md)）を通る: セッション必須（401）、
+ユーザー単位・IP 単位の固定窓レート制限（429。Redis 障害時はインスタンス内カウンタに退避）、
+本文のバイト上限（413）、`goal` / `instructions` / `query` の長さ上限。`dispatch` は
+`JOB_TOKEN_BUDGET` を承認ゲートの有無によらず各 step の前に評価するので、
+承認ゲートを持たないプランもジョブ横断のトークン上限を受ける。
 
-- 状態: Partial · accepted
-- 実装: [`packages/agents/src/chat-agent.ts`](../packages/agents/src/chat-agent.ts)（`buildBudgetStopCondition`）、[`packages/schemas/src/workflows.ts`](../packages/schemas/src/workflows.ts)（`MAX_PLAN_STEPS`）
-- テスト: `packages/agents/tests/chat-agent.spec.ts`、`packages/schemas/tests/workflows.spec.ts`（`MAX_PLAN_STEPS`）
-- 再評価トリガ: `POST /api/jobs` に認証を入れたとき（Phase 5）、または worker specialist に承認ゲートを配線して（`SPECIALIST_APPROVAL_POLICY` のいずれかの値が `true` になって）`JOB_TOKEN_BUDGET` が実効するようになったとき
+**残余リスク（受容）**: `AUTH_REQUIRED=false`（IdP の無いローカル開発と E2E 用）は匿名を許す。
+この設定でもレート制限と入力上限は効く。本番では設定しない。
+
+- 状態: Mitigated
+- 実装: [`apps/web/src/lib/access-guard.ts`](../apps/web/src/lib/access-guard.ts)（`guardCostRoute`）、[`apps/web/src/lib/rate-limit.ts`](../apps/web/src/lib/rate-limit.ts)、[`packages/agents/src/chat-agent.ts`](../packages/agents/src/chat-agent.ts)（`buildBudgetStopCondition`）、[`packages/agents/src/supervisor.ts`](../packages/agents/src/supervisor.ts)（`JobTokenBudgetExceededError`）、[`packages/schemas/src/workflows.ts`](../packages/schemas/src/workflows.ts)（`MAX_PLAN_STEPS`）
+- テスト: `packages/agents/tests/chat-agent.spec.ts`、`packages/schemas/tests/workflows.spec.ts`（`MAX_PLAN_STEPS`）、`packages/schemas/tests/request-limits.spec.ts`、`apps/web/tests/access-guard.spec.ts`、`packages/agents/tests/supervisor.spec.ts`（`tokenBudget`）
+- 再評価トリガ: 利用者ごとのトークン単位の課金上限が必要になったとき、または `AUTH_REQUIRED=false` を本番で使う要望が出たとき
 
 ## オーケストレーション/データレイヤ — Cascading Hallucination
 

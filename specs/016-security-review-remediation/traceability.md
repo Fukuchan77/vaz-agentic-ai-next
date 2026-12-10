@@ -2,13 +2,13 @@
 
 | Requirement | Task | Test |
 |-------------|------|------|
-| REQ-1 (認証必須) | 3, 5 | `apps/web/tests/chat-route.spec.ts`、`jobs-route.spec.ts`、`access-guard.spec.ts`(実装 PR で追加) |
-| REQ-2 (レート制限) | 2, 3 | `apps/web/tests/access-guard.spec.ts`(実装 PR で追加) |
-| REQ-3 (入力上限) | 2, 3 | `packages/schemas/tests/`、各 route テスト(実装 PR で追加) |
-| REQ-4 (ジョブ予算) | 4 | `packages/agents/tests/supervisor.spec.ts`(実装 PR で追加) |
-| REQ-5 (handlers) | 5 | `apps/web/tests/auth-route.spec.ts`(実装 PR で追加) |
+| REQ-1 (認証必須) | 3, 5 | `apps/web/tests/chat-route.spec.ts`、`jobs-route.spec.ts`、`access-guard.spec.ts` |
+| REQ-2 (レート制限) | 2, 3 | `apps/web/tests/access-guard.spec.ts`、`rate-limit.spec.ts` |
+| REQ-3 (入力上限) | 2, 3 | `packages/schemas/tests/request-limits.spec.ts`、各 route テスト |
+| REQ-4 (ジョブ予算) | 4 | `packages/agents/tests/supervisor.spec.ts`(`tokenBudget`) |
+| REQ-5 (handlers) | 5 | `apps/web/tests/auth-route.spec.ts` |
 | REQ-6 (H1) | 6 | `packages/agents/tests/chat-agent.spec.ts` |
-| REQ-7 (H4) | 6 | `apps/worker/tests/` |
+| REQ-7 (H4) | 6 | `apps/worker/tests/main.spec.ts` |
 | REQ-8 (H5) | 6 | `apps/web/tests/jobs-stream-route.spec.ts` |
 | REQ-9 (compose) | 7 | `tests/repo/compose-exposure.spec.ts`(実装 PR で追加) |
 | REQ-10 (eval 認証) | 8 | `services/agent/tests/test_auth.py`(実装 PR で追加) |
@@ -18,4 +18,5 @@
 
 ## Gaps
 
-- 実装 PR が入るまで、各行のテストは未追加。実装 PR で `tasks.md` のチェックと本表を更新する。
+- REQ-9〜REQ-12(compose と `services/agent`)のテストは、続く PR(`fix/compose-and-agent-sidecar-hardening`)で追加する。
+- REQ-5 は配線のみ。IdP のテナントがないため、サインイン往復は検証していない(ADR-0013 の再検討条件)。

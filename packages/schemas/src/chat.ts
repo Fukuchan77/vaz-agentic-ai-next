@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_CHAT_MESSAGE_PARTS, MAX_CHAT_MESSAGES } from "./request-limits";
 
 /**
  * Request body schema for `/api/chat`.
@@ -15,11 +16,12 @@ export const chatRequestSchema = z.object({
 				// would let a request inject system-level instructions (a prompt-
 				// injection surface once a server-side system prompt exists).
 				role: z.enum(["user", "assistant"]),
-				parts: z.array(z.looseObject({ type: z.string() })),
+				parts: z.array(z.looseObject({ type: z.string() })).max(MAX_CHAT_MESSAGE_PARTS),
 				metadata: z.unknown().optional(),
 			}),
 		)
-		.min(1, "messages must not be empty"),
+		.min(1, "messages must not be empty")
+		.max(MAX_CHAT_MESSAGES, `messages must not exceed ${MAX_CHAT_MESSAGES}`),
 });
 
 export type ChatRequest = z.infer<typeof chatRequestSchema>;

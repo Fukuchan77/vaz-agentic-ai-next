@@ -1,9 +1,11 @@
 import { type AgentDeps, createChatAgent } from "@vaz/agents/index";
 import { createConsoleLogger } from "@vaz/config/logger";
 import { chatRequestSchema } from "@vaz/schemas/chat";
+import { MAX_CHAT_BODY_BYTES } from "@vaz/schemas/request-limits";
 import { createUIMessageStreamResponse, toUIMessageStream, type UIMessage } from "ai";
+import { guardCostRoute } from "@/lib/access-guard";
 import { createAuditSink } from "@/lib/audit";
-import { auth, toRuntimeContext } from "@/lib/auth";
+import { toRuntimeContext } from "@/lib/auth";
 import { getWebDb } from "@/lib/db";
 
 /**
@@ -18,20 +20,20 @@ import { getWebDb } from "@/lib/db";
  *
  * `deps.runtimeContext` (R5.1) carries the caller's `{ userId,
  * role }`, resolved from the Auth.js session (`auth()`/`toRuntimeContext()`,
- * `apps/web/src/lib/auth.ts`) — `{ userId: null, role: null }` when
- * unauthenticated. This route does not itself require authentication (no
- * IdP tenant is available to verify a real sign-in round-trip yet); it only
- * threads the resolved scope through.
+ * `apps/web/src/lib/auth.ts`).
+ *
+ * ACCESS (spec 016, ADR-0013): `guardCostRoute` runs first — session required
+ * (`401`, unless `AUTH_REQUIRED=false`), per-user + per-IP rate limit (`429`),
+ * and a byte-capped body read (`413`). Anonymous callers could otherwise spend
+ * the provider key without bound. `{ userId: null, role: null }` therefore only
+ * reaches the agent when `AUTH_REQUIRED=false`.
  */
 export async function POST(req: Request) {
-	let body: unknown;
-	try {
-		body = await req.json();
-	} catch {
-		return Response.json({ error: "Request body must be valid JSON" }, { status: 400 });
-	}
+	const guarded = await guardCostRoute(req, { scope: "chat", maxBodyBytes: MAX_CHAT_BODY_BYTES });
+	if (!guarded.ok) return guarded.response;
+	const { session } = guarded;
 
-	const parsed = chatRequestSchema.safeParse(body);
+	const parsed = chatRequestSchema.safeParse(guarded.body);
 	if (!parsed.success) {
 		return Response.json(
 			{ error: "Invalid chat request", issues: parsed.error.issues },
@@ -43,7 +45,6 @@ export async function POST(req: Request) {
 	// sink that records only the message and any explicitly-passed fields (raw
 	// prompts / tool I/O are never forwarded here, honoring the R4.7 privacy
 	// contract; single implementation, R3.1). Real wall clock (composition root, ADR-3).
-	const session = await auth();
 	const logger: AgentDeps["logger"] = createConsoleLogger();
 
 	// RAG + audit wiring (adversarial-review fix): when a DB is

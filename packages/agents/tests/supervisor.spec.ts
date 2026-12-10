@@ -13,6 +13,7 @@ import { MockLanguageModelV4 } from "ai/test";
 import {
 	buildDocumentGenerationRuntimeContext,
 	createSupervisorWorkflow,
+	JobTokenBudgetExceededError,
 	type SpecialistRegistry,
 	SpecialistUnavailableError,
 	type WorkflowStepRunner,
@@ -310,6 +311,66 @@ describe("createSupervisorWorkflow — error handling", () => {
 		expect(errEvent).toMatchObject({ type: "error", stepId: S1, jobId: JOB, message: "boom" });
 		// A failed run does not emit the job-level completion.
 		expect(events.some((e) => e.type === "completion" && !e.stepId)).toBe(false);
+	});
+});
+
+describe("createSupervisorWorkflow — job token budget (spec 016 R4)", () => {
+	const docStep = (stepId: string) => ({
+		stepId,
+		task: { kind: "document-generation", instructions: "write", format: "markdown" } as const,
+	});
+	const usageOf = (totalTokens: number) => ({
+		inputTokens: totalTokens,
+		outputTokens: 0,
+		totalTokens,
+	});
+	const spend = (totalTokens: number): Partial<SpecialistRegistry> => ({
+		"document-generation": async () => ({
+			kind: "document-generation",
+			document: { title: "t", format: "markdown", content: "c" },
+			usage: usageOf(totalTokens),
+		}),
+	});
+
+	test("stops before the next step once the cumulative tokens reach the budget", async () => {
+		const run = vi.fn(spend(60)["document-generation"] as never);
+		const events: JobEvent[] = [];
+		const wf = createSupervisorWorkflow(makeDeps(), {
+			specialists: { "document-generation": run },
+			tokenBudget: 100,
+			emit: (e) => {
+				events.push(e);
+			},
+		});
+
+		await expect(
+			wf.dispatch(
+				{ goal: "g", steps: [docStep(S1), docStep(S2), docStep(DOC_ID)] },
+				{ jobId: JOB },
+			),
+		).rejects.toBeInstanceOf(JobTokenBudgetExceededError);
+
+		// 60 < 100 → step 2 runs (120 total); step 3 is refused.
+		expect(run).toHaveBeenCalledTimes(2);
+		expect(events.find((e) => e.type === "error")).toMatchObject({
+			stepId: DOC_ID,
+			code: "budget-exceeded",
+		});
+	});
+
+	test("a plan under budget completes and an unset budget is unbounded", async () => {
+		const wf = createSupervisorWorkflow(makeDeps(), {
+			specialists: spend(60),
+			tokenBudget: 1000,
+		});
+		await expect(
+			wf.dispatch({ goal: "g", steps: [docStep(S1), docStep(S2)] }, { jobId: JOB }),
+		).resolves.toHaveLength(2);
+
+		const unbounded = createSupervisorWorkflow(makeDeps(), { specialists: spend(10_000_000) });
+		await expect(
+			unbounded.dispatch({ goal: "g", steps: [docStep(S1), docStep(S2)] }, { jobId: JOB }),
+		).resolves.toHaveLength(2);
 	});
 });
 

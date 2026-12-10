@@ -64,7 +64,10 @@ mise run dev                    # http://localhost:3000
 `docker compose --env-file .env.local up -d` + `mise run db:migrate` are required for anything beyond a bare
 chat round-trip (RAG ingest, durable jobs, approval flows all need Postgres/Redis/Inngest
 running). Plain chat only needs an `AI_PROVIDER` + provider credential in `.env.local`;
-OIDC login needs the `AUTH_*` variables documented in `.env.example`. The Python sidecar
+OIDC login needs the `AUTH_*` variables documented in `.env.example`. `POST /api/chat` and
+`POST /api/jobs` require a signed-in session by default (spec 016, ADR-0013): without an IdP
+tenant, add `AUTH_REQUIRED=false` to `.env.local` for local development. Rate limits
+(`RATE_LIMIT_*`) apply either way. The Python sidecar
 (`services/agent`, needed for `--via-parser` ingest and tier2 evals) is opt-in behind a
 compose profile: `docker compose --env-file .env.local --profile sidecar up -d`.
 
@@ -248,7 +251,9 @@ mise run dev                       # http://localhost:3000
 チャット単体の動作確認だけなら `docker compose --env-file .env.local up -d` は不要ですが、RAG ingest・
 durable job・承認フローを試すには Postgres/Redis/Inngest が必要なため
 `docker compose --env-file .env.local up -d` + `mise run db:migrate` が前提になります。OIDC ログインを
-試す場合は `.env.example` に記載の `AUTH_*` 系変数を設定してください。Python サイドカー
+試す場合は `.env.example` に記載の `AUTH_*` 系変数を設定してください。`POST /api/chat` と
+`POST /api/jobs` は既定でサインイン必須です(spec 016、ADR-0013)。IdP のテナントが無いローカル開発では
+`.env.local` に `AUTH_REQUIRED=false` を足してください(レート制限 `RATE_LIMIT_*` は常に有効)。Python サイドカー
 (`services/agent`。`--via-parser` ingest や tier2 評価に必要)は opt-in で
 `docker compose --env-file .env.local --profile sidecar up -d` で起動します。
 

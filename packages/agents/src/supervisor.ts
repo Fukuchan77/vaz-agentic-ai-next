@@ -237,6 +237,32 @@ export interface CreateSupervisorWorkflowOptions {
 	 * error-event handling reports as a closed-vocabulary `JobEvent`.
 	 */
 	verifyDocument?: DocumentVerificationConfig;
+	/**
+	 * Cumulative `totalTokens` ceiling across the plan's steps (spec 016 R4,
+	 * `JOB_TOKEN_BUDGET`). Checked before each step against the usage of the
+	 * steps already completed: once it is reached, the remaining steps are not run
+	 * and `dispatch` fails with {@link JobTokenBudgetExceededError}. The sum is
+	 * derived from the step results (memoized on replay), so it is deterministic
+	 * across an engine retry. Unset (default): unbounded, existing behavior.
+	 */
+	tokenBudget?: number;
+}
+
+/**
+ * Thrown by `dispatch` when the steps already run consumed `tokenBudget`.
+ * `reason` is duck-typed into the emitted `JobEvent.error.code` like
+ * {@link DocumentVerificationError}, reusing {@link RunStopReason}'s vocabulary.
+ */
+export class JobTokenBudgetExceededError extends Error {
+	readonly reason: RunStopReason = "budget-exceeded";
+	readonly used: number;
+	readonly budget: number;
+	constructor(stepId: string, used: number, budget: number) {
+		super(`Job token budget exceeded before step "${stepId}": ${used} of ${budget} tokens used`);
+		this.name = "JobTokenBudgetExceededError";
+		this.used = used;
+		this.budget = budget;
+	}
 }
 
 /**
@@ -403,6 +429,7 @@ export function createSupervisorWorkflow(
 	const step = options.step ?? directStepRunner;
 	const emit = options.emit;
 	const verifyDocument = options.verifyDocument;
+	const tokenBudget = options.tokenBudget;
 
 	const now = () => deps.now().toISOString();
 	const publish = async (event: JobEvent): Promise<void> => {
@@ -466,6 +493,15 @@ export function createSupervisorWorkflow(
 
 				let result: SpecialistResult;
 				try {
+					if (tokenBudget !== undefined) {
+						const used = results.reduce(
+							(sum, { result: r }) =>
+								sum + (r.kind === "document-generation" ? (r.usage?.totalTokens ?? 0) : 0),
+							0,
+						);
+						if (used >= tokenBudget)
+							throw new JobTokenBudgetExceededError(stepId, used, tokenBudget);
+					}
 					result = await step.run(stepId, (approvedArgs) =>
 						invoke(mergeApprovedArgs(task, approvedArgs), ctx),
 					);

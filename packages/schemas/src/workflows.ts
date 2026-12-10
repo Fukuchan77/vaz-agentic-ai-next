@@ -38,6 +38,19 @@ export const documentFormatSchema = z.enum(["markdown", "html", "plaintext"]);
 export type DocumentFormat = z.infer<typeof documentFormatSchema>;
 
 /**
+ * Per-field size caps for the plan (spec 016 R3, CWE-770). `MAX_PLAN_STEPS`
+ * bounds how MANY LLM calls a request buys; these bound how big each one is,
+ * since `goal`/`instructions`/`query` flow straight into a prompt. Generous
+ * relative to real plans; raising one is a reviewed, committed change (same
+ * governance as `MAX_PLAN_STEPS`), not an env toggle.
+ */
+export const MAX_GOAL_CHARS = 2_000;
+export const MAX_QUERY_CHARS = 2_000;
+export const MAX_INSTRUCTIONS_CHARS = 20_000;
+export const MAX_OPERATION_CHARS = 200;
+export const MAX_STEP_CITATIONS = 50;
+
+/**
  * Typed INPUT handed from the supervisor to a specialist (R3.3). Discriminated
  * by `kind` so each specialist's payload is fixed and mutually exclusive.
  *
@@ -51,18 +64,18 @@ export type DocumentFormat = z.infer<typeof documentFormatSchema>;
 export const specialistInputSchema = z.discriminatedUnion("kind", [
 	z.object({
 		kind: z.literal("rag-research"),
-		query: z.string().min(1),
-		topK: z.number().int().positive().optional(),
+		query: z.string().min(1).max(MAX_QUERY_CHARS),
+		topK: z.number().int().positive().max(50).optional(),
 	}),
 	z.object({
 		kind: z.literal("document-generation"),
-		instructions: z.string().min(1),
+		instructions: z.string().min(1).max(MAX_INSTRUCTIONS_CHARS),
 		format: documentFormatSchema.default("markdown"),
-		citations: z.array(citationSchema).optional(),
+		citations: z.array(citationSchema).max(MAX_STEP_CITATIONS).optional(),
 	}),
 	z.object({
 		kind: z.literal("data-processing"),
-		operation: z.string().min(1),
+		operation: z.string().min(1).max(MAX_OPERATION_CHARS),
 		input: z.unknown(),
 	}),
 ]);
@@ -121,6 +134,13 @@ export const workflowStepSchema = z.object({
 export type WorkflowStep = z.infer<typeof workflowStepSchema>;
 
 /**
+ * A job's correlation id. `POST /api/jobs` mints/validates it as a UUID and the
+ * worker re-validates it (spec 016 R7): `apps/worker/src/inngest.ts` interpolates
+ * it into an Inngest `if` expression, so its shape must not depend on the caller.
+ */
+export const jobIdSchema = z.uuid();
+
+/**
  * Upper bound on the number of steps a single supervisor plan may dispatch.
  *
  * OWASP Agentic T6 (Resource Overload) / LLM10 (Unbounded Consumption): the
@@ -145,7 +165,7 @@ export const MAX_PLAN_STEPS = 20;
  * `max(MAX_PLAN_STEPS)` bounds how much work one request can buy (T6 / LLM10).
  */
 export const supervisorPlanSchema = z.object({
-	goal: z.string().min(1),
+	goal: z.string().min(1).max(MAX_GOAL_CHARS),
 	steps: z.array(workflowStepSchema).min(1).max(MAX_PLAN_STEPS),
 });
 
