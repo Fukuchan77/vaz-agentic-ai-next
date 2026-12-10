@@ -30,21 +30,28 @@ def _unauthorized() -> HTTPException:
     )
 
 
-def verify_service_key(
-    x_api_key: Annotated[str | None, Header()] = None,
-    settings: Settings = Depends(get_settings),
-) -> None:
-    """Reject the request unless `X-API-Key` equals `AGENT_SERVICE_KEY`.
+def service_key_matches(presented: str | None, settings: Settings) -> bool:
+    """True only for a non-empty configured key equal to the presented one.
 
-    The presented and configured key values are never logged.
+    Fail closed: no configured key (unset, empty or blank) matches nothing, not
+    even an empty header. Shared by `verify_service_key` and the pre-parse
+    middleware (`app.middleware`), so both gates agree. Values are never logged.
     """
     configured = settings.agent_service_key
     if configured is None:
         logger.warning("Rejecting request: AGENT_SERVICE_KEY is not configured")
-        raise _unauthorized()
+        return False
     # `secrets.compare_digest` raises TypeError on a non-ASCII str, which would
     # turn a malformed header into a 500 instead of the 401 promised here.
-    if x_api_key is None or not x_api_key.isascii():
-        raise _unauthorized()
-    if not secrets.compare_digest(x_api_key, configured.get_secret_value()):
+    if not presented or not presented.isascii():
+        return False
+    return secrets.compare_digest(presented, configured.get_secret_value())
+
+
+def verify_service_key(
+    x_api_key: Annotated[str | None, Header()] = None,
+    settings: Settings = Depends(get_settings),
+) -> None:
+    """Reject the request unless `X-API-Key` equals `AGENT_SERVICE_KEY`."""
+    if not service_key_matches(x_api_key, settings):
         raise _unauthorized()

@@ -22,10 +22,10 @@
 
 ### インフラと sidecar(MEDIUM / LOW)
 
-- **R9 (compose)**: すべての `ports` を `127.0.0.1:` に限定する。`POSTGRES_PASSWORD`・`INNGEST_EVENT_KEY`・`INNGEST_SIGNING_KEY`・`REDIS_PASSWORD`・`AGENT_SERVICE_KEY` の既定値を廃止し、未設定なら `${VAR:?}` で起動を止める。Redis は `--requirepass` を付ける。
-- **R10 (`/eval/*` 認証)**: `services/agent` の `/eval/*` と `/parse` に `X-API-Key` の共有シークレット依存を付ける(`services/api` の `verify_api_key` と同じ形)。鍵が未設定なら全リクエストを拒否する。TS の呼び出し側(`@vaz/rag` の `--via-parser`、`@vaz/evals`)はヘッダを送る。
+- **R9 (compose)**: すべての `ports` を `127.0.0.1:` に限定する。`POSTGRES_PASSWORD`・`INNGEST_EVENT_KEY`・`INNGEST_SIGNING_KEY`・`REDIS_PASSWORD`・`AGENT_SERVICE_KEY` の既定値を廃止し、未設定なら `${VAR:?}` で起動を止める。Redis は `--requirepass` を付ける。例外: `AGENT_SERVICE_KEY` は compose が profile 無効のサービスも補間するため `:?` にできず、空を許す。sidecar 側が空・空白の鍵を「未設定」とみなして全リクエストを 401 にし(fail closed)、起動時に警告する。
+- **R10 (`/eval/*` 認証)**: `services/agent` の `/eval/*` と `/parse` に `X-API-Key` の共有シークレット依存を付ける(`services/api` の `verify_api_key` と同じ形)。鍵が未設定・空・空白なら全リクエストを拒否する。認証と本文サイズ上限は multipart/JSON の解析より前に動く ASGI ミドルウェアで行う(FastAPI は依存関係より先に本文を解析するため)。TS の呼び出し側(`@vaz/rag` の `--via-parser`、`@vaz/evals`)はヘッダを送る。
 - **R11 (`EvalRequest` 上限)**: `contexts` の件数、各要素・`question`・`answer` の文字数に `max_length` を付ける。
-- **R12 (`/parse`)**: 変換を `run_in_threadpool` で実行し、アップロードをチャンク読みして上限を超えたら `413`。
+- **R12 (`/parse`)**: 変換を `run_in_threadpool` で実行し、アップロードをチャンク読みして上限を超えたら `413`(上の ASGI ミドルウェアが解析前にも同じ上限を適用する)。
 
 ## Non-Functional Requirements
 
@@ -42,6 +42,7 @@
 ## Out of Scope / Future Work
 
 - H2(匿名ジョブの操作)は R1 で匿名投入が無くなるため解消する。`AUTH_REQUIRED=false` の間は残る。
+- `REDIS_URL` の既定(`redis://redis:6379`)はパスワードなしのまま。compose は worker/engine にパスワード付き URL を渡し、`.env.example` のホスト用 URL もパスワード付き。web 側が未設定のまま起動すると、レート制限はインスタンス内カウンタに退避し、SSE は NOAUTH で失敗する(警告をログに出す)。必須化は別件。
 - H6(`/v1/rag/ingest` の LLM 用レート制限)、H7(`Idempotency-Key` の主体スコープ)、H8(間接プロンプトインジェクション)は別件。`.sdd/reviews/security-review-20261210.md` の Hardening notes に残す。
 - 他リポジトリの修正から得た追加案(別件): チャットの part type 許可リスト(`file` / `source-url` は AI SDK がサーバー側で URL を取得するため SSRF 面になる)、`maxOutputTokens` とタイムアウト、`/api/jobs/:id/approve` で承認者と投入者が同一でないことの検査。
 - 本番の IdP テナントでのサインイン往復の検証(R5 のマウントは配線のみ。テナントが必要)。

@@ -91,8 +91,11 @@ ingest CLI（`--via-parser`）は `AGENT_SERVICE_URL` でこのサービスの�
 ミドルウェアは現時点で要件化していない — 将来 spec でユーザー到達可能なパスをこのサービスに
 追加する場合にのみ、その時点で JWT 検証ミドルウェアの追加を要件とする（NFR-4）。
 
-`docker-compose.yml` への統合（コンテナ化・ネットワーク分離）は本番配備要件が明確になった
-時点で追補する（ADR-C）。現状はローカル `uv run` 起動のみを前提とする。
+compose の `sidecar` サービス（opt-in profile）は
+`docker compose --env-file .env.local --profile sidecar up -d` で起動する。ポートは `127.0.0.1` のみに
+公開され、`AGENT_SERVICE_KEY` を `.env.local` に設定する（未設定・空だと全リクエストが 401）。
+本番配備向けのコンテナ化・ネットワーク分離は、要件が明確になった時点で追補する（ADR-C）。
+`uv run` での直接起動も引き続き使える。
 
 ## テレメトリ・プライバシー
 

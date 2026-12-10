@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable
 
 import pytest
 from httpx import AsyncClient
@@ -59,6 +59,23 @@ class TestServiceKey:
         )
 
         assert response.status_code == 401
+
+    @pytest.mark.parametrize("configured", ["", "   "])
+    async def test_a_blank_configured_key_never_matches_an_empty_header(
+        self, anonymous_client: AsyncClient, monkeypatch: pytest.MonkeyPatch, configured: str
+    ) -> None:
+        # compose injects AGENT_SERVICE_KEY="" when the variable is unset.
+        monkeypatch.setenv("AGENT_SERVICE_KEY", configured)
+
+        for headers in ({"X-API-Key": ""}, {}):
+            response = await anonymous_client.post(
+                "/eval/faithfulness", json=_EVAL_BODY, headers=headers
+            )
+            assert response.status_code == 401
+        parse = await anonymous_client.post(
+            "/parse", files={"file": ("d.txt", b"x", "text/plain")}, headers={"X-API-Key": ""}
+        )
+        assert parse.status_code == 401
 
     async def test_healthz_stays_open(self, anonymous_client: AsyncClient) -> None:
         response = await anonymous_client.get("/healthz")
@@ -134,3 +151,46 @@ class TestParseUploadLimit:
         assert seen
         assert seen[0] != loop_thread
         await asyncio.sleep(0)
+
+
+class TestPreParserGate:
+    """The gate runs before FastAPI parses the body (spec 016 R10/R12)."""
+
+    async def test_a_chunked_upload_over_the_cap_is_413_before_the_parser_runs(
+        self, async_client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(parse_route, "MAX_UPLOAD_BYTES", 1024)
+
+        def _boom(*_a: object, **_k: object) -> object:
+            raise AssertionError("conversion must not run for an oversized upload")
+
+        monkeypatch.setattr(parse_route, "convert_document", _boom)
+
+        async def _chunks() -> AsyncIterator[bytes]:
+            # No Content-Length: httpx streams an async iterator with chunked encoding.
+            boundary = (
+                b'--b\r\nContent-Disposition: form-data; name="file"; filename="f.txt"\r\n\r\n'
+            )
+            yield boundary
+            for _ in range(4):
+                yield b"x" * (1024 * 1024)
+            yield b"\r\n--b--\r\n"
+
+        response = await async_client.post(
+            "/parse",
+            content=_chunks(),
+            headers={"Content-Type": "multipart/form-data; boundary=b"},
+        )
+
+        assert response.status_code == 413
+
+    async def test_an_unauthenticated_oversized_upload_is_401_not_read(
+        self, anonymous_client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(parse_route, "MAX_UPLOAD_BYTES", 1024)
+
+        response = await anonymous_client.post(
+            "/parse", files={"file": ("big.txt", b"x" * 4096, "text/plain")}
+        )
+
+        assert response.status_code == 401

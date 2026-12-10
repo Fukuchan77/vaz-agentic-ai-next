@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import AnyHttpUrl, SecretStr, model_validator
+from pydantic import AnyHttpUrl, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 JudgeProvider = Literal["anthropic", "ollama"]
@@ -56,6 +56,14 @@ class Settings(BaseSettings):
     """Gates `/parse`'s LlamaParse opt-in (Req 4.2): unset means the parse path always
     falls back to Docling with no error, regardless of a request's `use_llamaparse` flag
     (`app.parse.docling.should_use_llamaparse`)."""
+
+    @field_validator("agent_service_key", mode="after")
+    @classmethod
+    def _blank_key_is_unset(cls, value: SecretStr | None) -> SecretStr | None:
+        """An empty or whitespace-only key is no key (compose injects `""` when unset)."""
+        if value is not None and not value.get_secret_value().strip():
+            return None
+        return value
 
     @model_validator(mode="after")
     def _resolve_and_validate_judge_model(self) -> Settings:
