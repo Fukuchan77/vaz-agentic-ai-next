@@ -126,7 +126,7 @@ Supervisor はプランを自分で生成せず固定の typed step 列をディ
 承認ゲートを持たないプランもジョブ横断のトークン上限を受ける。
 
 **残余リスク（受容）**: `AUTH_REQUIRED=false`（IdP の無いローカル開発と E2E 用）は匿名を許す。
-この設定でもレート制限と入力上限は効く。本番では設定しない。
+この設定でもレート制限と入力上限は効く。`NODE_ENV=production` ではガードが `false` を拒否する。
 
 - 状態: Mitigated
 - 実装: [`apps/web/src/lib/access-guard.ts`](../apps/web/src/lib/access-guard.ts)（`guardCostRoute`）、[`apps/web/src/lib/rate-limit.ts`](../apps/web/src/lib/rate-limit.ts)、[`packages/agents/src/chat-agent.ts`](../packages/agents/src/chat-agent.ts)（`buildBudgetStopCondition`）、[`packages/agents/src/supervisor.ts`](../packages/agents/src/supervisor.ts)（`JobTokenBudgetExceededError`）、[`packages/schemas/src/workflows.ts`](../packages/schemas/src/workflows.ts)（`MAX_PLAN_STEPS`）

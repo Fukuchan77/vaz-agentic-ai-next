@@ -185,6 +185,7 @@ describe("access guard (spec 016 R1-R3)", () => {
 
 	test("returns 429 once the per-user window is spent", async () => {
 		vi.stubEnv("AUTH_REQUIRED", "true");
+		vi.stubEnv("TRUSTED_PROXY_HOPS", "1");
 		vi.stubEnv("RATE_LIMIT_JOBS_PER_WINDOW", "2");
 		signedIn();
 
@@ -200,6 +201,7 @@ describe("access guard (spec 016 R1-R3)", () => {
 	});
 
 	test("ignores a client-prepended x-forwarded-for entry (one trusted proxy hop)", async () => {
+		vi.stubEnv("TRUSTED_PROXY_HOPS", "1");
 		vi.stubEnv("RATE_LIMIT_JOBS_PER_WINDOW", "1");
 
 		const first = await POST(jsonRequest(validBody, { "x-forwarded-for": "6.6.6.1, 10.0.0.1" }));

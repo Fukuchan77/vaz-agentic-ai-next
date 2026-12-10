@@ -48,6 +48,9 @@ export default defineConfig({
 			// / ADR-0013). The rate limits still apply; they are raised so a whole suite
 			// from one IP is not throttled. Production never sets these.
 			AUTH_REQUIRED: "false",
+			// CI serves the build with `next start` (NODE_ENV=production), where AUTH_REQUIRED=false
+			// is otherwise refused. Test-only; a deployment never sets it.
+			E2E_ALLOW_ANONYMOUS: "true",
 			RATE_LIMIT_CHAT_PER_WINDOW: "100000",
 			RATE_LIMIT_JOBS_PER_WINDOW: "100000",
 		},

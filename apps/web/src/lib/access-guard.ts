@@ -47,8 +47,11 @@ export interface AccessGuardDeps {
 /**
  * The client IP: the `x-forwarded-for` entry `TRUSTED_PROXY_HOPS` places from the
  * right (each trusted proxy appends the peer it saw, so anything the client put
- * on the left is ignored). With no trusted proxy the header is not read at all.
- * An unknown IP shares one `unknown` bucket — the strict side.
+ * on the left is ignored). With no trusted proxy (the default, `0`) no header is
+ * read at all: a client that reaches the app directly writes those headers itself,
+ * so trusting them would let it pick its own bucket. `x-real-ip` is never read for
+ * the same reason (it cannot be verified). Only set `TRUSTED_PROXY_HOPS` behind a
+ * proxy that overwrites/appends `x-forwarded-for`.
  */
 export function resolveClientIp(headers: Headers, trustedProxyHops: number): string {
 	if (trustedProxyHops > 0) {
@@ -61,8 +64,6 @@ export function resolveClientIp(headers: Headers, trustedProxyHops: number): str
 			const picked = hops[hops.length - trustedProxyHops];
 			if (picked) return picked;
 		}
-		const real = headers.get("x-real-ip")?.trim();
-		if (real) return real;
 	}
 	return "unknown";
 }
@@ -133,7 +134,11 @@ export async function guardCostRoute(
 		options.scope === "chat" ? env.RATE_LIMIT_CHAT_PER_WINDOW : env.RATE_LIMIT_JOBS_PER_WINDOW;
 	const store = deps.store ?? getRateLimitStore();
 	const ip = resolveClientIp(req.headers, env.TRUSTED_PROXY_HOPS);
-	const keys = [`rl:${options.scope}:ip:${ip}`];
+	// An unresolvable IP is one shared bucket. That is right for anonymous callers
+	// (strictest side), but would throttle every signed-in user together, so those
+	// are limited by their own user bucket only.
+	const keys: string[] = [];
+	if (ip !== "unknown" || userId === null) keys.push(`rl:${options.scope}:ip:${ip}`);
 	if (userId !== null) keys.push(`rl:${options.scope}:user:${userId}`);
 	for (const key of keys) {
 		const hit = await store.hit(key, env.RATE_LIMIT_WINDOW_SECONDS);

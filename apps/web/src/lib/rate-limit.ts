@@ -27,18 +27,34 @@ export interface RateLimitStore {
 	hit(key: string, windowSeconds: number): Promise<RateLimitHit>;
 }
 
-/** Per-process counters. Also the fallback when Redis is unreachable. */
-export function createMemoryRateLimitStore(now: () => number = Date.now): RateLimitStore {
+/** Hard ceiling on live keys in the per-process store (memory bound under attack). */
+export const MEMORY_STORE_MAX_KEYS = 10_000;
+
+/**
+ * Per-process counters. Also the fallback when Redis is unreachable, so it must
+ * stay bounded and O(1) per hit: the Map is insertion-ordered and every window
+ * has the same length, so expired entries are always at the front and are pruned
+ * from there (amortized O(1), no full scan). At the key ceiling an unknown key is
+ * refused (reported as over any limit, i.e. `429`) instead of evicting a live
+ * counter, which would let a flood of fresh keys reset everyone else's window.
+ */
+export function createMemoryRateLimitStore(
+	now: () => number = Date.now,
+	maxKeys: number = MEMORY_STORE_MAX_KEYS,
+): RateLimitStore {
 	const windows = new Map<string, { count: number; resetAt: number }>();
 	return {
 		async hit(key, windowSeconds) {
 			const t = now();
-			// Opportunistic sweep so the map cannot grow without bound.
-			if (windows.size > 10_000) {
-				for (const [k, w] of windows) if (w.resetAt <= t) windows.delete(k);
+			for (const [k, w] of windows) {
+				if (w.resetAt > t) break;
+				windows.delete(k);
 			}
 			let entry = windows.get(key);
-			if (!entry || entry.resetAt <= t) {
+			if (!entry) {
+				if (windows.size >= maxKeys) {
+					return { count: Number.MAX_SAFE_INTEGER, resetInSeconds: windowSeconds };
+				}
 				entry = { count: 0, resetAt: t + windowSeconds * 1000 };
 				windows.set(key, entry);
 			}

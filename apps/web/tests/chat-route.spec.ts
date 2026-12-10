@@ -136,6 +136,7 @@ describe("access guard (spec 016 R1-R3)", () => {
 
 	test("returns 429 with Retry-After once the per-user window is spent", async () => {
 		vi.stubEnv("AUTH_REQUIRED", "true");
+		vi.stubEnv("TRUSTED_PROXY_HOPS", "1");
 		vi.stubEnv("RATE_LIMIT_CHAT_PER_WINDOW", "2");
 		signedIn();
 		createChatAgent.mockReturnValue({ stream: () => Promise.reject(new Error("boom")) });
@@ -154,6 +155,7 @@ describe("access guard (spec 016 R1-R3)", () => {
 	});
 
 	test("rate-limits an anonymous caller per IP even when AUTH_REQUIRED=false", async () => {
+		vi.stubEnv("TRUSTED_PROXY_HOPS", "1");
 		vi.stubEnv("RATE_LIMIT_CHAT_PER_WINDOW", "1");
 		createChatAgent.mockReturnValue({ stream: () => Promise.reject(new Error("boom")) });
 		vi.spyOn(console, "error").mockImplementation(() => {});
