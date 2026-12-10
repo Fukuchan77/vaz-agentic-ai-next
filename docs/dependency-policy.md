@@ -315,10 +315,28 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 
 ### 9.4 例外(2026-12-06 の決定)
 
-- **`secure-dev-roadmap` は 7 日クールダウン**: 自身の `minimumReleaseAge`(10080 分)と Dependabot の cooldown(7 日)を満たす最新に
-  そろえる。`latest` との差は、公開から 7 日たつと次の定期更新で解消する(同日時点: Node 26.13.1、uv 0.13.10、Biome 2.6.9、pnpm 12.24.0)。
+- **`secure-dev-roadmap` は 3 日クールダウン**(2026-12-10 に 7 日から短縮。[ADR-0012](./adr/0012-dependency-cooldown-matrix.md)): 自身の `minimumReleaseAge`(4320 分)と
+  Dependabot の cooldown(3 日)を満たす最新にそろえる。`latest` との差は、公開から 3 日たつと次の定期更新で解消する。
 - **学習用 2 リポジトリの TypeScript は 7.1 の先行版を exact pin のまま**: `genai-lab-ts`(7.1.0-beta)は
   `tsconfig.json` の `es2026` と、7.1 のコンパイラ API(`typescript/ast`、`typescript/sync`)を読む 26 本のテストが 7.0.2 では通らない。
   `from-genai-to-agentic-ai`(7.1.0-dev の exact pin)は spec 001 と ADR-2、解説モジュール 1-1 が 7.1 先行版の方針を前提にしている。
   両者とも **7.1.0 の stable が公開されたら stable へ上げる**(解除条件)。それまで 7.0.2 には戻さない。
 - **`pnpm`**: npm の `latest` タグ(12.26.0)を採る。`next-12` タグの 12.27.0 は本番・学習には入れない。
+
+### 9.5 クールダウン表(2026-12-10 の決定)
+
+判断の理由は [ADR-0012](./adr/0012-dependency-cooldown-matrix.md)、実装記録は [`specs/015-dependency-cooldown-policy/`](../specs/015-dependency-cooldown-policy/spec.md)。
+ハブがこの表の正本で、他リポジトリは自分の行を参照する(他リポジトリのパスはコードスパンで書き、リンクにしない)。
+
+| リポジトリ | pnpm `minimumReleaseAge` | uv `exclude-newer` | Dependabot `cooldown` |
+|---|---|---|---|
+| `vaz-agentic-ai-next`(ハブ) | 1440(24h) | なし(Dependabot 側だけ) | 1 日(npm / uv / docker。actions は意図的に無し) |
+| `next-agentic-stack` | 1440 | 該当なし | 1 日(npm。actions は無し) |
+| `pydantic-ai-sandbox` | 該当なし | ルートのみ `1 day`(`patterns/*` は無し) | 1 日(pip 3 ブロック + actions) |
+| `from-genai-to-agentic-ai` | 1440 | 該当なし | 1 日 |
+| `genai-lab-ts` | 1440(`minimumReleaseAgeStrict`) | 該当なし | 1 日 |
+| `secure-dev-roadmap` | 4320(3 日) | `3 days` | 3 日 |
+
+- 各リポジトリで、pnpm・uv・Dependabot の 3 つを同じ値に保つ。ずれると、Dependabot が pnpm / uv の拒否する版の PR を作る。
+- **セキュリティ修正の例外**: Dependabot の security updates は cooldown の対象外。pnpm の `minimumReleaseAgeExclude` と uv の `exclude-newer-package` は、対象パッケージだけを、期限と理由のコメントつきで追加し、導入後に外す(§5)。
+- クールダウンはタイポスクワットや長期潜伏型の侵害には効かない。`trustPolicy`、`allowBuilds`、audit と併用する。
