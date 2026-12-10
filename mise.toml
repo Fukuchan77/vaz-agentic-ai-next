@@ -243,7 +243,7 @@ run = "uv run pytest tests/unit/ tests/integration/ tests/e2e/ -v --cov=app --co
 [tasks."api:audit"]
 dir = "services/api"
 description = "Run pip-audit to fail on non-ignored dependency vulnerabilities"
-# Ignored IDs form one live group. (A former third group - five starlette
+# Ignored IDs form two live groups, 1 and 3. (A former starlette group - five
 # advisories, PYSEC-2026-161 / -248 / -249 / -2280 / -2281, suppressed while
 # slowapi held starlette below 1.0 - was closed by upgrading: slowapi was
 # replaced by `app/middleware/rate_limit.py` and pyproject.toml now declares
@@ -290,15 +290,35 @@ description = "Run pip-audit to fail on non-ignored dependency vulnerabilities"
 # Group 2 (retired 2026-11-14) - `nltk`, a transitive of `llama-index-core`.
 #   PYSEC-2026-3740 (GHSA-8mgp-746c-j5xp / CVE-2026-81726) was suppressed while
 #   3.10.3 was the latest nltk and no fix release existed. nltk 3.10.4 carries the
-#   fix and uv.lock resolves it: raw `uv run pip-audit` now reports only the three
+#   fix and uv.lock resolves it: raw `uv run pip-audit` then reported only the three
 #   chromadb findings of Group 1, so the entry suppressed nothing and was removed.
+#
+# Group 3 (added 2026-12-11) - `orjson` 3.13.0, pulled in only by `chromadb`
+# (`uv tree --invert --package orjson`). No fix release exists: 3.13.0 is the
+# latest on PyPI and OSV lists `last_affected: 3.13.0` with no fixed version.
+#   CVE-2026-111182 (PYSEC-2026-4403, GHSA-8w9h-qcf8-jg86) - the decoder's key
+#     cache compares 64-bit hashes only, so a colliding key lands on the wrong field.
+#   CVE-2026-111186 (PYSEC-2026-4404, GHSA-gxwc-9pfr-x84p) and
+#   CVE-2026-120506 (PYSEC-2026-4406, GHSA-x24x-6cph-g679) - heap overflows in the
+#     compact list/array serializer.
+#   CVE-2026-111189 (PYSEC-2026-4405, GHSA-xx49-6mph-j9xm) - the decoder reads a
+#     released memoryview.
+# Unreachable today: chromadb calls orjson only from its HTTP client and server
+# modules (`api/fastapi.py`, `api/async_fastapi.py`, `api/base_http_client.py`,
+# `server/fastapi/`), which the embedded client of Group 1 never loads. FastAPI
+# imports orjson eagerly but calls it only from `ORJSONResponse`, which `app/`
+# never uses. Measured 2026-12-11: orjson.loads/dumps were called 0 times across
+# the full unit+integration+e2e suite (1607 passed). Retire the group when an
+# orjson release outside the affected range is published (bump uv.lock, then
+# drop the four flags). Re-evaluate before shipping any of: `chromadb.HttpClient`,
+# `ORJSONResponse`, or a direct `import orjson` in `app/`.
 #
 # `uv run --frozen` for the same reason `py:audit` uses it: audit the committed
 # uv.lock rather than whatever resolves fresh today. `api:check` has already run
 # `uv sync` by the time it reaches here, so --frozen is a no-op on that path; the
 # security-daily job calls this task cold, and --frozen is what makes that path
 # materialise the env from the lock instead of silently re-resolving it.
-run = "uv run --frozen pip-audit --ignore-vuln CVE-2026-45830 --ignore-vuln CVE-2026-45831 --ignore-vuln CVE-2026-45833"
+run = "uv run --frozen pip-audit --ignore-vuln CVE-2026-45830 --ignore-vuln CVE-2026-45831 --ignore-vuln CVE-2026-45833 --ignore-vuln CVE-2026-111182 --ignore-vuln CVE-2026-111186 --ignore-vuln CVE-2026-111189 --ignore-vuln CVE-2026-120506"
 
 # No `api:hooks:install`: this lane's checks run as legs of the hub's own `.githooks/`
 # (activated by the root `prepare` script), via services/api/scripts/hooks/*.sh
