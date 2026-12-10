@@ -172,6 +172,10 @@ playwright/.cache/
 !.sdd/security/
 .sdd/security/*
 !.sdd/security/reviewed-decisions.md
+!.sdd/security/threat-model.md
+!.sdd/reviews/
+.sdd/reviews/*
+!.sdd/reviews/*.md
 .specify/
 .serena/
 
