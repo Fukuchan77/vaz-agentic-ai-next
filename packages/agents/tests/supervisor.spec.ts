@@ -358,6 +358,44 @@ describe("createSupervisorWorkflow — job token budget (spec 016 R4)", () => {
 		});
 	});
 
+	test("the default document-generation step is capped at the tokens left, so it cannot overshoot", async () => {
+		const calls: Array<number | undefined> = [];
+		const model = new MockLanguageModelV4({
+			doGenerate: async (options: { maxOutputTokens?: number }) => {
+				calls.push(options.maxOutputTokens);
+				return {
+					content: [{ type: "text", text: "doc" }],
+					finishReason: { unified: "stop", raw: undefined },
+					usage: {
+						inputTokens: { total: 10, noCache: 10, cacheRead: undefined, cacheWrite: undefined },
+						outputTokens: { total: 40, text: 40, reasoning: undefined },
+					},
+					warnings: [],
+				};
+			},
+		});
+		const wf = createSupervisorWorkflow(makeDeps(), { model, tokenBudget: 1_000 });
+
+		await wf.dispatch({ goal: "g", steps: [docStep(S1), docStep(S2)] }, { jobId: JOB });
+
+		// First step: whole budget minus the reserved prompt; second: what step 1 left.
+		expect(calls[0]).toBeLessThan(1_000);
+		expect(calls[0]).toBeGreaterThan(800);
+		// Step 1 spent 10 + 40 tokens, and both prompts are the same length.
+		expect((calls[0] as number) - (calls[1] as number)).toBe(50);
+	});
+
+	test("refuses a document step whose reserved prompt alone exceeds the tokens left", async () => {
+		const wf = createSupervisorWorkflow(makeDeps(), {
+			model: new MockLanguageModelV4({}),
+			tokenBudget: 100,
+		});
+
+		await expect(
+			wf.dispatch({ goal: "g", steps: [docStep(S1)] }, { jobId: JOB }),
+		).rejects.toBeInstanceOf(JobTokenBudgetExceededError);
+	});
+
 	test("a plan under budget completes and an unset budget is unbounded", async () => {
 		const wf = createSupervisorWorkflow(makeDeps(), {
 			specialists: spend(60),

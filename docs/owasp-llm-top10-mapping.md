@@ -183,11 +183,11 @@ supervisor はその step を全件 specialist にディスパッチするので
 [ADR-0013](./adr/0013-api-access-guard.md)）の背後に置いた。セッション必須（401）、ユーザー単位と
 IP 単位の固定窓レート制限（429。Redis が落ちてもインスタンス内カウンタに退避し、無制限にはならない）、
 本文のバイト上限（413）と `goal` / `instructions` / `query` / `messages` の件数・長さの上限を持つ。
-`dispatch` は `JOB_TOKEN_BUDGET` を承認ゲートの有無にかかわらず各 step の前に評価する。
+`dispatch` は `JOB_TOKEN_BUDGET` を承認ゲートの有無にかかわらず各 step の前に評価し、生成 step には残予算を `maxOutputTokens` として渡す。
 
 **残余リスク（受容）**: `AUTH_REQUIRED=false`（IdP の無いローカル開発と E2E 用）では匿名の呼び出しを許す。
-この設定でもレート制限と入力上限は効くが、課金の主体は特定できない。本番で設定しないことは
-`.env.example` と ADR-0013 に明記した。レート制限の窓はトークン量ではなくリクエスト数で数える。
+この設定でもレート制限と入力上限は効くが、課金の主体は特定できない。`NODE_ENV=production` では
+ガードが `false` を拒否する(CI の E2E 専用に `E2E_ALLOW_ANONYMOUS=true` の別スイッチがある)。レート制限の窓はトークン量ではなくリクエスト数で数える。
 
 - 状態: Mitigated
 - 実装: [`apps/web/src/lib/access-guard.ts`](../apps/web/src/lib/access-guard.ts)（`guardCostRoute`）、[`apps/web/src/lib/rate-limit.ts`](../apps/web/src/lib/rate-limit.ts)、[`packages/agents/src/chat-agent.ts`](../packages/agents/src/chat-agent.ts)（`buildBudgetStopCondition`）、[`packages/agents/src/supervisor.ts`](../packages/agents/src/supervisor.ts)（`JobTokenBudgetExceededError`）、[`packages/schemas/src/workflows.ts`](../packages/schemas/src/workflows.ts)（`MAX_PLAN_STEPS`）

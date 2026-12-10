@@ -29,6 +29,33 @@ describe("createMemoryRateLimitStore", () => {
 	});
 });
 
+describe("createMemoryRateLimitStore bounds", () => {
+	test("refuses unknown keys at the ceiling instead of evicting live counters", async () => {
+		const t = 0;
+		const store = createMemoryRateLimitStore(() => t, 3);
+		await store.hit("a", 60);
+		await store.hit("b", 60);
+		await store.hit("c", 60);
+
+		const refused = await store.hit("d", 60);
+
+		expect(refused.count).toBe(Number.MAX_SAFE_INTEGER);
+		// A live key keeps counting; nothing was evicted to make room.
+		expect((await store.hit("a", 60)).count).toBe(2);
+	});
+
+	test("frees room once the oldest windows expire, without scanning live entries", async () => {
+		let t = 0;
+		const store = createMemoryRateLimitStore(() => t, 2);
+		await store.hit("a", 60);
+		await store.hit("b", 60);
+		t = 61_000;
+
+		expect((await store.hit("c", 60)).count).toBe(1);
+		expect((await store.hit("a", 60)).count).toBe(1);
+	});
+});
+
 describe("createRedisRateLimitStore", () => {
 	test("runs INCR, EXPIRE NX and TTL in one transaction and maps the reply", async () => {
 		const calls: string[] = [];
