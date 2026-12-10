@@ -81,7 +81,10 @@ export interface components {
     schemas: {
         /** Body_parse_document_parse_post */
         Body_parse_document_parse_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
             /**
              * Use Llamaparse
@@ -200,7 +203,9 @@ export interface operations {
     faithfulness_eval_faithfulness_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-api-key"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -233,7 +238,9 @@ export interface operations {
     relevancy_eval_relevancy_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-api-key"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -266,7 +273,9 @@ export interface operations {
     parse_document_parse_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-api-key"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };

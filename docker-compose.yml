@@ -13,9 +13,12 @@
 # NOT a production topology (single-node, dev keys, shared Postgres for app +
 # Inngest); production separates stores and injects real INNGEST_* secrets.
 #
-# Credentials default to `vaz`/`vaz`/`vaz` for a throwaway local database and
-# are overridable from `.env` so a future DATABASE_URL can point at the same
-# host:port. Data volumes are named volumes (ignored by git).
+# SECURITY (spec 016 R9, review 2026-12-10): every published port is bound to
+# 127.0.0.1 (a bare "5432:5432" listens on all interfaces, and Docker bypasses
+# the host firewall for published ports), and every secret is REQUIRED — compose
+# refuses to start with `${VAR:?}` rather than fall back to a known default.
+# Put them in `.env.local` (see `.env.example`); generate with `openssl rand -hex 32`.
+# Data volumes are named volumes (ignored by git).
 
 name: vaz-ai
 
@@ -26,10 +29,10 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-vaz}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vaz}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.local}
       POSTGRES_DB: ${POSTGRES_DB:-vaz}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -44,12 +47,16 @@ services:
     image: redis:8-alpine
     container_name: vaz-redis
     restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in .env.local}
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?set REDIS_PASSWORD in .env.local}"]
     ports:
-      - "${REDIS_PORT:-6379}:6379"
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
     volumes:
       - redisdata:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      # REDISCLI_AUTH keeps the password off the process list's argv.
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -64,14 +71,14 @@ services:
     restart: unless-stopped
     command: ["inngest", "start"]
     ports:
-      - "${INNGEST_PORT:-8288}:8288" # Event API, REST/GraphQL, Dashboard UI
-      - "${INNGEST_CONNECT_PORT:-8289}:8289" # Connect (WebSocket) gateway
+      - "127.0.0.1:${INNGEST_PORT:-8288}:8288" # Event API, REST/GraphQL, Dashboard UI
+      - "127.0.0.1:${INNGEST_CONNECT_PORT:-8289}:8289" # Connect (WebSocket) gateway
     environment:
-      INNGEST_EVENT_KEY: ${INNGEST_EVENT_KEY:-dev_event_key}
-      # Dev signing key: must be even-length hex (openssl rand -hex 32 in prod).
-      INNGEST_SIGNING_KEY: ${INNGEST_SIGNING_KEY:-0000000000000000000000000000000000000000000000000000000000000000}
-      INNGEST_POSTGRES_URI: postgres://${POSTGRES_USER:-vaz}:${POSTGRES_PASSWORD:-vaz}@db:5432/${POSTGRES_DB:-vaz}
-      INNGEST_REDIS_URI: redis://redis:6379
+      INNGEST_EVENT_KEY: ${INNGEST_EVENT_KEY:?set INNGEST_EVENT_KEY in .env.local}
+      # Must be even-length hex: `openssl rand -hex 32`.
+      INNGEST_SIGNING_KEY: ${INNGEST_SIGNING_KEY:?set INNGEST_SIGNING_KEY in .env.local}
+      INNGEST_POSTGRES_URI: postgres://${POSTGRES_USER:-vaz}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.local}@db:5432/${POSTGRES_DB:-vaz}
+      INNGEST_REDIS_URI: redis://:${REDIS_PASSWORD:?set REDIS_PASSWORD in .env.local}@redis:6379
     depends_on:
       db:
         condition: service_healthy
@@ -93,12 +100,12 @@ services:
     container_name: vaz-worker
     restart: unless-stopped
     environment:
-      INNGEST_EVENT_KEY: ${INNGEST_EVENT_KEY:-dev_event_key}
-      INNGEST_SIGNING_KEY: ${INNGEST_SIGNING_KEY:-0000000000000000000000000000000000000000000000000000000000000000}
+      INNGEST_EVENT_KEY: ${INNGEST_EVENT_KEY:?set INNGEST_EVENT_KEY in .env.local}
+      INNGEST_SIGNING_KEY: ${INNGEST_SIGNING_KEY:?set INNGEST_SIGNING_KEY in .env.local}
       INNGEST_DEV: "0"
       INNGEST_BASE_URL: http://engine:8288
-      DATABASE_URL: postgres://${POSTGRES_USER:-vaz}:${POSTGRES_PASSWORD:-vaz}@db:5432/${POSTGRES_DB:-vaz}
-      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgres://${POSTGRES_USER:-vaz}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.local}@db:5432/${POSTGRES_DB:-vaz}
+      REDIS_URL: redis://:${REDIS_PASSWORD:?set REDIS_PASSWORD in .env.local}@redis:6379
       # Provider env resolved per-request by @vaz/config (empty by default).
       AI_PROVIDER: ${AI_PROVIDER:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
@@ -125,10 +132,14 @@ services:
     profiles: ["sidecar"]
     restart: unless-stopped
     ports:
-      - "${AGENT_SERVICE_PORT:-8000}:8000"
+      - "127.0.0.1:${AGENT_SERVICE_PORT:-8000}:8000"
     environment:
       # Judge provider key (eval routes); parse is fully local (Docling).
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # Shared secret for /eval/* and /parse (X-API-Key). Not `:?` — compose
+      # interpolates profile-disabled services too, which would force this on
+      # everyone. Empty is safe: the sidecar then rejects every protected request.
+      AGENT_SERVICE_KEY: ${AGENT_SERVICE_KEY:-}
     healthcheck:
       test:
         [

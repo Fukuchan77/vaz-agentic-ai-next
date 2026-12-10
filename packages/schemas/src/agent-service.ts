@@ -23,10 +23,12 @@ export type TokenUsage = z.infer<typeof tokenUsageSchema>;
 
 // `z.strictObject` mirrors Pydantic's `EvalRequest.model_config = ConfigDict(extra="forbid")`
 // (services/agent/app/schemas.py) — unknown fields are rejected here too, not silently stripped.
+// The caps mirror `MAX_EVAL_*` in `services/agent/app/schemas.py` (spec 016 R11); the
+// contract-drift test pins them against the OpenAPI snapshot.
 export const evalRequestSchema = z.strictObject({
-	question: z.string().min(1),
-	contexts: z.array(z.string()).min(1),
-	answer: z.string().min(1),
+	question: z.string().min(1).max(2_000),
+	contexts: z.array(z.string().max(20_000)).min(1).max(50),
+	answer: z.string().min(1).max(20_000),
 }) satisfies z.ZodType<components["schemas"]["EvalRequest"]>;
 
 export type EvalRequest = z.infer<typeof evalRequestSchema>;

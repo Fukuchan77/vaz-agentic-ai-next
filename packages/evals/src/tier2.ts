@@ -3,6 +3,7 @@ import {
 	evalRequestSchema,
 	evalResponseSchema,
 } from "@vaz/schemas/agent-service";
+import { agentServiceAuthHeaders } from "@vaz/schemas/agent-service-env";
 
 /**
  * Tier2 faithfulness/relevancy client (Req 5.2): calls `services/agent`'s
@@ -80,7 +81,8 @@ async function callTier2Endpoint(
 	try {
 		response = await fetch(`${baseUrl}${path}`, {
 			method: "POST",
-			headers: { "content-type": "application/json" },
+			// Spec 016 R10: the sidecar requires the shared `X-API-Key`.
+			headers: { "content-type": "application/json", ...agentServiceAuthHeaders() },
 			body: JSON.stringify(body),
 		});
 	} catch (error) {

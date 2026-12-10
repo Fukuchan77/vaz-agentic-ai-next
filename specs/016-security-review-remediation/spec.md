@@ -43,4 +43,5 @@
 
 - H2(匿名ジョブの操作)は R1 で匿名投入が無くなるため解消する。`AUTH_REQUIRED=false` の間は残る。
 - H6(`/v1/rag/ingest` の LLM 用レート制限)、H7(`Idempotency-Key` の主体スコープ)、H8(間接プロンプトインジェクション)は別件。`.sdd/reviews/security-review-20261210.md` の Hardening notes に残す。
+- 他リポジトリの修正から得た追加案(別件): チャットの part type 許可リスト(`file` / `source-url` は AI SDK がサーバー側で URL を取得するため SSRF 面になる)、`maxOutputTokens` とタイムアウト、`/api/jobs/:id/approve` で承認者と投入者が同一でないことの検査。
 - 本番の IdP テナントでのサインイン往復の検証(R5 のマウントは配線のみ。テナントが必要)。

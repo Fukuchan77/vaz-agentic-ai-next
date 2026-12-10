@@ -8,6 +8,7 @@ import { DEFAULT_EMBEDDING_PROVIDER, resolveEmbeddingModel } from "@vaz/config/e
 import { chunk, document, EMBEDDING_DIM, embedding } from "@vaz/db/schema";
 import { readCorpusEmbeddingProfile } from "@vaz/rag/provenance";
 import { parsedChunksSchema } from "@vaz/schemas/agent-service";
+import { agentServiceAuthHeaders } from "@vaz/schemas/agent-service-env";
 import type { Logger } from "@vaz/schemas/deps";
 import { type EmbeddingModel, embedMany } from "ai";
 import { eq, sql } from "drizzle-orm";
@@ -367,14 +368,22 @@ export const defaultParserFileLister = async (corpusPath: string): Promise<strin
  * mirroring the tier2 eval client's response validation) — never returns a
  * partial/best-effort result.
  */
-export function createAgentServiceParser(agentServiceUrl: string): AgentServiceParser {
+export function createAgentServiceParser(
+	agentServiceUrl: string,
+	env: Record<string, string | undefined> = process.env,
+): AgentServiceParser {
 	return async (filePath) => {
 		const body = new FormData();
 		body.append("file", new Blob([await readFile(filePath)]), basename(filePath));
 
 		let response: Response;
 		try {
-			response = await fetch(`${agentServiceUrl}/parse`, { method: "POST", body });
+			response = await fetch(`${agentServiceUrl}/parse`, {
+				method: "POST",
+				// Spec 016 R10: the sidecar requires the shared `X-API-Key`.
+				headers: agentServiceAuthHeaders(env),
+				body,
+			});
 		} catch (error) {
 			throw new Error(
 				`services/agent is unreachable at ${agentServiceUrl} (start it with ` +

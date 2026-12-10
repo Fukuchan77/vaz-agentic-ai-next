@@ -62,6 +62,7 @@ editable install しない）。
 | `JUDGE_MODEL`        | プロバイダごとの既定（下記）      | judge モデル ID。`app/config.py` の `JUDGE_MODEL_ALLOWLIST` に無い値は起動時に拒否される（NFR-2 の carve-out 対象ファイル）。 |
 | `ANTHROPIC_API_KEY`  | 未設定                           | `JUDGE_PROVIDER=anthropic` のとき使用。                                    |
 | `OLLAMA_BASE_URL`    | `http://localhost:11434/v1`      | `JUDGE_PROVIDER=ollama` のとき使用する OpenAI 互換エンドポイント。          |
+| `AGENT_SERVICE_KEY`  | 未設定                           | `/eval/*` と `/parse` が要求する共有シークレット（`X-API-Key`、spec 016）。**未設定のときは全リクエストを 401 にする**（fail closed）。TS 側の ingest CLI・evals も同じ値を `AGENT_SERVICE_KEY` で持つ。 |
 
 `JUDGE_MODEL` 未設定時のプロバイダ別既定値は `app/config.py` の `DEFAULT_JUDGE_MODEL`
 （`anthropic` → `claude-opus-5-5`、`ollama` → `granite4.2:latest`）。モデル ID のハードコードは
@@ -78,6 +79,11 @@ ingest CLI（`--via-parser`）は `AGENT_SERVICE_URL` でこのサービスの�
 
 - nightly 評価ランナー（`packages/evals` の tier2、Task 9）
 - ingest CLI の `--via-parser` 経路（`packages/rag`、Task 8）
+
+2026-12-10 のセキュリティレビュー（spec 016）以降、`/eval/*` と `/parse` は共有シークレット
+`X-API-Key`（`AGENT_SERVICE_KEY`、`app/deps.py` の `verify_service_key`）を必須とし、`/parse` は
+アップロード 25 MiB 超を 413 で拒否して Docling 変換を threadpool で実行する。`EvalRequest` には
+件数・文字数の上限がある。compose のポートは `127.0.0.1` のみに公開される。
 
 いずれも内部ネットワーク経由で、サービス間トークン（S2S token）を用いて到達する想定
 （トークン発行・検証の実装は Out of Scope — 本 spec は Phase B のコンテナ化/本番配備要件を

@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import AnyHttpUrl, model_validator
+from pydantic import AnyHttpUrl, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 JudgeProvider = Literal["anthropic", "ollama"]
@@ -45,6 +45,12 @@ class Settings(BaseSettings):
     judge_model: str | None = None
     anthropic_api_key: str | None = None
     ollama_base_url: AnyHttpUrl = AnyHttpUrl("http://localhost:11434/v1")
+
+    agent_service_key: SecretStr | None = None
+    """Shared secret callers present as `X-API-Key` on `/eval/*` and `/parse`
+    (`app.deps.verify_service_key`). Unset means every protected request is
+    rejected (fail closed): these routes spend the judge provider's key and run
+    Docling, so they must never be open by omission (spec 016 R10)."""
 
     llamaparse_api_key: str | None = None
     """Gates `/parse`'s LlamaParse opt-in (Req 4.2): unset means the parse path always
