@@ -29,4 +29,8 @@ export type {
 	SupervisorWorkflow,
 	WorkflowStepRunner,
 } from "./supervisor";
-export { createSupervisorWorkflow, SpecialistUnavailableError } from "./supervisor";
+export {
+	createSupervisorWorkflow,
+	JobTokenBudgetExceededError,
+	SpecialistUnavailableError,
+} from "./supervisor";

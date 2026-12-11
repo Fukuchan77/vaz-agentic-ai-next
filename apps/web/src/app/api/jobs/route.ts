@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
+import { MAX_JOB_BODY_BYTES } from "@vaz/schemas/request-limits";
 import { supervisorPlanSchema } from "@vaz/schemas/workflows";
 import { createInngestEngine } from "@vaz/worker/src/inngest";
 import { type DurableEngine, type JobRequest, submitJob } from "@vaz/worker/src/main";
 import { z } from "zod";
-import { auth, toRuntimeContext } from "@/lib/auth";
+import { guardCostRoute } from "@/lib/access-guard";
 
 /**
  * `POST /api/jobs` — submit a supervisor workflow for durable execution (R3.2).
@@ -15,11 +16,13 @@ import { auth, toRuntimeContext } from "@/lib/auth";
  * `apps/worker` (R3.2). The returned `jobId` is what `GET /api/jobs/:id/stream`
  * and `POST /api/jobs/:id/approve` correlate against.
  *
- * `JobRequest.userId` (R5.1) is resolved from the Auth.js session
- * (`auth()`/`toRuntimeContext()`, `apps/web/src/lib/auth.ts`) —
- * `null` when unauthenticated (no IdP tenant is available to verify a real
- * sign-in round-trip yet). Decoupled
- * submission (R3.2) does not itself require identity.
+ * `JobRequest.userId` (R5.1) is the Auth.js session's user id.
+ *
+ * ACCESS (spec 016, ADR-0013): `guardCostRoute` runs first — session required
+ * (`401`, unless `AUTH_REQUIRED=false`), per-user + per-IP rate limit (`429`),
+ * byte-capped body (`413`). One anonymous request used to queue up to
+ * `MAX_PLAN_STEPS` LLM calls (× Inngest retries) with no limit. `userId` is
+ * `null` only when `AUTH_REQUIRED=false`.
  *
  * IDEMPOTENCY (adversarial-review fix): `submitJob`'s `engine.send({ ..., id })`
  * only dedupes a retried/replayed event carrying the SAME id — it can't help a
@@ -30,14 +33,10 @@ import { auth, toRuntimeContext } from "@/lib/auth";
  * dedupes on `id`, instead of dispatching the plan twice under two fresh ids.
  */
 export async function POST(req: Request) {
-	let body: unknown;
-	try {
-		body = await req.json();
-	} catch {
-		return Response.json({ error: "Request body must be valid JSON" }, { status: 400 });
-	}
+	const guarded = await guardCostRoute(req, { scope: "jobs", maxBodyBytes: MAX_JOB_BODY_BYTES });
+	if (!guarded.ok) return guarded.response;
 
-	const parsed = supervisorPlanSchema.safeParse(body);
+	const parsed = supervisorPlanSchema.safeParse(guarded.body);
 	if (!parsed.success) {
 		return Response.json(
 			{ error: "Invalid job request", issues: parsed.error.issues },
@@ -53,9 +52,11 @@ export async function POST(req: Request) {
 		);
 	}
 
-	const session = await auth();
-	const { userId } = toRuntimeContext(session);
-	const request: JobRequest = { jobId: idempotencyKey ?? randomUUID(), userId, plan: parsed.data };
+	const request: JobRequest = {
+		jobId: idempotencyKey ?? randomUUID(),
+		userId: guarded.userId,
+		plan: parsed.data,
+	};
 
 	try {
 		// Inngest's real client type doesn't structurally narrow to the

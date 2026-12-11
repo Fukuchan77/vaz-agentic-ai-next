@@ -8,10 +8,10 @@
 
 ### Web アプリ(HIGH)
 
-- **R1 (認証必須)**: `POST /api/chat` と `POST /api/jobs` は、Auth.js のセッションが無いと `401` を返す。既定で必須とし、`AUTH_REQUIRED=false` を明示したときだけ匿名を許す(ローカル開発と E2E 用)。匿名を許すときも R2〜R4 は効く。
-- **R2 (レート制限)**: 2 つの route の前段に、ユーザー単位と IP 単位の固定窓カウンタを置く。超過は `429` と `Retry-After`。カウンタは Redis に置き、Redis に届かないときはプロセス内に退避する(開放しない)。窓あたりの上限は env で調整できる。
+- **R1 (認証必須)**: `POST /api/chat` と `POST /api/jobs` は、Auth.js のセッションが無いと `401` を返す。既定で必須とし、`AUTH_REQUIRED=false` を明示したときだけ匿名を許す(ローカル開発と E2E 用)。匿名を許すときも R2〜R4 は効く。`NODE_ENV=production` での `AUTH_REQUIRED=false` はガードが拒否する(R6 の `TOOL_APPROVAL_SECRET` と同じ production 条件)。`next start` で動く CI の E2E だけは、テスト名の別スイッチ `E2E_ALLOW_ANONYMOUS=true` を併記して通す。
+- **R2 (レート制限)**: 2 つの route の前段に、ユーザー単位と IP 単位の固定窓カウンタを置く。超過は `429` と `Retry-After`。カウンタは Redis に置き、Redis に届かないときはプロセス内に退避する(開放しない)。退避先のキー数には上限があり、上限では未知のキーを拒否する(既存の窓を押し出さない)。クライアント IP は `TRUSTED_PROXY_HOPS`(既定 `0` = ヘッダを信用しない。`x-real-ip` は読まない)で決め、IP を特定できないときサインイン済みユーザーはユーザー単位だけで制限する。窓あたりの上限は env で調整できる。
 - **R3 (入力上限)**: `goal`・`instructions`・`query`・`operation`・`citations`、チャットの `messages` の件数、リクエスト本文のバイト数に上限を付ける。上限を超えたら `400` / `413`。上限値は `@vaz/schemas` の定数で、変えるのは reviewed な変更。
-- **R4 (ジョブのトークン予算)**: `createSupervisorWorkflow.dispatch` が、ステップの合計トークンが `JOB_TOKEN_BUDGET` に達した時点で、残りのステップを実行せずに失敗にする。承認再開の経路だけが予算を見る状態をなくす。
+- **R4 (ジョブのトークン予算)**: `createSupervisorWorkflow.dispatch` が、ステップの合計トークンが `JOB_TOKEN_BUDGET` に達した時点で、残りのステップを実行せずに失敗にする。さらに既定の `document-generation` は、プロンプトの分(1 文字 1 トークンの上限見積り)を差し引いた残予算を `maxOutputTokens` に渡し、1 回の呼び出しが予算を超えないようにする。残りがプロンプトにも足りなければ呼ばずに失敗にする。承認再開の経路だけが予算を見る状態をなくす。
 - **R5 (Auth.js の配線)**: `app/api/auth/[...nextauth]/route.ts` で `handlers` をマウントし、R1 のサインインが成立するようにする。
 
 ### Hardening(安価なもの)

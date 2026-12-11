@@ -134,6 +134,16 @@ describe("runJob — step execution through the durable port (R3.1/3.2)", () => 
 			runJob(testDeps(), { jobId: JOB_ID, userId: null, plan: { goal: "", steps: [] } } as never),
 		).rejects.toThrow();
 	});
+
+	test("rejects a jobId that is not a UUID before anything runs (spec 016 R7)", async () => {
+		const step = vi.fn();
+		for (const jobId of ["job-1", "", "a' || true || '"]) {
+			await expect(
+				runJob(testDeps(), { ...request(), jobId }, { step: { run: step } as never }),
+			).rejects.toThrow("JobRequest.jobId must be a UUID");
+		}
+		expect(step).not.toHaveBeenCalled();
+	});
 });
 
 describe("runJob — job ownership persistence (R5.1)", () => {

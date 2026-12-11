@@ -18,13 +18,21 @@ const { authMock, toRuntimeContextMock } = vi.hoisted(() => ({
 	toRuntimeContextMock: vi.fn(),
 }));
 
+const rl = vi.hoisted(() => ({
+	store: undefined as unknown as { hit: (k: string, w: number) => Promise<unknown> },
+}));
+
 vi.mock("@vaz/agents/index", () => ({ createChatAgent }));
+vi.mock("@/lib/rate-limit", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@/lib/rate-limit")>()),
+	getRateLimitStore: () => rl.store,
+}));
 vi.mock("@/lib/auth", () => ({ auth: authMock, toRuntimeContext: toRuntimeContextMock }));
 
-function jsonRequest(body: unknown): Request {
+function jsonRequest(body: unknown, headers: Record<string, string> = {}): Request {
 	return new Request("http://localhost/api/chat", {
 		method: "POST",
-		headers: { "content-type": "application/json" },
+		headers: { "content-type": "application/json", ...headers },
 		body: JSON.stringify(body),
 	});
 }
@@ -33,8 +41,17 @@ const validBody = {
 	messages: [{ id: "m1", role: "user", parts: [{ type: "text", text: "hi" }] }],
 };
 
-beforeEach(() => {
+afterEach(() => {
+	vi.unstubAllEnvs();
+});
+
+beforeEach(async () => {
 	vi.clearAllMocks();
+	const { createMemoryRateLimitStore } = await import("@/lib/rate-limit");
+	rl.store = createMemoryRateLimitStore();
+	// The pre-existing cases below exercise the adapter anonymously; the access
+	// guard itself (401 / 429 / 413) is covered in the `access guard` block.
+	vi.stubEnv("AUTH_REQUIRED", "false");
 	// Unauthenticated by default; individual tests override for a signed-in session.
 	authMock.mockResolvedValue(null);
 	toRuntimeContextMock.mockReturnValue({ userId: null, role: null });
@@ -100,4 +117,75 @@ test("returns 400 when the request fails schema validation", async () => {
 
 	expect(res.status).toBe(400);
 	expect(createChatAgent).not.toHaveBeenCalled();
+});
+
+describe("access guard (spec 016 R1-R3)", () => {
+	const signedIn = () => {
+		authMock.mockResolvedValue({ user: { id: "user_1", role: "member" } });
+		toRuntimeContextMock.mockReturnValue({ userId: "user_1", role: "member" });
+	};
+
+	test("returns 401 without a session by default and never reaches the agent", async () => {
+		vi.stubEnv("AUTH_REQUIRED", "");
+
+		const res = await POST(jsonRequest(validBody));
+
+		expect(res.status).toBe(401);
+		expect(createChatAgent).not.toHaveBeenCalled();
+	});
+
+	test("returns 429 with Retry-After once the per-user window is spent", async () => {
+		vi.stubEnv("AUTH_REQUIRED", "true");
+		vi.stubEnv("TRUSTED_PROXY_HOPS", "1");
+		vi.stubEnv("RATE_LIMIT_CHAT_PER_WINDOW", "2");
+		signedIn();
+		createChatAgent.mockReturnValue({ stream: () => Promise.reject(new Error("boom")) });
+		vi.spyOn(console, "error").mockImplementation(() => {});
+
+		const statuses: number[] = [];
+		for (let i = 0; i < 3; i++) {
+			statuses.push(
+				(await POST(jsonRequest(validBody, { "x-forwarded-for": `9.9.9.${i}` }))).status,
+			);
+		}
+
+		expect(statuses).toEqual([500, 500, 429]);
+		const limited = await POST(jsonRequest(validBody, { "x-forwarded-for": "9.9.9.9" }));
+		expect(Number(limited.headers.get("Retry-After"))).toBeGreaterThanOrEqual(1);
+	});
+
+	test("rate-limits an anonymous caller per IP even when AUTH_REQUIRED=false", async () => {
+		vi.stubEnv("TRUSTED_PROXY_HOPS", "1");
+		vi.stubEnv("RATE_LIMIT_CHAT_PER_WINDOW", "1");
+		createChatAgent.mockReturnValue({ stream: () => Promise.reject(new Error("boom")) });
+		vi.spyOn(console, "error").mockImplementation(() => {});
+
+		const first = await POST(jsonRequest(validBody, { "x-forwarded-for": "1.2.3.4" }));
+		const second = await POST(jsonRequest(validBody, { "x-forwarded-for": "1.2.3.4" }));
+		const other = await POST(jsonRequest(validBody, { "x-forwarded-for": "5.6.7.8" }));
+
+		expect([first.status, second.status, other.status]).toEqual([500, 429, 500]);
+	});
+
+	test("returns 413 for a body over the byte cap before parsing it", async () => {
+		signedIn();
+		const huge = {
+			messages: [{ id: "m", role: "user", parts: [{ type: "text", text: "x".repeat(600_000) }] }],
+		};
+
+		const res = await POST(jsonRequest(huge));
+
+		expect(res.status).toBe(413);
+		expect(createChatAgent).not.toHaveBeenCalled();
+	});
+
+	test("returns 400 when messages exceed the count cap", async () => {
+		signedIn();
+		const message = { id: "m", role: "user", parts: [{ type: "text", text: "hi" }] };
+
+		const res = await POST(jsonRequest({ messages: Array.from({ length: 101 }, () => message) }));
+
+		expect(res.status).toBe(400);
+		expect(createChatAgent).not.toHaveBeenCalled();
+	});
 });

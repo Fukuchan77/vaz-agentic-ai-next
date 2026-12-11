@@ -19,6 +19,14 @@ const { authMock, toRuntimeContextMock } = vi.hoisted(() => ({
 	toRuntimeContextMock: vi.fn(),
 }));
 
+const rl = vi.hoisted(() => ({
+	store: undefined as unknown as { hit: (k: string, w: number) => Promise<unknown> },
+}));
+
+vi.mock("@/lib/rate-limit", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@/lib/rate-limit")>()),
+	getRateLimitStore: () => rl.store,
+}));
 vi.mock("@vaz/worker/src/inngest", () => ({ createInngestEngine }));
 vi.mock("@vaz/worker/src/main", () => ({ submitJob }));
 vi.mock("@/lib/auth", () => ({ auth: authMock, toRuntimeContext: toRuntimeContextMock }));
@@ -43,8 +51,16 @@ const validBody = {
 
 const fakeEngine = { createFunction: vi.fn(), send: vi.fn() };
 
-beforeEach(() => {
+afterEach(() => {
+	vi.unstubAllEnvs();
+});
+
+beforeEach(async () => {
 	vi.clearAllMocks();
+	const { createMemoryRateLimitStore } = await import("@/lib/rate-limit");
+	rl.store = createMemoryRateLimitStore();
+	// Pre-existing cases run anonymously; the access guard has its own block below.
+	vi.stubEnv("AUTH_REQUIRED", "false");
 	createInngestEngine.mockResolvedValue(fakeEngine);
 	submitJob.mockResolvedValue(undefined);
 	// Unauthenticated by default; individual tests override for a signed-in session.
@@ -149,4 +165,73 @@ test("returns 500 (not an unhandled throw) when engine submission fails", async 
 	expect(res.status).toBe(500);
 	expect(await res.json()).toEqual({ error: "Failed to submit job" });
 	errorSpy.mockRestore();
+});
+
+describe("access guard (spec 016 R1-R3)", () => {
+	const signedIn = () => {
+		authMock.mockResolvedValue({ user: { id: "user_1", role: "member" } });
+		toRuntimeContextMock.mockReturnValue({ userId: "user_1", role: "member" });
+	};
+
+	test("returns 401 without a session by default and never reaches the engine", async () => {
+		vi.stubEnv("AUTH_REQUIRED", "");
+
+		const res = await POST(jsonRequest(validBody));
+
+		expect(res.status).toBe(401);
+		expect(createInngestEngine).not.toHaveBeenCalled();
+		expect(submitJob).not.toHaveBeenCalled();
+	});
+
+	test("returns 429 once the per-user window is spent", async () => {
+		vi.stubEnv("AUTH_REQUIRED", "true");
+		vi.stubEnv("TRUSTED_PROXY_HOPS", "1");
+		vi.stubEnv("RATE_LIMIT_JOBS_PER_WINDOW", "2");
+		signedIn();
+
+		const statuses: number[] = [];
+		for (let i = 0; i < 3; i++) {
+			statuses.push(
+				(await POST(jsonRequest(validBody, { "x-forwarded-for": `9.9.9.${i}` }))).status,
+			);
+		}
+
+		expect(statuses).toEqual([202, 202, 429]);
+		expect(submitJob).toHaveBeenCalledTimes(2);
+	});
+
+	test("ignores a client-prepended x-forwarded-for entry (one trusted proxy hop)", async () => {
+		vi.stubEnv("TRUSTED_PROXY_HOPS", "1");
+		vi.stubEnv("RATE_LIMIT_JOBS_PER_WINDOW", "1");
+
+		const first = await POST(jsonRequest(validBody, { "x-forwarded-for": "6.6.6.1, 10.0.0.1" }));
+		const second = await POST(jsonRequest(validBody, { "x-forwarded-for": "6.6.6.2, 10.0.0.1" }));
+
+		expect([first.status, second.status]).toEqual([202, 429]);
+	});
+
+	test("returns 413 for a body over the byte cap", async () => {
+		signedIn();
+
+		const res = await POST(jsonRequest({ ...validBody, goal: "x".repeat(300_000) }));
+
+		expect(res.status).toBe(413);
+		expect(submitJob).not.toHaveBeenCalled();
+	});
+
+	test("returns 400 when goal or instructions exceed their caps", async () => {
+		signedIn();
+		const step = (task: unknown) => ({ stepId: "3fa85f64-5717-4562-b3fc-2c963f66afa6", task });
+
+		const longGoal = await POST(jsonRequest({ ...validBody, goal: "x".repeat(2_001) }));
+		const longInstructions = await POST(
+			jsonRequest({
+				goal: "g",
+				steps: [step({ kind: "document-generation", instructions: "x".repeat(20_001) })],
+			}),
+		);
+
+		expect([longGoal.status, longInstructions.status]).toEqual([400, 400]);
+		expect(submitJob).not.toHaveBeenCalled();
+	});
 });

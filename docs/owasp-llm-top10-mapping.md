@@ -178,14 +178,18 @@ supervisor はその step を全件 specialist にディスパッチするので
 1 リクエストのコスト倍率になる。`MAX_PLAN_STEPS`（`supervisorPlanSchema` の `max()`）が
 これを構造的に縛る。
 
-**残余リスク（受容）**: `POST /api/jobs` は未認証でも 401 を返さず、`userId: null` のまま
-ジョブを受け付ける（auth は Phase 5。`apps/worker/src/main.ts` の `JobRequest.userId` が
-`string | null` であるのがその証拠）。つまり step 数は縛られているが、**リクエスト数は
-縛られていない**。また `JOB_TOKEN_BUDGET` は承認再開経路（`apps/web/src/lib/approvals.ts`）でしか
-参照されず、承認ゲートを持たないプランはそこを通らないため、ジョブのトークン上限としては
-実効していない。
+2026-12-10 のセキュリティレビュー（[`.sdd/reviews/security-review-20261210.md`](../.sdd/reviews/security-review-20261210.md)）
+を受け、`POST /api/jobs` と `POST /api/chat` は共通のアクセスガード（`guardCostRoute`、spec 016 /
+[ADR-0013](./adr/0013-api-access-guard.md)）の背後に置いた。セッション必須（401）、ユーザー単位と
+IP 単位の固定窓レート制限（429。Redis が落ちてもインスタンス内カウンタに退避し、無制限にはならない）、
+本文のバイト上限（413）と `goal` / `instructions` / `query` / `messages` の件数・長さの上限を持つ。
+`dispatch` は `JOB_TOKEN_BUDGET` を承認ゲートの有無にかかわらず各 step の前に評価し、生成 step には残予算を `maxOutputTokens` として渡す。
 
-- 状態: Partial · accepted
-- 実装: [`packages/agents/src/chat-agent.ts`](../packages/agents/src/chat-agent.ts)（`buildBudgetStopCondition`）、[`packages/schemas/src/workflows.ts`](../packages/schemas/src/workflows.ts)（`MAX_PLAN_STEPS`）
-- テスト: `packages/agents/tests/chat-agent.spec.ts`、`packages/evals/tests/nightly.spec.ts`、`packages/schemas/tests/workflows.spec.ts`（`MAX_PLAN_STEPS`）
-- 再評価トリガ: `POST /api/jobs` に認証を入れたとき（Phase 5、未認証リクエストを 401 で落とすようにしたとき）、または worker specialist に承認ゲートを配線して `JOB_TOKEN_BUDGET` が全ジョブに効くようになったとき
+**残余リスク（受容）**: `AUTH_REQUIRED=false`（IdP の無いローカル開発と E2E 用）では匿名の呼び出しを許す。
+この設定でもレート制限と入力上限は効くが、課金の主体は特定できない。`NODE_ENV=production` では
+ガードが `false` を拒否する(CI の E2E 専用に `E2E_ALLOW_ANONYMOUS=true` の別スイッチがある)。レート制限の窓はトークン量ではなくリクエスト数で数える。
+
+- 状態: Mitigated
+- 実装: [`apps/web/src/lib/access-guard.ts`](../apps/web/src/lib/access-guard.ts)（`guardCostRoute`）、[`apps/web/src/lib/rate-limit.ts`](../apps/web/src/lib/rate-limit.ts)、[`packages/agents/src/chat-agent.ts`](../packages/agents/src/chat-agent.ts)（`buildBudgetStopCondition`）、[`packages/agents/src/supervisor.ts`](../packages/agents/src/supervisor.ts)（`JobTokenBudgetExceededError`）、[`packages/schemas/src/workflows.ts`](../packages/schemas/src/workflows.ts)（`MAX_PLAN_STEPS`）
+- テスト: `packages/agents/tests/chat-agent.spec.ts`、`packages/evals/tests/nightly.spec.ts`、`packages/schemas/tests/workflows.spec.ts`（`MAX_PLAN_STEPS`）、`packages/schemas/tests/request-limits.spec.ts`、`apps/web/tests/access-guard.spec.ts`、`apps/web/tests/rate-limit.spec.ts`、`packages/agents/tests/supervisor.spec.ts`（`tokenBudget`）
+- 再評価トリガ: 利用者ごとのトークン単位の課金上限が必要になったとき、`AUTH_REQUIRED=false` を本番で使う要望が出たとき、または複数インスタンスで Redis 障害が頻発したとき

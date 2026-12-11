@@ -276,7 +276,8 @@ function buildOnEnd(deps: AgentDeps, options: { budget: number; maxSteps: number
  * this binding; see `.env.example` for why it should be set in any real
  * deployment. Because that degradation is invisible from the client's point of
  * view, an unset secret is logged once per run at `warn` (the value itself is
- * never logged — it is a secret, and R4.7 forbids it regardless).
+ * never logged — it is a secret, and R4.7 forbids it regardless). With
+ * `NODE_ENV=production` an unset secret is fatal instead (spec 016 R6).
  *
  * The value is read through `parseAiEnv()` rather than `process.env` directly,
  * so every env read under `packages/*` goes through the one validated schema
@@ -294,6 +295,15 @@ export function buildStreamTextOptions(
 	const aiEnv = parseAiEnv();
 	const budget = aiEnv.CHAT_TOKEN_BUDGET;
 	const toolApprovalSecret = aiEnv.TOOL_APPROVAL_SECRET;
+	if (toolApprovalSecret === undefined && aiEnv.NODE_ENV === "production") {
+		// Spec 016 R6 (review H1): in production an unset secret turns the HITL gate
+		// into a rubber stamp, so refuse to run rather than warn. The route turns this
+		// into a 500 (and logs the message, which names no secret value).
+		throw new Error(
+			"TOOL_APPROVAL_SECRET must be set when NODE_ENV=production " +
+				"(tool approvals would not be HMAC-bound)",
+		);
+	}
 	if (toolApprovalSecret === undefined) {
 		deps.logger.warn(
 			"TOOL_APPROVAL_SECRET is unset — tool approvals are not HMAC-bound; a forged " +

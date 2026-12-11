@@ -6,7 +6,9 @@ import {
 } from "@vaz/agents/supervisor";
 import { createConsoleLogger } from "@vaz/config/logger";
 import type { AgentDeps, AuditSink, Logger } from "@vaz/schemas/deps";
+import { parseAiEnv } from "@vaz/schemas/env";
 import {
+	jobIdSchema,
 	type SpecialistKind,
 	type SupervisorPlan,
 	supervisorPlanSchema,
@@ -356,8 +358,11 @@ export interface RunJobOptions extends CreateSupervisorWorkflowOptions {
  * malformed plan rejects here rather than deep inside dispatch).
  */
 function parseJobRequest(request: JobRequest): JobRequest {
-	if (typeof request?.jobId !== "string" || request.jobId.length === 0) {
-		throw new Error("JobRequest.jobId must be a non-empty string");
+	// Spec 016 R7 (H4): the Inngest approval-event `if` expression interpolates
+	// `jobId` (`inngest.ts`), so the worker re-validates the shape itself instead of
+	// relying on the web route's `z.uuid()`.
+	if (typeof request?.jobId !== "string" || !jobIdSchema.safeParse(request.jobId).success) {
+		throw new Error("JobRequest.jobId must be a UUID");
 	}
 	if (request.userId !== null && typeof request.userId !== "string") {
 		throw new Error("JobRequest.userId must be a string or null");
@@ -500,6 +505,9 @@ export async function runJob(
 			})
 		: engineStep;
 	const workflow = createSupervisorWorkflow(deps, {
+		// Spec 016 R4: bound the whole plan by JOB_TOKEN_BUDGET, not only the
+		// approval-resume path. A caller-supplied `tokenBudget` wins (test seam).
+		tokenBudget: parseAiEnv().JOB_TOKEN_BUDGET,
 		...supervisorRest,
 		emit,
 		...(step ? { step } : {}),
