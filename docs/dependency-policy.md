@@ -262,7 +262,7 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 | 区分 | リポジトリ | 版の方針 |
 |---|---|---|
 | 本番 | `vaz-agentic-ai-next`(ハブ)、`secure-dev-roadmap` | npm / PyPI の `latest` の stable を exact または `^` で固定する。`rc` / `beta` / `canary` / `next` タグと、`next-*` などの先行チャネルは入れない |
-| 学習 | `genai-lab-ts`、`from-genai-to-agentic-ai` | main は stable の exact pin(公開から 24 時間以上)。先行版は `mise.<name>.toml` の overlay と、`continue-on-error: true` の非ブロック CI ジョブで試し、結果を `docs/<name>/` に記録する(`genai-lab-ts` の Node 27 レーンが原型、`from-genai-to-agentic-ai` も同じ方式)。例外は §9.4 |
+| 学習 | `genai-lab-ts`、`from-genai-to-agentic-ai` | main は stable の exact pin(公開から 24 時間以上)。先行版(Node 27 alpha など)はこのリポジトリでは試さない。検証は `next-agentic-stack` に集約する(§9.7)。例外は §9.4 |
 | 検証 | `next-agentic-stack`、`pydantic-ai-sandbox` | rc / canary / next の最新を追う。ハブへは §8 の手順で取り込む |
 
 ### 9.2 版マトリクス(2026-12-11 時点の最新。公開から 24 時間以上たった版)
@@ -359,3 +359,31 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 いずれも 3.14 で lint・型検査・テストが緑になることを確認して外した。3.15 への全面移行はまだできない:
 `frameworks/beeai` は `beeai-framework` → `litellm` → `fastuuid` に cp315 の wheel が無く、maturin のソースビルドが失敗する。
 ハブ(`services/api`)の 3.15 は §8 の既存の不採用理由(`onnxruntime` / `torch` の cp315 wheel)のまま。
+
+### 9.7 先行 runtime の検証は `next-agentic-stack` に集約する(2026-12-11)
+
+承認者 GitHub アカウント `Fukuchan77` の決定。学習用 2 リポジトリ(`genai-lab-ts`、`from-genai-to-agentic-ai`)は、
+Node 27 alpha の overlay レーン(`mise.node27.toml`、`verify-node27` ジョブ、`docs/node27/`)を外し、stable の exact pin
+の一本道にした。先行 runtime や先行機能の検証は、検証区分の `next-agentic-stack` が担う。
+
+| 項目 | 置き場 |
+|---|---|
+| Node 27 alpha のレーン | `next-agentic-stack` の `mise.node27.toml`(`MISE_ENV=node27`)と CI `node27-lane.yml`(情報用、`continue-on-error`、週 1 回)。spec 001 Requirement 6 |
+| 検証記録(失敗を含む) | `next-agentic-stack` の `docs/beta-lane/`(最初の記録は 2026-12-11 の Node 27 alpha.0.3.0。E2E は `next dev` が落ちて未解消) |
+| 学習用の読み方 | 学習用 2 リポジトリは stable で動く内容だけを段・モジュールの解説にする。先行機能は検証記録へのリンクで案内し、本文の学習順序に混ぜない |
+| 採否 | ハブと学習用 2 リポジトリがそれぞれ決める。検証区分は証拠を記録するところまで(§8 の手順でハブへ渡す) |
+
+学習用 2 リポジトリの TypeScript 7.1 先行版(§9.4)は、このレーンの対象外の例外のまま。7.1.0 の stable が公開されたら stable へ上げる。
+
+### 9.8 先行版 Python(3.15 beta・3.16 alpha)も `pydantic-ai-sandbox` で検証する(2026-12-11)
+
+§9.7 の Node 27 と同じ構成。先行版 CPython の検証は検証区分の `pydantic-ai-sandbox` に集約し、本番区分(ハブ、`secure-dev-roadmap`)と
+学習区分は stable の Python のままにする。
+
+| 項目 | 置き場 |
+|---|---|
+| レーン | `pydantic-ai-sandbox` の `scripts/verify-python-prerelease.sh --python 3.15\|3.16` と、CI `python-prerelease-lane.yml`(情報用、`continue-on-error`、手動と lane ファイルを変える PR だけ。同リポジトリの `test_ci_usage_policy.py` がスケジュールを security 専用に保つので cron は置かない)。spec 014 Requirement 6 |
+| 検証記録(失敗を含む) | `pydantic-ai-sandbox` の `docs/python-prerelease/`(最初の記録は 2026-12-11) |
+| 2026-12-11 の結果 | CPython 3.15.0b4 で 11 lane 中 10 lane が sync・ruff・pyright・pytest まで通る。`frameworks/beeai` だけが `fastuuid` の cp315 wheel が無く install で落ちる。3.16 alpha は uv 0.11.32 が配布しておらず未実行(配布されると同じスクリプトで実測に切り替わる) |
+| ハブの 3.15 | §8 の既存の不採用理由(`onnxruntime` / `torch` の cp315 wheel)のまま。ハブ(`services/api`)は 3.14 を維持する |
+| 採否 | ハブと各リポジトリが決める。検証区分は証拠を記録するところまで |
