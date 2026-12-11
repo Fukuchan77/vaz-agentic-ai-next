@@ -31,10 +31,10 @@
 
 - 6 リポジトリの値が §9.5 の 1 つの表で見える。
 - `secure-dev-roadmap` は `latest` との差が 7 日から 3 日に縮む(§9.4)。
-- `pydantic-ai-sandbox` の `patterns/*` は、Dependabot の cooldown では覆われるが、手作業の `uv lock --upgrade` は覆われない。
+- `pydantic-ai-sandbox` の `patterns/*` は、Dependabot の cooldown では覆われるが、手作業の `uv lock --upgrade` は覆われない。(2026-12-11 追記: `pydantic-ai-sandbox` の全 `patterns/*` レーンに `exclude-newer = "1 day"` を入れ、この点は解消した。)
 
 ## 再検討条件
 
 - 24 時間を超えて残った悪性版が、使っているレジストリ(npm / PyPI)で公開されたとき(その区分を 3 日へ延ばす)。
 - Dependabot または Renovate の既定のクールダウンが変わったとき。
-- `pydantic-ai-sandbox` の `patterns/*` に手作業の更新が増えたとき(`exclude-newer` を各 lockfile に入れる)。
+- `pydantic-ai-sandbox` の `patterns/*` に手作業の更新が増えたとき(`exclude-newer` を各 lockfile に入れる。2026-12-11 に対応済みのため、この条件は満たされている)。
