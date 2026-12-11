@@ -285,6 +285,7 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 ### 9.3 CI の統一事項
 
 - すべての `uses:` を 40 桁 SHA で固定する。`actions/checkout` は v7.0.1、`jdx/mise-action` は v5.5.0、`actions/upload-artifact` は v7.0.2 にそろえる。
+- すべての `actions/checkout` に `persist-credentials: false` を付ける(ジョブのトークンを `.git/config` に残さない)。ハブは `tests/repo/ci-workflows.spec.ts` が守る。他のリポジトリは 2026-12-11 に同じ変更を入れた(`secure-dev-roadmap` / `from-genai-to-agentic-ai` / `genai-lab-ts` は設定済み)。
 - 本番と学習の `runs-on` は `ubuntu-24.04` に固定する。検証は `ubuntu-latest` でよい。
 - PR で動くワークフローを持つ(検証の `next-agentic-stack` も `pull_request` を足した)。
 - 先行版のレーンは必須チェックに入れない。

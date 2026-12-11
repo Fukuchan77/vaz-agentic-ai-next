@@ -42,6 +42,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
 
@@ -63,6 +65,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # Provisions uv from mise.toml [tools]; no pnpm/action-setup here, the
       # Python leg needs nothing from the npm side.
@@ -89,6 +93,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # Provisions uv from mise.toml [tools]; no pnpm/action-setup here, the
       # Python leg needs nothing from the npm side.
@@ -124,6 +130,7 @@ jobs:
       # `<commit>:<file>:<rule>:<line>`, so the commits have to be present.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       # Provisions gitleaks from mise.toml [tools]; no pnpm/action-setup here.

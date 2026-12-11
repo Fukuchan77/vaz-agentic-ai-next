@@ -78,6 +78,27 @@ describe("GitHub Actions workflow hygiene (X-1)", () => {
 
 		expect(missing).toEqual([]);
 	});
+
+	test("every `actions/checkout` step sets `persist-credentials: false`", async () => {
+		const workflows = await loadWorkflows();
+		const persisting: string[] = [];
+		let scannedCheckouts = 0;
+
+		for (const { file, doc } of workflows) {
+			for (const [jobId, job] of Object.entries(doc.jobs ?? {})) {
+				for (const step of job.steps ?? []) {
+					if (!step.uses?.startsWith("actions/checkout@")) continue;
+					scannedCheckouts += 1;
+					if (step.with?.["persist-credentials"] !== false) {
+						persisting.push(`${file}#${jobId}`);
+					}
+				}
+			}
+		}
+
+		expect(scannedCheckouts).toBeGreaterThan(0);
+		expect(persisting).toEqual([]);
+	});
 });
 
 /**
