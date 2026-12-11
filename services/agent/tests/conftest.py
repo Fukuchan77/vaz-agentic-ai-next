@@ -30,9 +30,30 @@ from pydantic_ai.models.test import TestModel
 from app.eval.llama import PydanticAIJudgeLLM
 from app.main import app
 
+TEST_SERVICE_KEY = "test-agent-service-key-0123456789"
+
+
+@pytest.fixture(autouse=True)
+def _agent_service_key(monkeypatch: pytest.MonkeyPatch) -> None:  # pyright: ignore[reportUnusedFunction]
+    """Configure the shared secret `/eval/*` and `/parse` require (spec 016 R10)."""
+    monkeypatch.setenv("AGENT_SERVICE_KEY", TEST_SERVICE_KEY)
+
 
 @pytest.fixture
 async def async_client() -> AsyncIterator[AsyncClient]:
+    """An authenticated client: sends the configured `X-API-Key` on every request."""
+    transport = ASGITransport(app=app)
+    async with AsyncClient(
+        transport=transport,
+        base_url="http://testserver",
+        headers={"X-API-Key": TEST_SERVICE_KEY},
+    ) as client:
+        yield client
+
+
+@pytest.fixture
+async def anonymous_client() -> AsyncIterator[AsyncClient]:
+    """A client that presents no `X-API-Key` (for the 401 cases)."""
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://testserver") as client:
         yield client

@@ -191,6 +191,17 @@ describe("createAgentServiceParser (Req 4.1/4.4/4.6)", () => {
 		expect(init?.body).toBeInstanceOf(FormData);
 	});
 
+	test("sends AGENT_SERVICE_KEY as X-API-Key so the sidecar accepts the call (spec 016 R10)", async () => {
+		fetchMock.mockResolvedValue(new Response("[]", { status: 200 }));
+
+		// Built at runtime: a literal key-shaped string in a test trips gitleaks.
+		const key = "k".repeat(20);
+
+		await createAgentServiceParser("http://localhost:8000", { AGENT_SERVICE_KEY: key })(file);
+
+		expect(fetchMock.mock.calls[0]?.[1]?.headers).toEqual({ "X-API-Key": key });
+	});
+
 	test("fails loudly with an actionable error when the service is unreachable", async () => {
 		fetchMock.mockRejectedValue(new Error("ECONNREFUSED"));
 		const parse = createAgentServiceParser("http://localhost:8000");

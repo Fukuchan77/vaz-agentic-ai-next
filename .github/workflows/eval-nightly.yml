@@ -77,3 +77,6 @@ jobs:
           LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
           EVAL_NIGHTLY_COST_CAP_TOKENS: ${{ vars.EVAL_NIGHTLY_COST_CAP_TOKENS }}
           AGENT_SERVICE_URL: ${{ vars.AGENT_SERVICE_URL }}
+          # services/agent requires X-API-Key on /eval/* (spec 016 R10); without it every
+          # tier2 call is a 401 that is reported as a skipped case.
+          AGENT_SERVICE_KEY: ${{ secrets.AGENT_SERVICE_KEY }}

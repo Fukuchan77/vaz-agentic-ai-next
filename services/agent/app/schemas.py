@@ -16,7 +16,18 @@ not by matching names.
 
 from __future__ import annotations
 
-from pydantic import BaseModel, ConfigDict, Field
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+
+# Size ceilings for `EvalRequest` (spec 016 R11, CWE-770). Each context is a
+# retrieved chunk, so the per-item cap is generous; the count and total bound how
+# much text one unauthenticated-or-not request can push into the judge model.
+MAX_EVAL_CONTEXTS = 50
+MAX_EVAL_TEXT_CHARS = 20_000
+MAX_EVAL_QUESTION_CHARS = 2_000
+
+_ContextText = Annotated[str, StringConstraints(max_length=MAX_EVAL_TEXT_CHARS)]
 
 
 class EvalRequest(BaseModel):
@@ -32,9 +43,9 @@ class EvalRequest(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    question: str = Field(min_length=1)
-    contexts: list[str] = Field(min_length=1)
-    answer: str = Field(min_length=1)
+    question: str = Field(min_length=1, max_length=MAX_EVAL_QUESTION_CHARS)
+    contexts: list[_ContextText] = Field(min_length=1, max_length=MAX_EVAL_CONTEXTS)
+    answer: str = Field(min_length=1, max_length=MAX_EVAL_TEXT_CHARS)
 
 
 class TokenUsage(BaseModel):

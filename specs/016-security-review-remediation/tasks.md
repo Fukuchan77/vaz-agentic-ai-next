@@ -18,12 +18,12 @@
 - [x] 6. H1・H4・H5
   _Requirements:_ 6, 7, 8
   _Traces:_ REQ-6, REQ-7, REQ-8
-- [ ] 7. compose の公開範囲と必須シークレット、`.env.example`・README、`tests/repo/` のガード
+- [x] 7. compose の公開範囲と必須シークレット、`.env.example`・README、`tests/repo/` のガード
   _Requirements:_ 9
   _Traces:_ REQ-9
-- [ ] 8. `services/agent` の認証・上限・`/parse` の threadpool、TS 呼び出し側のヘッダ、OpenAPI 再生成
+- [x] 8. `services/agent` の認証・上限・`/parse` の threadpool、TS 呼び出し側のヘッダ、OpenAPI 再生成
   _Requirements:_ 10, 11, 12
   _Traces:_ REQ-10, REQ-11, REQ-12
-- [ ] 9. OWASP 2 文書・`reviewed-decisions.md`・本 spec の更新
+- [x] 9. OWASP 2 文書・`reviewed-decisions.md`・本 spec の更新
   _Requirements:_ 全件
   _Traces:_ REQ-1〜REQ-12

@@ -18,6 +18,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends
 
 from app.config import get_settings
+from app.deps import verify_service_key
 from app.eval.llama import (
     PydanticAIJudgeLLM,
     build_faithfulness_evaluator,
@@ -28,7 +29,7 @@ from app.eval.llama import (
 )
 from app.schemas import EvalRequest, EvalResponse
 
-router = APIRouter(prefix="/eval", tags=["eval"])
+router = APIRouter(prefix="/eval", tags=["eval"], dependencies=[Depends(verify_service_key)])
 
 
 def get_judge_llm() -> PydanticAIJudgeLLM:

@@ -62,6 +62,7 @@ editable install しない）。
 | `JUDGE_MODEL`        | プロバイダごとの既定（下記）      | judge モデル ID。`app/config.py` の `JUDGE_MODEL_ALLOWLIST` に無い値は起動時に拒否される（NFR-2 の carve-out 対象ファイル）。 |
 | `ANTHROPIC_API_KEY`  | 未設定                           | `JUDGE_PROVIDER=anthropic` のとき使用。                                    |
 | `OLLAMA_BASE_URL`    | `http://localhost:11434/v1`      | `JUDGE_PROVIDER=ollama` のとき使用する OpenAI 互換エンドポイント。          |
+| `AGENT_SERVICE_KEY`  | 未設定                           | `/eval/*` と `/parse` が要求する共有シークレット（`X-API-Key`、spec 016）。**未設定のときは全リクエストを 401 にする**（fail closed）。TS 側の ingest CLI・evals も同じ値を `AGENT_SERVICE_KEY` で持つ。 |
 
 `JUDGE_MODEL` 未設定時のプロバイダ別既定値は `app/config.py` の `DEFAULT_JUDGE_MODEL`
 （`anthropic` → `claude-opus-5-5`、`ollama` → `granite4.2:latest`）。モデル ID のハードコードは
@@ -79,14 +80,22 @@ ingest CLI（`--via-parser`）は `AGENT_SERVICE_URL` でこのサービスの�
 - nightly 評価ランナー（`packages/evals` の tier2、Task 9）
 - ingest CLI の `--via-parser` 経路（`packages/rag`、Task 8）
 
+2026-12-10 のセキュリティレビュー（spec 016）以降、`/eval/*` と `/parse` は共有シークレット
+`X-API-Key`（`AGENT_SERVICE_KEY`、`app/deps.py` の `verify_service_key`）を必須とし、`/parse` は
+アップロード 25 MiB 超を 413 で拒否して Docling 変換を threadpool で実行する。`EvalRequest` には
+件数・文字数の上限がある。compose のポートは `127.0.0.1` のみに公開される。
+
 いずれも内部ネットワーク経由で、サービス間トークン（S2S token）を用いて到達する想定
 （トークン発行・検証の実装は Out of Scope — 本 spec は Phase B のコンテナ化/本番配備要件を
 含まない。ADR-C）。ユーザーがブラウザから直接到達できる経路は存在しないため、JWT
 ミドルウェアは現時点で要件化していない — 将来 spec でユーザー到達可能なパスをこのサービスに
 追加する場合にのみ、その時点で JWT 検証ミドルウェアの追加を要件とする（NFR-4）。
 
-`docker-compose.yml` への統合（コンテナ化・ネットワーク分離）は本番配備要件が明確になった
-時点で追補する（ADR-C）。現状はローカル `uv run` 起動のみを前提とする。
+compose の `sidecar` サービス（opt-in profile）は
+`docker compose --env-file .env.local --profile sidecar up -d` で起動する。ポートは `127.0.0.1` のみに
+公開され、`AGENT_SERVICE_KEY` を `.env.local` に設定する（未設定・空だと全リクエストが 401）。
+本番配備向けのコンテナ化・ネットワーク分離は、要件が明確になった時点で追補する（ADR-C）。
+`uv run` での直接起動も引き続き使える。
 
 ## テレメトリ・プライバシー
 
