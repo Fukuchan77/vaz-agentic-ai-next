@@ -374,3 +374,16 @@ Node 27 alpha の overlay レーン(`mise.node27.toml`、`verify-node27` ジョ�
 | 採否 | ハブと学習用 2 リポジトリがそれぞれ決める。検証区分は証拠を記録するところまで(§8 の手順でハブへ渡す) |
 
 学習用 2 リポジトリの TypeScript 7.1 先行版(§9.4)は、このレーンの対象外の例外のまま。7.1.0 の stable が公開されたら stable へ上げる。
+
+### 9.8 先行版 Python(3.15 beta・3.16 alpha)も `pydantic-ai-sandbox` で検証する(2026-12-11)
+
+§9.7 の Node 27 と同じ構成。先行版 CPython の検証は検証区分の `pydantic-ai-sandbox` に集約し、本番区分(ハブ、`secure-dev-roadmap`)と
+学習区分は stable の Python のままにする。
+
+| 項目 | 置き場 |
+|---|---|
+| レーン | `pydantic-ai-sandbox` の `scripts/verify-python-prerelease.sh --python 3.15\|3.16` と、CI `python-prerelease-lane.yml`(情報用、`continue-on-error`、手動と lane ファイルを変える PR だけ。同リポジトリの `test_ci_usage_policy.py` がスケジュールを security 専用に保つので cron は置かない)。spec 014 Requirement 6 |
+| 検証記録(失敗を含む) | `pydantic-ai-sandbox` の `docs/python-prerelease/`(最初の記録は 2026-12-11) |
+| 2026-12-11 の結果 | CPython 3.15.0b4 で 11 lane 中 10 lane が sync・ruff・pyright・pytest まで通る。`frameworks/beeai` だけが `fastuuid` の cp315 wheel が無く install で落ちる。3.16 alpha は uv 0.11.32 が配布しておらず未実行(配布されると同じスクリプトで実測に切り替わる) |
+| ハブの 3.15 | §8 の既存の不採用理由(`onnxruntime` / `torch` の cp315 wheel)のまま。ハブ(`services/api`)は 3.14 を維持する |
+| 採否 | ハブと各リポジトリが決める。検証区分は証拠を記録するところまで |
