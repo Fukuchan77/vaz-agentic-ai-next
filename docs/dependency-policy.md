@@ -343,7 +343,7 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 |---|---|---|---|
 | `vaz-agentic-ai-next`(ハブ) | 1440(24h) | なし(Dependabot 側だけ) | 1 日(npm / uv / docker。actions は意図的に無し) |
 | `next-agentic-stack` | 1440 | 該当なし | 1 日(npm。actions は無し) |
-| `pydantic-ai-sandbox` | 該当なし | `1 day`(ルートと全 `patterns/*` レーン) | 1 日(pip 3 ブロック + actions) |
+| `pydantic-ai-sandbox` | 該当なし | ルートと全 `patterns/*` レーンに `1 day` | 1 日(pip 3 ブロック + actions) |
 | `from-genai-to-agentic-ai` | 1440 | 該当なし | 1 日 |
 | `genai-lab-ts` | 1440(`minimumReleaseAgeStrict`) | 該当なし | 1 日 |
 | `secure-dev-roadmap` | 4320(3 日) | `3 days` | 3 日 |
