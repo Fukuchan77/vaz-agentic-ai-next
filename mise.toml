@@ -1,6 +1,6 @@
 [tools]
-node = "26.14.0"
-pnpm = "12.26.0"
+node = "26.15.0"
+pnpm = "12.29.0"
 # Python package manager for services/agent (py:check / openapi:gen); pinned so
 # the local toolchain and CI (.github/workflows/python.yml via mise-action)
 # provision the same version (exact since 2026-12-07, dependency-policy §9.3.1).

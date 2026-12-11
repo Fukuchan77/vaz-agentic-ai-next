@@ -14,8 +14,8 @@
 		"@ai-sdk/anthropic": "^4.0.115",
 		"@ai-sdk/openai": "^4.0.130",
 		"@ai-sdk/openai-compatible": "^3.0.100",
-		"@ai-sdk/otel": "^1.0.191",
+		"@ai-sdk/otel": "^1.0.194",
 		"@vaz/schemas": "workspace:*",
-		"ai": "^7.1.1"
+		"ai": "^7.1.4"
 	}
 }
