@@ -221,7 +221,7 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 | レーン | リポジトリ | 検証対象（2026-10-03 時点。版の現況は各リポの `package.json` / `mise.toml` が正本） |
 |---|---|---|
 | TypeScript ベータ | `Fukuchan77/next-agentic-stack` | TypeScript 7.x nightly(確認日 2026-12-06 時点 7.2)、Next.js canary、Playwright alpha（Node 26 LTS はハブへ取り込み済み、2026-11-15。記録は `next-agentic-stack` の `docs/beta-lane/2026-11-15-node-26.md`） |
-| Python ベータ | `Fukuchan77/pydantic-ai-sandbox` | Python 3.15、pydantic-ai のベータ機能（slowapi を外した starlette 1.x / 最新 FastAPI はハブへ取り込み済み、2026-10-03） |
+| Python ベータ | `Fukuchan77/pydantic-ai-sandbox` | Python 3.15(2026-12-11 時点で 3.15 は `patterns/rate-limit` レーンのみ。他の全レーンは 3.14 が下限。詳細は §9.6)、pydantic-ai のベータ機能（slowapi を外した starlette 1.x / 最新 FastAPI はハブへ取り込み済み、2026-10-03） |
 
 ### 8.1 据え置き中のメジャーと、取り込みに必要な証拠
 
@@ -351,3 +351,11 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 - 各リポジトリで、pnpm・uv・Dependabot の 3 つを同じ値に保つ。ずれると、Dependabot が pnpm / uv の拒否する版の PR を作る。
 - **セキュリティ修正の例外**: Dependabot の security updates は cooldown の対象外。pnpm の `minimumReleaseAgeExclude` と uv の `exclude-newer-package` は、対象パッケージだけを、期限と理由のコメントつきで追加し、導入後に外す(§5)。
 - クールダウンはタイポスクワットや長期潜伏型の侵害には効かない。`trustPolicy`、`allowBuilds`、audit と併用する。
+
+### 9.6 `pydantic-ai-sandbox` の Python 下限(2026-12-11)
+
+検証区分の `pydantic-ai-sandbox` は、全レーンの `requires-python` 下限を 3.14 にそろえた(`patterns/rate-limit` だけが 3.15)。
+以前 3.13 を残していた `contracts` / `deep-research` / `rag` / `frameworks/llamaindex` / `frameworks/beeai` の上限・下限は、
+いずれも 3.14 で lint・型検査・テストが緑になることを確認して外した。3.15 への全面移行はまだできない:
+`frameworks/beeai` は `beeai-framework` → `litellm` → `fastuuid` に cp315 の wheel が無く、maturin のソースビルドが失敗する。
+ハブ(`services/api`)の 3.15 は §8 の既存の不採用理由(`onnxruntime` / `torch` の cp315 wheel)のまま。
