@@ -280,7 +280,7 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 | Biome | 2.6.10 | 同左 | |
 | uv | 0.13.13 | `latest` | 0.13.14 は 24 時間未満 | |
 | pydantic-ai-slim | 2.80.0 | 2.80.0(openai 3.50 以上への移行 PR 後) | |
-| ruff / FastAPI | 0.17.6 / 0.166.0 | 同左 | ruff 0.17.7 と FastAPI 0.167.0 は 24 時間未満 |
+| ruff / FastAPI | 0.17.6 / 0.165.2 | 同左 | ruff 0.17.7 は 24 時間未満。FastAPI 0.166.0 は logfire の `instrument_fastapi` と合わず(lifespan の依存解決が `request=None` で呼ばれて `AttributeError`、logfire 6.0.1 / 6.2.0 とも。ハブの `services/api` で 77 テストが失敗)、logfire が対応するまで 0.165.2 のまま |
 
 ### 9.3 CI の統一事項
 
