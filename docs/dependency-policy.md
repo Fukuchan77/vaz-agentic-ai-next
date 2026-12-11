@@ -265,26 +265,27 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 | 学習 | `genai-lab-ts`、`from-genai-to-agentic-ai` | main は stable の exact pin(公開から 24 時間以上)。先行版は `mise.<name>.toml` の overlay と、`continue-on-error: true` の非ブロック CI ジョブで試し、結果を `docs/<name>/` に記録する(`genai-lab-ts` の Node 27 レーンが原型、`from-genai-to-agentic-ai` も同じ方式)。例外は §9.4 |
 | 検証 | `next-agentic-stack`、`pydantic-ai-sandbox` | rc / canary / next の最新を追う。ハブへは §8 の手順で取り込む |
 
-### 9.2 版マトリクス(2026-12-06 時点の最新)
+### 9.2 版マトリクス(2026-12-11 時点の最新。公開から 24 時間以上たった版)
 
 | 項目 | 本番・学習の目標 | 検証 | 備考 |
 |---|---|---|---|
-| Node | 26.14.0(ハブも `mise.toml` で exact) | 26.14.0 | ハブの Dockerfile は `ARG NODE_VERSION` が `mise.toml` の major に一致する(guard あり) |
-| pnpm | 12.26.0(npm の `latest`) | 12.26.0 以降 | 12.27.0 は `next-12` タグで、本番・学習には入れない。ハブは `packageManager` と Dockerfile の `PNPM_VERSION` を同時に動かす |
-| TypeScript | 7.0.2(stable)。`@vaz/schemas` の 6.0.3 は ADR-0009 の隔離 | 7.2-dev | |
-| Next.js | 16.5.0 | 16.6 canary | |
+| Node | 26.15.0(ハブも `mise.toml` で exact) | 26.15.0 | ハブの Dockerfile は `ARG NODE_VERSION` が `mise.toml` の major に一致する(guard あり) |
+| pnpm | 12.29.0(npm の `latest`) | 12.29.0 以降 | 12.27.0 の時点では `next-12` タグだったが、12.29.0 が `latest` になった(2026-12-10)。ハブは `packageManager` と Dockerfile の `PNPM_VERSION` を同時に動かす |
+| TypeScript | 7.0.2(stable)。`@vaz/schemas` の 6.0.3 は ADR-0009 の隔離 | 7.2-dev | 7.1.1-rc が出た(2026-12-04)。7.1.0 の stable は未公開で、§9.4 の解除条件は変わらない |
+| Next.js | 16.5.1 | 16.6 canary | |
 | React | 19.3.1 | 19.3.1 | |
-| ai / @ai-sdk/react | 7.1.1 / 4.0.196(組で上げる) | 同左 | |
+| ai / @ai-sdk/react | 7.1.4 / 4.0.199(組で上げる) | 同左 | `@ai-sdk/react` 4.0.200 は公開から 24 時間未満 |
 | Zod / Tailwind / Vitest | 4.6.7 / 4.3.5 / 5.1.2 | 同左 | |
-| Playwright | 1.65.2。ブラウザは chromium と webkit の 2 系(Firefox は外す、spec 013) | 1.66 alpha | |
+| Playwright | 1.65.2。ブラウザは chromium と webkit の 2 系(Firefox は外す、spec 013) | 1.67 alpha | 1.66.0 は 2026-12-10 の公開で 24 時間未満。経過後に目標を 1.66.0 へ上げる | |
 | Biome | 2.6.10 | 同左 | |
-| uv | 0.13.13 | `latest` | |
-| pydantic-ai-slim | 2.79.0 | 2.79.0(openai 3.50 以上への移行 PR 後) | |
-| ruff / FastAPI | 0.17.6 / 0.165.2 | 同左 | |
+| uv | 0.13.13 | `latest` | 0.13.14 は 24 時間未満 | |
+| pydantic-ai-slim | 2.80.0 | 2.80.0(openai 3.50 以上への移行 PR 後) | |
+| ruff / FastAPI | 0.17.6 / 0.165.2 | 同左 | ruff 0.17.7 は 24 時間未満。FastAPI 0.166.0 は logfire の `instrument_fastapi` と合わず(lifespan の依存解決が `request=None` で呼ばれて `AttributeError`、logfire 6.0.1 / 6.2.0 とも。ハブの `services/api` で 77 テストが失敗)、logfire が対応するまで 0.165.2 のまま |
 
 ### 9.3 CI の統一事項
 
 - すべての `uses:` を 40 桁 SHA で固定する。`actions/checkout` は v7.0.1、`jdx/mise-action` は v5.5.0、`actions/upload-artifact` は v7.0.2 にそろえる。
+- すべての `actions/checkout` に `persist-credentials: false` を付ける(ジョブのトークンを `.git/config` に残さない)。ハブは `tests/repo/ci-workflows.spec.ts` が守る。他のリポジトリは 2026-12-11 に同じ変更を入れた(`secure-dev-roadmap` / `from-genai-to-agentic-ai` / `genai-lab-ts` は設定済み)。
 - 本番と学習の `runs-on` は `ubuntu-24.04` に固定する。検証は `ubuntu-latest` でよい。
 - PR で動くワークフローを持つ(検証の `next-agentic-stack` も `pull_request` を足した)。
 - 先行版のレーンは必須チェックに入れない。
@@ -300,7 +301,7 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 | `actions/checkout` | v7.0.1 | 全リポジトリ一致 |
 | `jdx/mise-action` | v5.5.0 | `secure-dev-roadmap` は 7 日クールダウンのため v5.4.0 のまま(次の定期更新で解消) |
 | `actions/upload-artifact` | v7.0.2 | 全リポジトリ一致 |
-| `github/codeql-action` | v4.39.5 | ハブ・`next-agentic-stack`・`pydantic-ai-sandbox`。`secure-dev-roadmap` と `docling-llamaindex-pipeline` は CodeQL 未導入(導入は Fukuchan77 の判断待ち) |
+| `github/codeql-action` | v4.39.5 | ハブ・`next-agentic-stack`・`pydantic-ai-sandbox`。`secure-dev-roadmap` は 2026-12-07 に導入(`docling-llamaindex-pipeline` も同日)。学習用の `from-genai-to-agentic-ai` と `genai-lab-ts` は 2026-12-11 に導入。言語は §9.3.2 |
 | `gitleaks/gitleaks-action` | v3.0.0 | `pydantic-ai-sandbox` を v2.3.9 から更新 |
 | `actions/dependency-review-action` | v5.0.1 | ハブ。`pydantic-ai-sandbox` を v5.0.0 から更新 |
 | `actions/cache` | v6.1.0 | ハブ(`cache/save`・`cache/restore`)と `pydantic-ai-sandbox` |
@@ -313,6 +314,15 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 
 残る差分: `pydantic-ai-sandbox` は `uv = "latest"`(検証区分なので許容)。
 `docling-llamaindex-pipeline` は `python = "3.14"` / `uv = "0.13"` で、`jdx/mise-action` を v5.5.0 にそろえた。
+
+### 9.3.2 SAST の方針(2026-12-11 の再検証)
+
+- **CodeQL を全 6 リポジトリで回す**。言語は各リポジトリのソース(JS/TS、Python)に加えて `actions`(ワークフローの式注入や過剰な権限を見る)を足す。
+- **semgrep は CI に入れない**。2026-12-07 の時点では「ルール運用が要る」という見込みだけの判断だったので、2026-12-11 に各リポジトリの `.sdd/security/reviewed-decisions.md` で裏付けを取り直した。
+  semgrep はローカルの `/dependency-security-refresh` などで実行済みで、台帳の semgrep 行(`from-genai-to-agentic-ai` 8 件、ハブ 2 件、`secure-dev-roadmap` 1 件)に本物の脆弱性は 0 件だった。
+  コード系ルール(`detect-non-literal-regexp`、logger の資格情報漏えいなど)は誤検知で、依存待機期間のルール(7 日以上を要求)は §9.5 の方針(24h / 3 日)と食い違い、CI に入れると常に red になる。CodeQL と重なる部分も大きい。
+- semgrep の扱いは「ローカルで実行し、結果を台帳に記録する」のまま。台帳の `Recheck when` に当たったときに見直す。
+- ワークフロー専用の解析は、`secure-dev-roadmap` が zizmor を CI で動かしている。他のリポジトリは CodeQL の `actions` 言語で補う。
 
 ### 9.4 例外(2026-12-06 の決定)
 

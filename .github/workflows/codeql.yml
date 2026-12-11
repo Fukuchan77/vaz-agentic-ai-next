@@ -1,6 +1,7 @@
 name: codeql
 
-# SAST coverage for both source languages in this monorepo. `push`/`pull_request`
+# SAST coverage for both source languages in this monorepo, plus the workflows
+# themselves (`actions`, docs/dependency-policy.md §9.3.2). `push`/`pull_request`
 # catch new code; the weekly `schedule` catches new findings against *unchanged*
 # code as CodeQL's own query packs evolve (same rationale as security-daily.yml's
 # standing net for dependency advisories). `workflow_dispatch` allows an ad-hoc
@@ -44,9 +45,15 @@ jobs:
             build-mode: none
           - language: python
             build-mode: none
+          # GitHub Actions workflows (expression injection, over-broad permissions).
+          # The only analysis of .github/workflows here; the language has no build step.
+          - language: actions
+            build-mode: none
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Initialize CodeQL
         uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
