@@ -203,7 +203,7 @@ anything that calls a real model is manual or opt-in.
   jobs, and runs a full-history gitleaks scan, catching newly published advisories or new
   detection rules even on days with no commits
 - **codeql** (`main` + PR + weekly `cron "24 18 * * 0"` + manual) — CodeQL SAST for
-  `javascript-typescript` and `python` (`build-mode: none`); findings land in GitHub Code
+  `javascript-typescript`, `python` and `actions` (workflow files; `build-mode: none`); findings land in GitHub Code
   scanning, and the weekly run catches new query rules against unchanged code
 - **dependency-review** (PR only) — diffs base vs. head dependency manifests and fails on
   `moderate`+ advisories, matching the `pnpm audit` / `pip-audit` severity floor
@@ -325,7 +325,7 @@ Ollama は `granite4.2:latest` を汎用の既定値とし、リソース制約�
 - `python`(`main`+PR)— `services/agent/**` の変更時のみ path-filter 発火
 - `api`(`main`+PR)— `services/api/**` の変更時に `mise run api:check` と Redis live lane を path-filter 実行
 - `security-daily`(`cron "0 17 * * *"` + 手動)— 日次のスケジュール実行。pnpm・`services/agent`・`services/api` の 3 依存レーンを別ジョブで監査し、full-history gitleaks も実行します。コミットが無い日でも新規アドバイザリや検出ルール追加を検知します
-- `codeql`(`main`+PR+週次 `cron "24 18 * * 0"` + 手動)— `javascript-typescript` と `python` の CodeQL による静的解析(SAST、`build-mode: none`)。検出は GitHub の Code scanning に集まり、週次実行が変更のないコードに対する新規クエリルールの検出を拾います
+- `codeql`(`main`+PR+週次 `cron "24 18 * * 0"` + 手動)— `javascript-typescript`・`python`・`actions`(ワークフロー定義)の CodeQL による静的解析(SAST、`build-mode: none`)。検出は GitHub の Code scanning に集まり、週次実行が変更のないコードに対する新規クエリルールの検出を拾います
 - `dependency-review`(PR のみ)— base と head の依存マニフェストの差分を見て、`moderate` 以上の advisory で失敗します(`pnpm audit` / `pip-audit` と同じ深刻度の下限)
 - `eval-pr`(PR、opt-in)— **`run-eval` ラベル**が付いた PR でのみ実行する LLM judge ゲート(golden set の case ごとに実モデルを呼ぶため)
 - `eval-nightly`(`workflow_dispatch` のみ)— golden set の回帰比較。名前に反してスケジュール実行は廃止済みで、リリース前やプロンプト/モデル/ツール変更後に手動で起動します
