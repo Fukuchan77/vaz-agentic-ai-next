@@ -22,7 +22,7 @@ configured key. Req 4.2's SHALL ("fall back to Docling with no error") only
 covers the *unconfigured* case (flag absent, or no key): that path is
 unaffected and still converts through Docling with no error, as before.
 
-Spec 016: the route requires the shared `X-API-Key` (`app.deps.verify_service_key`),
+The route requires the shared `X-API-Key` (`app.deps.verify_service_key`),
 caps the upload at `MAX_UPLOAD_BYTES` (413), and runs the synchronous Docling
 work in the threadpool. The `Content-Length` pre-check is a cheap early refusal;
 the chunked read is the real bound (a chunked-transfer client sends no length).
@@ -42,7 +42,7 @@ from app.schemas import ParsedChunk, ParseOptions
 
 router = APIRouter(tags=["parse"], dependencies=[Depends(verify_service_key)])
 
-# Upload ceiling for `/parse` (spec 016 R12, CWE-770). Documents are read fully
+# Upload ceiling for `/parse` (CWE-770). Documents are read fully
 # into memory for Docling, so an unbounded upload is an unbounded allocation.
 # Generous for real PDFs/Office files; raising it is a reviewed change.
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024

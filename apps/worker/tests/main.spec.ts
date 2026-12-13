@@ -135,7 +135,7 @@ describe("runJob — step execution through the durable port (R3.1/3.2)", () => 
 		).rejects.toThrow();
 	});
 
-	test("rejects a jobId that is not a UUID before anything runs (spec 016 R7)", async () => {
+	test("rejects a jobId that is not a UUID before anything runs", async () => {
 		const step = vi.fn();
 		for (const jobId of ["job-1", "", "a' || true || '"]) {
 			await expect(

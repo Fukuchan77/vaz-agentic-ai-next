@@ -3,8 +3,8 @@
 # verify-cross-repo-references.sh — full 7-reference cross-repo check (R9.1)
 #
 # Verifies that every dangling reference to `cross-repo-adoption-review.md`
-# recorded when it was missing (docs/cross-repo-adoption-review.md §6,
-# specs/006-repo-consolidation/pdca/do.md) now resolves: the file it names
+# recorded when it was missing (docs/cross-repo-adoption-review.md §6)
+# now resolves: the file it names
 # exists, under the name it names.
 #
 # This is deliberately NOT wired into this repo's own CI: 2 of the 7
@@ -12,7 +12,7 @@
 # CI has no access to and cannot clone (no network egress from a repo-guard
 # test). Run it manually, or from an agent session/environment that has the
 # sibling repos checked out side by side — which is how the 7 were originally
-# found and re-verified (specs/006-repo-consolidation/pdca/do.md, Task 3).
+# found and re-verified.
 #
 # The other 5 references ARE reachable from inside this repo alone (2 in this
 # hub's own docs, 3 vendored into services/api by Task 6's subtree import) and

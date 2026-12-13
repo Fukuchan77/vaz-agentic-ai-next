@@ -1,6 +1,6 @@
 """Inspection tests: structured output schema as the model would see it.
 
-REQ-031 (spec 009 task 6.2): tools and structured-output schemas that
+REQ-031: tools and structured-output schemas that
 Pydantic AI sends to the model must contain only model-facing descriptions.
 Developer-facing commentary (requirement IDs, test names, warning/stub
 text, spec-section references) belongs in code comments, never in docstrings

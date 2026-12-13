@@ -1,6 +1,5 @@
 """Benchmark: contiguous event-loop-blocking time of `InMemoryVectorStore.query()`.
 
-Task 11.3 (`.sdd/specs/002-review-roadmap-remediation/tasks.md`, Req 6.1).
 Task 11.1 offloaded TF-IDF scoring to a worker thread via `asyncio.to_thread`
 so the event loop stays responsive during scoring, per plan.md L4.4's NFR:
 "no more than 50ms of contiguous synchronous work at the 1000-document

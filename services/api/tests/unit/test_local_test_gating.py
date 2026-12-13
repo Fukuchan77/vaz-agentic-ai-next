@@ -36,7 +36,7 @@ requires a failing test written before the raise - the same "boundary
 correction" precedent already used by `test_chroma_test_gating.py` and
 `test_redis_test_gating.py` for their own restatement guards.
 
-Path note (2026-09-21, spec `006-repo-consolidation` Task 6): this repo now
+Path note (2026-09-21): this repo now
 lives at `services/api` of the `vaz-agentic-ai-next` hub, and
 `test_ollama_live_test_count_matches_pre_push_hook_literal` was removed
 (rather than repointed) along with it. This lane's `.githooks/pre-push` was
@@ -46,7 +46,7 @@ Ollama-gated probe into it is a deliberate follow-up, not part of Task 6 (see
 the note at the top of this repo's `CLAUDE.md`). The two restatement guards
 below, against this lane's own `CLAUDE.md`/`AGENTS.md`, are unaffected.
 
-Path note (2026-10-03, spec `008`): the follow-up above has landed. This
+Path note (2026-10-03): the follow-up above has landed. This
 lane's pre-push leg now lives at `scripts/hooks/pre-push.sh` (invoked by the
 hub's `.githooks/pre-push`), so the hook-literal guard is restored below
 against that file. Its literal reads `mise run api:test:local` (the hub task

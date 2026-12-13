@@ -1,5 +1,5 @@
 #!/bin/sh
-# services/api leg of the hub's pre-push hook (spec 008 Task 2).
+# services/api leg of the hub's pre-push hook.
 #
 # Availability-gated, as in this lane's original `.githooks/pre-push` (Req 1.6/1.7):
 # Ollama-dependent local tests and the evals suite are too slow/flaky for GitHub

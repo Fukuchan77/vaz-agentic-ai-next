@@ -4,7 +4,6 @@ import { fileURLToPath } from "node:url";
 
 // D6 - Egress policy bypass regression scan.
 //
-// Spec `007-cross-repo-adoption-closeout` REQ-010, DES-3.6, tasks 11.1-11.3.
 //
 // Adapted from `pydantic-ai-sandbox/patterns/hitl/tests/test_egress_policy.py`
 // (reference: CVE-2026-46678 - hardcoded recipient bypass in agent email tools).

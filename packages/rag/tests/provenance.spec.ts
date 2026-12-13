@@ -7,7 +7,7 @@ import {
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 
 /**
- * Corpus-wide provenance read (spec 001 10R.4). The mixing guards used to compare
+ * Corpus-wide provenance read. The mixing guards used to compare
  * against one sampled row (`LIMIT 1`), so an already-mixed corpus passed whenever
  * the sample matched. These tests pin the invariant form: every distinct profile
  * is read, and more than one is refused. DB-free — the Drizzle query builder is

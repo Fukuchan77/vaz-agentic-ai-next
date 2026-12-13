@@ -38,7 +38,7 @@ export const documentFormatSchema = z.enum(["markdown", "html", "plaintext"]);
 export type DocumentFormat = z.infer<typeof documentFormatSchema>;
 
 /**
- * Per-field size caps for the plan (spec 016 R3, CWE-770). `MAX_PLAN_STEPS`
+ * Per-field size caps for the plan (CWE-770). `MAX_PLAN_STEPS`
  * bounds how MANY LLM calls a request buys; these bound how big each one is,
  * since `goal`/`instructions`/`query` flow straight into a prompt. Generous
  * relative to real plans; raising one is a reviewed, committed change (same
@@ -135,7 +135,7 @@ export type WorkflowStep = z.infer<typeof workflowStepSchema>;
 
 /**
  * A job's correlation id. `POST /api/jobs` mints/validates it as a UUID and the
- * worker re-validates it (spec 016 R7): `apps/worker/src/inngest.ts` interpolates
+ * worker re-validates it: `apps/worker/src/inngest.ts` interpolates
  * it into an Inngest `if` expression, so its shape must not depend on the caller.
  */
 export const jobIdSchema = z.uuid();

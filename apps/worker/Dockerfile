@@ -10,8 +10,7 @@
 # loader refuses to strip types, so typescript-loader.mjs explicitly applies
 # Node's own transformer before evaluation. There is still no compile step.
 #
-# NOTE: `docker build` of this image was measured on Node 24 and Node 26 (spec 011,
-# specs/011-node-26-runtime-upgrade/pdca/do.md). It is authored against the pnpm-deploy
+# NOTE: `docker build` of this image was measured on Node 24 and Node 26. It is authored against the pnpm-deploy
 # and Inngest Connect self-hosting references (docs/adr/0005-durable-workflow-engine.md
 # §7/§9) and validated structurally via `docker compose config`. A live run that connects
 # to Inngest Connect and crosses a restart is not yet exercised (durable E2E, Task 15).

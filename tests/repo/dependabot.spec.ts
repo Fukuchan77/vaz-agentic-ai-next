@@ -107,7 +107,7 @@ describe(".github/dependabot.yml (X-15)", () => {
 	});
 
 	test("Python images: services/api on 3.14 (3.15 held), services/agent held on 3.13", async () => {
-		// spec 009 Task 7 / constitution 2.3.0: each Python lane moves on its own
+		// Each Python lane moves on its own
 		// `.python-version`. services/api moved to 3.14 and must not drift to 3.15 while
 		// onnxruntime/torch lack cp315 wheels; services/agent stays on 3.13. A shared docker
 		// block can only express one Python ceiling, so services/api gets its own block.

@@ -1,5 +1,5 @@
 /**
- * Model-free UI message stream fixture for chat approval E2E tests (spec 009 task 3.3).
+ * Model-free UI message stream fixture for chat approval E2E tests.
  *
  * Provides a self-contained text/event-stream body that simulates the AI SDK's
  * UI message stream format with a `tool-sendEmail` part in `state: "approval-requested"`.

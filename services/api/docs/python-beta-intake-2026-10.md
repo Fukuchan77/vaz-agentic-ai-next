@@ -9,7 +9,7 @@ H1・H2（slowapi 置き換え）は spec 008 ですでに取り込み済み。�
 
 ## L1: `UsageLimits` と全体タイムアウト (REQ-029, REQ-030)
 
-### 判定: **既充足** (spec 009 audit 2026-10)
+### 判定: **既充足** (audit 2026-10)
 
 #### 実装箇所
 
@@ -44,7 +44,7 @@ H1・H2（slowapi 置き換え）は spec 008 ですでに取り込み済み。�
 
 ## L2: RAG 応答の引用 (REQ-030)
 
-### 判定: **既充足** (spec 009 audit 2026-10)
+### 判定: **既充足** (audit 2026-10)
 
 #### 実装箇所
 
@@ -74,7 +74,7 @@ H1・H2（slowapi 置き換え）は spec 008 ですでに取り込み済み。�
 
 ## L3: ツール description とモデルへ公開するスキーマ (REQ-031)
 
-### 判定: **充足** (spec 009 audit + inspection test 追加済み)
+### 判定: **充足** (audit + inspection test 追加済み)
 
 #### 監査結果
 
@@ -91,7 +91,7 @@ H1・H2（slowapi 置き換え）は spec 008 ですでに取り込み済み。�
 
 inspection test の証跡:
 - `tests/unit/agents/test_tools_mock.py::TestMockToolDescriptionSentToModel::test_description_and_param_docs_carry_no_developer_commentary`
-- `tests/unit/agents/test_chat_output_description.py` (spec 009 task 6.2 で追加)
+- `tests/unit/agents/test_chat_output_description.py` (追加済み)
 
 **充足済み**。
 
@@ -99,7 +99,7 @@ inspection test の証跡:
 
 ## L4: `Model.request()` の直接呼び出し一覧 (REQ-032)
 
-### 判定: **充足** (spec 009 audit + inventory test 追加済み)
+### 判定: **充足** (audit + inventory test 追加済み)
 
 #### 一覧 (audit date: 2026-10)
 
@@ -119,7 +119,7 @@ probe を単純・高速に保つため意図的に渡さない。
 この呼び出しには `max_tokens: 1` が指定されており、最小コストの確認である。
 
 inventory test の証跡:
-- `tests/unit/test_model_request_inventory.py` (spec 009 task 6.3 で追加)
+- `tests/unit/test_model_request_inventory.py` (追加済み)
 
 **充足済み**。
 

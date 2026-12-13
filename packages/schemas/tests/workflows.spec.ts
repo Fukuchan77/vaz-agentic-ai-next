@@ -196,7 +196,7 @@ describe("supervisorPlanSchema / workflowStepSchema (R3.3)", () => {
 		expect(supervisorPlanSchema.safeParse({ goal: "", steps: [validStep] }).success).toBe(false);
 	});
 
-	// spec 010 R2.2 / constitution §7: approval is decided by the committed
+	// Approval is decided by the committed
 	// server-side table, never by the client-supplied plan. A key a client injects
 	// must not survive parsing, so nothing downstream can read it.
 	test("strips a client-injected approval flag from every step", () => {

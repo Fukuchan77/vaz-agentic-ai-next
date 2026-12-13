@@ -167,7 +167,7 @@ test("returns 500 (not an unhandled throw) when engine submission fails", async 
 	errorSpy.mockRestore();
 });
 
-describe("access guard (spec 016 R1-R3)", () => {
+describe("access guard", () => {
 	const signedIn = () => {
 		authMock.mockResolvedValue({ user: { id: "user_1", role: "member" } });
 		toRuntimeContextMock.mockReturnValue({ userId: "user_1", role: "member" });

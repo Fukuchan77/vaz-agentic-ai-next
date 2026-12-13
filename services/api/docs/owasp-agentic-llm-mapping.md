@@ -1,6 +1,5 @@
 # OWASP Agentic AI / LLM Top 10 Mapping
 
-Satisfies Req 16.1/16.2 (`.sdd/specs/001-agent-architecture-enhancements/spec.md`).
 Maps each risk in the **OWASP Top 10 for LLM Applications (2025)** — the
 canonical "LLM Top 10", which folds agentic-autonomy risk into LLM06 Excessive
 Agency — to this project's concrete mitigating control, or to an explicit

@@ -314,7 +314,7 @@ describe("createSupervisorWorkflow — error handling", () => {
 	});
 });
 
-describe("createSupervisorWorkflow — job token budget (spec 016 R4)", () => {
+describe("createSupervisorWorkflow — job token budget", () => {
 	const docStep = (stepId: string) => ({
 		stepId,
 		task: { kind: "document-generation", instructions: "write", format: "markdown" } as const,

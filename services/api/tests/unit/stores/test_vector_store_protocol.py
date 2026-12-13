@@ -4,7 +4,7 @@ Split out of test_vector_store.py per `.sdd/steering/file-size-policy.md`.
 
 `test_protocol_has_generation_member` and
 `test_in_memory_vector_store_remains_identity_hashable` are a boundary
-correction for task 3.1 (`.sdd/specs/002-review-roadmap-remediation/tasks.md`):
+correction for task 3.1:
 3.1's own boundary has no test file, so its RED step lands here ahead of task
 3.3's formal parametrized widening across all three implementors.
 

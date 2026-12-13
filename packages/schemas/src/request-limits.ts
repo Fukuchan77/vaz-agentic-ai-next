@@ -1,6 +1,6 @@
 /**
- * Request-size ceilings for the public cost-bearing routes (spec 016 R3,
- * CWE-770). A reviewed, committed constant — never an env toggle — like
+ * Request-size ceilings for the public cost-bearing routes
+ * (CWE-770). A reviewed, committed constant — never an env toggle — like
  * `MAX_PLAN_STEPS` (`./workflows.ts`).
  *
  * `chatRequestSchema`'s `messages` carry the whole client-held history and the

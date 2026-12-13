@@ -1,12 +1,11 @@
 import { glob, readFile } from "node:fs/promises";
 
 /**
- * R9.1 guard (spec `006-repo-consolidation`): `docs/cross-repo-adoption-review.md`
+ * Guard: `docs/cross-repo-adoption-review.md`
  * was missing for months while 7 references across 3 repos (this hub, `services/api`'s
  * vendored copy of `fastapi-pydantic-ai-agent`, and `pydantic-ai-sandbox`) pointed at it.
  * The rename to `vaz-agentic-ai-next` plus placing the file resolved all 7 with zero
- * edits — see `docs/cross-repo-adoption-review.md` §6 and `specs/006-repo-consolidation/
- * pdca/do.md`.
+ * edits — see `docs/cross-repo-adoption-review.md` §6.
  *
  * This test covers the subset actually reachable from inside this repo's own tree: this
  * hub's own docs, plus `services/api`'s vendored `CLAUDE.md`/`AGENTS.md`/
@@ -36,7 +35,7 @@ const EXCLUDED_PATH_PATTERN = /(^|\/)specs\/[^/]+\/pdca\//;
 // (`.` and `..`) are never captured as a "repo name".  With `.` in the class,
 // a relative link like `../../docs/cross-repo-adoption-review.md` would have its
 // `..` segment captured as the repo name, then fail the `!== "vaz-agentic-ai-next"`
-// check as a false stale hit (I-8, `specs/007-cross-repo-adoption-closeout/research.md`).
+// check as a false stale hit (I-8).
 //
 // Known limitation: code-spans and fenced blocks inside `.md` files are not
 // stripped before matching (no `stripCode` equivalent), so text that *discusses*
@@ -58,8 +57,7 @@ async function findReferencingFiles(): Promise<string[]> {
 }
 
 /**
- * Regression cases for the `..`-as-repo-name false-positive (I-8,
- * `specs/007-cross-repo-adoption-closeout/research.md`).
+ * Regression cases for the `..`-as-repo-name false-positive (I-8).
  *
  * These tests pin the behaviour of the module-level QUALIFIED_FORM regex so
  * that reverting the dot-exclusion fix immediately causes failures here,

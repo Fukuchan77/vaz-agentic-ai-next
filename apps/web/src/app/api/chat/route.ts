@@ -22,7 +22,7 @@ import { getWebDb } from "@/lib/db";
  * role }`, resolved from the Auth.js session (`auth()`/`toRuntimeContext()`,
  * `apps/web/src/lib/auth.ts`).
  *
- * ACCESS (spec 016, ADR-0013): `guardCostRoute` runs first — session required
+ * ACCESS (ADR-0013): `guardCostRoute` runs first — session required
  * (`401`, unless `AUTH_REQUIRED=false`), per-user + per-IP rate limit (`429`),
  * and a byte-capped body read (`413`). Anonymous callers could otherwise spend
  * the provider key without bound. `{ userId: null, role: null }` therefore only

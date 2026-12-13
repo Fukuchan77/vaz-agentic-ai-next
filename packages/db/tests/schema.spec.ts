@@ -179,7 +179,7 @@ describe("chunk table (Req 4.3 locator, byte-compatible)", () => {
  * an audit record must survive its job's deletion, R5.5).
  */
 describe("DDL drift guard (indexes / FKs / CHECK)", () => {
-	test("document: source is unique (idempotent re-ingest is a DB constraint, 10R.3)", () => {
+	test("document: source is unique (idempotent re-ingest is a DB constraint)", () => {
 		const config = getTableConfig(document);
 		expect(
 			config.indexes.map((idx) => ({ name: idx.config.name, unique: idx.config.unique })),
@@ -217,7 +217,7 @@ describe("DDL drift guard (indexes / FKs / CHECK)", () => {
 		expect((vectorColumn as { indexConfig?: { opClass?: string } }).indexConfig?.opClass).toBe(
 			"vector_cosine_ops",
 		);
-		// The mixing guards' corpus-wide DISTINCT read (10R.4) is index-backed.
+		// The mixing guards' corpus-wide DISTINCT read is index-backed.
 		expect(config.indexes.map((idx) => idx.config.name)).toEqual([
 			"embedding_vector_hnsw",
 			"embedding_provenance_idx",

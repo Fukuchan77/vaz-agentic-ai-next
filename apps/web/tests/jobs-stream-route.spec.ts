@@ -222,7 +222,7 @@ test("does not close the stream on a step-level completion (stepId set)", async 
 	expect(fakeClient.quit).not.toHaveBeenCalled();
 });
 
-test("drops frames that are not valid JobEvents or belong to another job, and re-serializes the rest (spec 016 R8)", async () => {
+test("drops frames that are not valid JobEvents or belong to another job, and re-serializes the rest", async () => {
 	const fakeClient = makeFakeClient();
 	createClient.mockReturnValue(fakeClient);
 

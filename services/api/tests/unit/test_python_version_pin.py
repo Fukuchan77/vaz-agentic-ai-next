@@ -13,11 +13,11 @@ Python 3.14 deprecates `asyncio.iscoroutinefunction`, `starlette` 0.52.x and
 gone since 2026-10-03 (slowapi removed, starlette on 1.x), but the general
 lesson stands: the bare filter makes every interpreter change a re-census, so
 the version stays pinned and moves only as a reviewed change. 3.13 -> 3.14
-was one (2026-10-06, spec `009-agent-ui-and-beta-intake` Task 7, constitution
+was one (2026-10-06, constitution
 2.3.0); 3.15 is not adopted while onnxruntime/torch lack cp315 wheels for this
 dependency set.
 
-Path note (2026-09-21, spec `006-repo-consolidation` Task 6): this repo now
+Path note (2026-09-21): this repo now
 lives at `services/api` of the `vaz-agentic-ai-next` hub. `test_mise_pins_the_same_python_series`
 was removed rather than repointed: the hub's root `mise.toml` deliberately does
 not carry a `[tools].python` pin for this lane (or for `services/agent`, its

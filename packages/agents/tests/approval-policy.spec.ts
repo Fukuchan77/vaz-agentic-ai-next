@@ -204,7 +204,7 @@ describe("isExternallyDrivenTurn", () => {
 	});
 });
 
-// spec 010 R1 — the worker's committed per-kind approval policy (constitution §7).
+// The worker's committed per-kind approval policy (constitution §7).
 describe("SPECIALIST_APPROVAL_POLICY", () => {
 	test("has exactly one entry per SpecialistKind", () => {
 		expect(Object.keys(SPECIALIST_APPROVAL_POLICY).sort()).toEqual(

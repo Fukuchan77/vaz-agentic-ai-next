@@ -15,7 +15,7 @@ import { authorizeJobAccess } from "@/lib/jobs";
  * to that job's channel (`jobChannel`, reused from `publisher.ts` so the
  * naming stays single-sourced across web↔worker), and forwards each message
  * as an SSE `data:` frame after re-validating it as a `JobEvent` and
- * re-serializing it (spec 016 R8) — the worker already validated what it
+ * re-serializing it — the worker already validated what it
  * published, but Redis is a trust boundary of its own.
  *
  * One Redis client per open stream (not a shared/pooled client): a
@@ -61,7 +61,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 		}
 	};
 
-	// Every frame is re-validated and re-serialized (spec 016 R8, review H5): a
+	// Every frame is re-validated and re-serialized (review H5): a
 	// Redis message is forwarded only if it parses as a `JobEvent`, and what goes on
 	// the wire is `JSON.stringify` of the validated value — never the raw message —
 	// so a polluted channel cannot inject SSE fields or extra events. A frame that

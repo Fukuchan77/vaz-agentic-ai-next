@@ -83,8 +83,7 @@ class TestAddDocuments:
 class TestGeneration:
     """Test the `generation` content-version counter (Req 2.1, 2.2, 2.4).
 
-    Boundary correction for task 3.1
-    (`.sdd/specs/002-review-roadmap-remediation/tasks.md`): 3.1's own
+    Boundary correction for task 3.1: 3.1's own
     boundary has no test file, so this class is the RED step ahead of task
     3.3's formal parametrized conformance widening.
     """

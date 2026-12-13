@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "yaml";
 
 /**
- * X-18 / X-19 / X-20 guard (spec `007-cross-repo-adoption-closeout`):
+ * X-18 / X-19 / X-20 guard:
  *
  * Detects citation rot, vocabulary drift, and missing version dates in the two OWASP
  * threat-mapping documents this hub maintains:

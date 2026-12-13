@@ -50,7 +50,7 @@ class Settings(BaseSettings):
     """Shared secret callers present as `X-API-Key` on `/eval/*` and `/parse`
     (`app.deps.verify_service_key`). Unset means every protected request is
     rejected (fail closed): these routes spend the judge provider's key and run
-    Docling, so they must never be open by omission (spec 016 R10)."""
+    Docling, so they must never be open by omission."""
 
     llamaparse_api_key: str | None = None
     """Gates `/parse`'s LlamaParse opt-in (Req 4.2): unset means the parse path always

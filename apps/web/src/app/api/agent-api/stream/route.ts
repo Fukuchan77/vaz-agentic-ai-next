@@ -6,7 +6,7 @@ import { auth } from "@/lib/auth";
 
 /**
  * `POST /api/agent-api/stream` — sample bridge from `apps/web` to `services/api`'s
- * `POST /v1/agent/stream` (spec 008 R3). The browser never talks to the Python
+ * `POST /v1/agent/stream`. The browser never talks to the Python
  * lane directly: this route holds `API_SERVICE_KEY` server-side, validates every
  * upstream event against `@vaz/schemas/api-service`, and re-emits it as the same
  * `event: <type>` / `data: <json>` SSE frame.

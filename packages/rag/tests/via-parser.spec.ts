@@ -191,7 +191,7 @@ describe("createAgentServiceParser (Req 4.1/4.4/4.6)", () => {
 		expect(init?.body).toBeInstanceOf(FormData);
 	});
 
-	test("sends AGENT_SERVICE_KEY as X-API-Key so the sidecar accepts the call (spec 016 R10)", async () => {
+	test("sends AGENT_SERVICE_KEY as X-API-Key so the sidecar accepts the call", async () => {
 		fetchMock.mockResolvedValue(new Response("[]", { status: 200 }));
 
 		// Built at runtime: a literal key-shaped string in a test trips gitleaks.

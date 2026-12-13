@@ -1,7 +1,7 @@
 import { AgentApiError, streamAgentApi, takeSseFrames } from "@/lib/agent-api";
 
 /**
- * Unit coverage for the server-side `services/api` stream client (spec 008 R3).
+ * Unit coverage for the server-side `services/api` stream client.
  * `fetch` is injected, so nothing leaves the process (hermetic-network setup
  * would throw on a real call anyway).
  */

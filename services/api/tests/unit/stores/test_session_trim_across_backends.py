@@ -3,7 +3,7 @@
 Task 4.7 owns the full parametrized proof (in-memory + Redis, tool-call
 pairing intact, session usable on the following turn — Req 3.5, 3.6, 3.7).
 The minimal Redis-only test below was created ahead of that task, per the
-4.1/4.2 precedent (`.sdd/specs/002-review-roadmap-remediation/tasks.md`), to
+4.1/4.2 precedent, to
 drive task 4.4's Redis-side implementation: proof that
 `RedisSessionStore.save_history()` trims to its configured cap instead of
 storing the full oversized history. It is widened here, not replaced.

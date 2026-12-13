@@ -81,7 +81,7 @@ async function callTier2Endpoint(
 	try {
 		response = await fetch(`${baseUrl}${path}`, {
 			method: "POST",
-			// Spec 016 R10: the sidecar requires the shared `X-API-Key`.
+			// The sidecar requires the shared `X-API-Key`.
 			headers: { "content-type": "application/json", ...agentServiceAuthHeaders() },
 			body: JSON.stringify(body),
 		});

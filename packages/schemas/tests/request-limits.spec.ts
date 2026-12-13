@@ -8,7 +8,7 @@ import {
 	supervisorPlanSchema,
 } from "../src/workflows";
 
-/** Spec 016 R3: per-field caps on the public cost-bearing request bodies. */
+/** Per-field caps on the public cost-bearing request bodies. */
 
 const STEP_ID = "3fa85f64-5717-4562-b3fc-2c963f66afa6";
 const plan = (task: unknown, goal = "g") => ({ goal, steps: [{ stepId: STEP_ID, task }] });

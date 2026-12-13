@@ -5,7 +5,7 @@
 # Opt-in via the compose `sidecar` profile (`docker compose --profile sidecar
 # up -d`): the image is heavy (Docling pulls torch), so the default
 # `docker compose up -d` never builds it. Production containerization remains
-# deferred (spec 002 ADR-C / spec 004 ledger) — this image exists so the
+# deferred (see services/agent/README.md) — this image exists so the
 # locator-citation E2E, `--via-parser` ingest, and tier2 evals have a
 # one-command local `/parse` + `/eval/*` endpoint.
 #

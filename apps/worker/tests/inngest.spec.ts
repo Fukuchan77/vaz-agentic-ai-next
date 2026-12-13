@@ -166,12 +166,12 @@ describe("registerJobFunction — Inngest function registration (R3.1/3.2)", () 
 });
 
 /**
- * spec 010 R2.3 — the per-kind approval policy, driven through the same
+ * The per-kind approval policy, driven through the same
  * `registerJobFunction` options `start.ts` passes. The committed table must not
  * be flipped to prove the suspend path, so the second test injects an
  * alternative table built from it.
  */
-describe("spec 010 — specialist approval policy through registerJobFunction", () => {
+describe("specialist approval policy through registerJobFunction", () => {
 	function register(requiresApprovalForKind: (kind: SpecialistKind) => boolean) {
 		let handler: ((ctx: InngestJobContextLike) => Promise<WorkflowStepResult[]>) | undefined;
 		const engine = {

@@ -358,7 +358,7 @@ export interface RunJobOptions extends CreateSupervisorWorkflowOptions {
  * malformed plan rejects here rather than deep inside dispatch).
  */
 function parseJobRequest(request: JobRequest): JobRequest {
-	// Spec 016 R7 (H4): the Inngest approval-event `if` expression interpolates
+	// The Inngest approval-event `if` expression interpolates
 	// `jobId` (`inngest.ts`), so the worker re-validates the shape itself instead of
 	// relying on the web route's `z.uuid()`.
 	if (typeof request?.jobId !== "string" || !jobIdSchema.safeParse(request.jobId).success) {
@@ -505,7 +505,7 @@ export async function runJob(
 			})
 		: engineStep;
 	const workflow = createSupervisorWorkflow(deps, {
-		// Spec 016 R4: bound the whole plan by JOB_TOKEN_BUDGET, not only the
+		// Bound the whole plan by JOB_TOKEN_BUDGET, not only the
 		// approval-resume path. A caller-supplied `tokenBudget` wins (test seam).
 		tokenBudget: parseAiEnv().JOB_TOKEN_BUDGET,
 		...supervisorRest,

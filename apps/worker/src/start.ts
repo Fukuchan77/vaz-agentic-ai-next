@@ -98,7 +98,7 @@ export async function main(env: Record<string, string | undefined> = process.env
 		// R5.1: persists job ownership so apps/web's approve/stream
 		// routes can authorize a caller against the job they're acting on.
 		//
-		// R3.4/3.5 approval-gate wiring (X-9, closed by spec 010): which steps
+		// R3.4/3.5 approval-gate wiring (X-9, closed by): which steps
 		// suspend for human approval is decided by the committed per-kind table
 		// `SPECIALIST_APPROVAL_POLICY` in `@vaz/agents`, never by the client-supplied
 		// plan (constitution §7 forbids an approval flag on `workflowStepSchema`).

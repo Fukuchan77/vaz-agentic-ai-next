@@ -1,6 +1,6 @@
 """Behavioral tests for the availability-gated pre-push hook (AC 1.6, 1.7).
 
-Path note (2026-10-03, spec `008`): restored after spec `006` removed it. The
+Path note (2026-10-03): restored after the hub import removed it. The
 hook this lane used to own at `.githooks/pre-push` now lives at
 `scripts/hooks/pre-push.sh` and is invoked by the hub root's shared
 `.githooks/pre-push`; its `mise` tasks are the hub's `api:`-prefixed ones. The

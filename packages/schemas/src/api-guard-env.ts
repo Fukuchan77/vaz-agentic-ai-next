@@ -2,7 +2,7 @@ import { emptyToUndefined } from "@vaz/schemas/env-helpers";
 import { z } from "zod";
 
 /**
- * Env for the public cost-bearing routes' access guard (spec 016, ADR-0013):
+ * Env for the public cost-bearing routes' access guard (ADR-0013):
  * `apps/web/src/lib/access-guard.ts` reads it for `POST /api/chat` and
  * `POST /api/jobs`.
  *

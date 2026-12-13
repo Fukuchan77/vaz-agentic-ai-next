@@ -18,7 +18,7 @@ import { guardCostRoute } from "@/lib/access-guard";
  *
  * `JobRequest.userId` (R5.1) is the Auth.js session's user id.
  *
- * ACCESS (spec 016, ADR-0013): `guardCostRoute` runs first — session required
+ * ACCESS (ADR-0013): `guardCostRoute` runs first — session required
  * (`401`, unless `AUTH_REQUIRED=false`), per-user + per-IP rate limit (`429`),
  * byte-capped body (`413`). One anonymous request used to queue up to
  * `MAX_PLAN_STEPS` LLM calls (× Inngest retries) with no limit. `userId` is

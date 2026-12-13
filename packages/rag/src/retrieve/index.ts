@@ -56,7 +56,7 @@ export interface RetrievalStore {
 	searchByVector(queryVector: number[], k: number): Promise<RetrievalMatch[]>;
 	/**
 	 * The corpus's current embedding provenance, or `null` when empty; throws when
-	 * the corpus already mixes profiles (10R.4). Optional so fakes/legacy stores
+	 * the corpus already mixes profiles. Optional so fakes/legacy stores
 	 * that cannot report it simply leave retrieval unguarded.
 	 */
 	getEmbeddingProfile?(): Promise<StoredEmbeddingProfile | null>;

@@ -2,7 +2,7 @@ import { embedding } from "@vaz/db/schema";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 
 /**
- * Corpus-wide embedding provenance (spec 001 10R.4, R2.2/2.3).
+ * Corpus-wide embedding provenance.
  *
  * Both mixing guards — ingest's `assertNoProviderMixing` and retrieve's
  * read-side `queryProvenance` check — compare against "the corpus's profile".

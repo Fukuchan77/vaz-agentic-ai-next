@@ -1,6 +1,6 @@
 import { agentServiceAuthHeaders } from "../src/agent-service-env";
 
-/** Spec 016 R10: TS callers send the shared secret to services/agent as X-API-Key. */
+/** TS callers send the shared secret to services/agent as X-API-Key. */
 describe("agentServiceAuthHeaders", () => {
 	// Built at runtime: a literal key-shaped string in a test trips gitleaks.
 	const key = "k".repeat(20);

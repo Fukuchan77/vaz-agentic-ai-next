@@ -171,7 +171,7 @@ export interface DocumentUpsert {
 export interface IngestStore {
 	/**
 	 * The corpus's embedding provenance, or `null` when empty (for the mixing guard).
-	 * Throws when the corpus already holds more than one profile (10R.4).
+	 * Throws when the corpus already holds more than one profile.
 	 */
 	getEmbeddingProfile(): Promise<EmbeddingProfile | null>;
 	/** Persist a document with its chunks + embeddings, replacing any prior copy of the same source. */
@@ -380,7 +380,7 @@ export function createAgentServiceParser(
 		try {
 			response = await fetch(`${agentServiceUrl}/parse`, {
 				method: "POST",
-				// Spec 016 R10: the sidecar requires the shared `X-API-Key`.
+				// The sidecar requires the shared `X-API-Key`.
 				headers: agentServiceAuthHeaders(env),
 				body,
 			});
@@ -469,7 +469,7 @@ export function createDrizzleIngestStore(db: PgDatabase<PgQueryResultHKT>): Inge
 		},
 		async upsertDocument(doc) {
 			return db.transaction(async (tx) => {
-				// Idempotent re-ingest, backed by `document_source_uq` (10R.3): claim the
+				// Idempotent re-ingest, backed by `document_source_uq`: claim the
 				// source's single row (insert, or update in place under its row lock), then
 				// replace its chunks (cascading their embeddings). A concurrent ingest of the
 				// same source blocks on that row lock until this transaction commits, then

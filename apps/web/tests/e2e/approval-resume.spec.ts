@@ -33,8 +33,8 @@ import {
  * `apps/worker/src/start.ts` passes `requiresApprovalForKind:
  * requiresApprovalForSpecialist`, which reads the committed
  * `SPECIALIST_APPROVAL_POLICY` table in `@vaz/agents`, and every entry there
- * is `false` because no specialist performs an irreversible action (spec
- * 010). Approval is deliberately never read from the client-supplied plan:
+ * is `false` because no specialist performs an irreversible action.
+ * Approval is deliberately never read from the client-supplied plan:
  * constitution §7 forbids an approval flag on `workflowStepSchema`. A future
  * destructive specialist flips its table entry; this spec does not need to
  * change for that.

@@ -558,7 +558,7 @@ describe("buildStreamTextOptions — system prompt / stopWhen / onEnd (Req 1.2/1
 			expect(warn.mock.calls[0]?.[0]).toContain("TOOL_APPROVAL_SECRET is unset");
 		});
 
-		test("refuses to run in production when unset, but only warns outside it (spec 016 R6)", () => {
+		test("refuses to run in production when unset, but only warns outside it", () => {
 			vi.stubEnv("TOOL_APPROVAL_SECRET", "");
 			vi.stubEnv("NODE_ENV", "production");
 			expect(() => buildStreamTextOptions(makeDeps(new Date()), {}, {}, [])).toThrow(

@@ -1,4 +1,4 @@
-"""Spec 016 R10-R12: shared-secret auth, `EvalRequest` caps and `/parse` upload limits."""
+"""Shared-secret auth, `EvalRequest` caps and `/parse` upload limits."""
 
 from __future__ import annotations
 
@@ -154,7 +154,7 @@ class TestParseUploadLimit:
 
 
 class TestPreParserGate:
-    """The gate runs before FastAPI parses the body (spec 016 R10/R12)."""
+    """The gate runs before FastAPI parses the body."""
 
     async def test_a_chunked_upload_over_the_cap_is_413_before_the_parser_runs(
         self, async_client: AsyncClient, monkeypatch: pytest.MonkeyPatch

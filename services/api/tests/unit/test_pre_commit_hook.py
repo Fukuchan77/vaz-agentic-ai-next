@@ -1,7 +1,7 @@
-"""Behavioral tests for this lane's leg of the hub pre-commit hook (spec `008`).
+"""Behavioral tests for this lane's leg of the hub pre-commit hook.
 
 `scripts/hooks/pre-commit.sh` restores what this lane's `.pre-commit-config.yaml`
-enforced before spec `006` imported it into the hub (Req 12.1, Req 15): the
+enforced before this lane was imported into the hub: the
 `real-tool-conventions-guard` and the `pip-audit` leg. gitleaks and the model-id
 guard are not repeated here because the hub's own pre-commit runs both for every
 commit. Each test builds a throwaway git repo shaped like the hub (paths under

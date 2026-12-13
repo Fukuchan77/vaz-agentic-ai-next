@@ -2,10 +2,10 @@
 
 This file provides guidance to agents when working with code in this repository.
 
-> **Note (2026-09-21, spec `006-repo-consolidation` Task 6)**: this repo now lives at `services/api`
+> **Note (2026-09-21)**: this repo now lives at `services/api`
 > of the `vaz-agentic-ai-next` hub (`git subtree add --squash`). `.github/`, `.pre-commit-config.yaml`,
 > `.githooks/`, and `mise.toml` moved to the hub's actual root — see the longer note at the top of
-> `CLAUDE.md` for what replaced each (hooks: `scripts/hooks/*.sh`, called by the hub's `.githooks/`, spec `008`). `mise run <task>` below means `mise run api:<task>` from the
+> `CLAUDE.md` for what replaced each (hooks: `scripts/hooks/*.sh`, called by the hub's `.githooks/`). `mise run <task>` below means `mise run api:<task>` from the
 > hub root.
 
 ## Commands
@@ -43,7 +43,7 @@ Run a single test: `uv run pytest tests/unit/stores/test_session_store.py::test_
 - **No direct `os.environ` reads**: All env access goes through `Settings` / `get_settings()`. Constitution Principle 4.
 - **`evals/`** is production-linted code (not a scratch directory) — Ruff + `ty` cover it.
 - **`filterwarnings = ["error::DeprecationWarning"]`** in `pyproject.toml` — any deprecation warning from any module is a hard test error. Re-census on every pydantic-ai constraint bump, **and on every Python version change**. Since the slowapi removal (2026-10-03, starlette 0.52.1 → 1.7.0): one `DeprecationWarning` ignore, `ignore::DeprecationWarning:chromadb.types` (added 2026-09-21), covers chromadb 0.6.3 reading `model_fields` off an instance, deprecated in pydantic 2.11 — it only bites the `chroma`-marked lane (default lanes patch the embedding function and never create a real collection), where it failed all 6 cases until the entry landed, and is not closable while chromadb 1.x stays the shelved major. starlette 1.x raises `StarletteDeprecationWarning`, a `UserWarning` subclass the bare filter misses, so `error::starlette.exceptions.StarletteDeprecationWarning` promotes it, with one message-scoped ignore for the import-time "install `httpx2`" notice from `starlette.testclient`. The former `ignore::DeprecationWarning:starlette.testclient` entry (anyio's `BlockingPortal` alias, read by starlette 0.52.1) is gone.
-- **Python is pinned to 3.14** by `.python-version`, the source of truth uv reads (both Dockerfile stages, the Ruff target and `requires-python` follow it; the hub's root `mise.toml` carries no Python pin), not merely floored by `requires-python = ">=3.14"`. An interpreter change is a warnings re-census: 3.14 deprecates `asyncio.iscoroutinefunction`, which `starlette` 0.52.x and `slowapi` 0.1.10 called (63 test failures under warnings-as-errors) until both were removed and the bump landed as its own reviewed change (spec 009 Task 7). 3.15 still lacks onnxruntime/torch cp315 wheels. Guarded by `tests/unit/test_python_version_pin.py`.
+- **Python is pinned to 3.14** by `.python-version`, the source of truth uv reads (both Dockerfile stages, the Ruff target and `requires-python` follow it; the hub's root `mise.toml` carries no Python pin), not merely floored by `requires-python = ">=3.14"`. An interpreter change is a warnings re-census: 3.14 deprecates `asyncio.iscoroutinefunction`, which `starlette` 0.52.x and `slowapi` 0.1.10 called (63 test failures under warnings-as-errors) until both were removed and the bump landed as its own reviewed change. 3.15 still lacks onnxruntime/torch cp315 wheels. Guarded by `tests/unit/test_python_version_pin.py`.
 
 ## Architecture
 
@@ -158,7 +158,7 @@ Both 429 producers (the global `RateLimitMiddleware` and the per-route `enforce_
 - **pre-push** (`scripts/hooks/pre-push.sh`, run by the hub's `.githooks/pre-push` when a pushed commit touches `services/api/`): probes Ollama at `API_OLLAMA_BASE_URL`, runs `EXPECT_LIVE_TESTS=6 mise run test:local` + `evals` when reachable (the pinned count guards against a lane that silently collects zero live cases), warns and lets the push through when not.
 - **Dependabot** (`.github/dependabot.yml`): weekly `uv` + `github-actions`, minors/patches grouped. Its `ignore:` list no longer has `fastapi`/`starlette` entries (dropped with slowapi); it holds `chromadb`/`redis` majors, shelved pending a client-compatibility pass. **redis's pass was run on 2026-09-05** — the client moved 5.3.1 → 8.1.0 (`redis>=8.1.0,<9.0`) after the live `-m redis` lane (7/7) and the full unit+integration+e2e suite came back green; the ignore entry stays but now shelves redis **9.x**. **`sentence-transformers` had its pass on 2026-09-21** (PR #37) — cap `<6.0` → `<7.0`, package 5.7.0 → 6.1.0, after the HF-download-gated `chroma` lane (6/6 against a fresh `HF_HOME`) and `mise run api:check` (1557 passed / 22 skipped, 96% coverage) both came back green from an HF-reachable machine; the same run established the `chromadb.types` deprecation entry as pre-existing (the lane failed 6/6 on 5.7.0 too). Guarded by `tests/unit/test_dependabot_config.py`; `docs/dependency-runbook.md` is the accept/shelve process.
 
-## Feature Status (`004-pydantic-ai-v2-unblock` complete; `003-pydantic-ai-v2-migration` sealed, both tracked under `.sdd/specs/`)
+## Feature Status
 
 - No known active bugs. The `InMemorySessionStore` LRU-victim defect previously listed here is fixed — victim selection now comes from `self._store.keys()` (`app/stores/session_store/in_memory.py`, which carries the comment explaining why).
 - `003` shipped units 1–9; its task 9 recorded the adapter-compatibility gate **FAILED**, so its tasks 10–12 (Requirements 9–11) are closed as superseded by `004` rather than completed. `004` re-executed that gate under its own Requirement 4 (run 1), recording it **PASSED** (evidence: `docs/adapter-probe-report-2026-08-13-run1.md`, cross-referencing the original 2026-08-11 finding at `docs/adapter-probe-report.md`), unblocking the v2 code migration, its behavioural pinning, and the Redis key-prefix cutover.

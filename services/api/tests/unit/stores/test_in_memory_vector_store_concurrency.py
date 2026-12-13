@@ -1,6 +1,6 @@
 """Concurrency-safety regression tests for InMemoryVectorStore (Req 6, task 11.2).
 
-Boundary correction for task 11.1 (`.sdd/specs/002-review-roadmap-remediation/tasks.md`):
+Boundary correction for task 11.1:
 11.1's own boundary is implementation-only (`app/stores/vector_store/in_memory.py`,
 no test file), so this module is 11.1's RED step — the same precedent already
 recorded for tasks 8.1/8.2 and 10.3/10.4. Both 11.1 and 11.2 close together.

@@ -16,7 +16,7 @@ a failing test written before the constant is added - the same "boundary
 correction" precedent already used by `test_expect_live_tests_plugin.py` and
 `test_local_test_gating.py`.
 
-Path note (2026-09-21, spec `006-repo-consolidation` Task 6): this repo now
+Path note (2026-09-21): this repo now
 lives at `services/api` of the `vaz-agentic-ai-next` hub, and the CI workflow
 that runs this lane moved with it - `pr.yml` was superseded by the hub's
 `.github/workflows/api.yml`, two directories up from this repo's own root.

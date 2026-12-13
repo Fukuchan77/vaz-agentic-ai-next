@@ -205,7 +205,7 @@ export function createToolApprovalPolicy(
 }
 
 /**
- * Worker approval policy (spec 010, X-9): whether a supervisor-plan step of each
+ * Worker approval policy (X-9): whether a supervisor-plan step of each
  * specialist kind must be approved by a human before it runs. `apps/worker`
  * passes {@link requiresApprovalForSpecialist} as `requiresApprovalForKind`.
  *

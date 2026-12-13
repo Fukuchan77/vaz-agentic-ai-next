@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { parse } from "yaml";
 
 /**
- * Spec 016 R9 guard (security review 2026-12-10, MEDIUM): `docker-compose.yml`
+ * Guard (security review 2026-12-10, MEDIUM): `docker-compose.yml`
  * must not publish a port on all interfaces and must not ship a usable default
  * for a credential. A bare `"5432:5432"` listens on 0.0.0.0 (and Docker bypasses
  * the host firewall for published ports); `${POSTGRES_PASSWORD:-vaz}` is a

@@ -33,12 +33,11 @@ export const aiEnvSchema = z.object({
 	// stateless chat path re-synthesizes an approval request from whatever
 	// `approval.id` the client sends, so the HITL gate degrades to a rubber
 	// stamp. `@vaz/agents`' `buildStreamTextOptions` warns when it resolves to
-	// `undefined` — and, since spec 016 R6, throws outright in production.
+	// `undefined` — and throws outright in production.
 	// Validated here (rather than read as a bare `process.env`
 	// lookup) so every env read in the workspace goes through one schema.
 	TOOL_APPROVAL_SECRET: z.string().min(1).optional(),
-	// Only read to decide whether an unset `TOOL_APPROVAL_SECRET` is fatal (spec 016
-	// R6 / review H1): `buildStreamTextOptions` refuses to start a chat run when
+	// Only read to decide whether an unset `TOOL_APPROVAL_SECRET` is fatal (review H1): `buildStreamTextOptions` refuses to start a chat run when
 	// `NODE_ENV === "production"` and the secret is unset.
 	NODE_ENV: z.string().optional(),
 });

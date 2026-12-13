@@ -1,10 +1,10 @@
 """Inventory test: every direct Model.request() call site.
 
-REQ-032 (spec 009 task 6.3): all places in `services/api` that call
+REQ-032: all places in `services/api` that call
 `Model.request()` directly (bypassing `Agent.run()` / `Agent.iter()`) must be
 listed here and each must carry a documented reason for the bypass.
 
-At time of spec 009 audit (2026-10), only one call site exists:
+At the 2026-10 audit, only one call site exists:
 `app/api/health.py::_probe_llm_provider` — the readiness probe that checks
 LLM provider connectivity with a minimal single-token request. It intentionally
 passes no tools (the probe only checks connectivity, not tool routing) and uses

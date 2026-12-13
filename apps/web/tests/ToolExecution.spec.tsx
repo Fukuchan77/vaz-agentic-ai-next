@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { ToolExecution } from "@/components/agent-ui/ToolExecution";
 
 /**
- * Unit tests for `ToolExecution` (spec 009 task 1.5 / DES-1.3).
+ * Unit tests for `ToolExecution`.
  *
  * ToolExecution is a pure presentation component that maps AI SDK tool
  * part state (call / partial-call / result / error / approval-requested)

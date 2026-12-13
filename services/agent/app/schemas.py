@@ -20,7 +20,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-# Size ceilings for `EvalRequest` (spec 016 R11, CWE-770). Each context is a
+# Size ceilings for `EvalRequest` (CWE-770). Each context is a
 # retrieved chunk, so the per-item cap is generous; the count and total bound how
 # much text one unauthenticated-or-not request can push into the judge model.
 MAX_EVAL_CONTEXTS = 50

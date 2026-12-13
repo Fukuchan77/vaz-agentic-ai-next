@@ -20,7 +20,7 @@
 # centers on the allowlisted families (claude / gpt / granite / gemma) and includes
 # other vendors (llama / gemini / qwen / mistral) as a defensive tripwire.
 #
-# Assignment-form only (spec 006-repo-consolidation R6.4, ADR-0003): the match
+# Assignment-form only (ADR-0003): the match
 # must sit inside a double-quoted string immediately preceded by `:` or `=`
 # (optionally with whitespace) — a real assignment, object property, or kwarg,
 # not illustrative prose. Without this, bringing in services/api (whose

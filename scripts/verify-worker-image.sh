@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build the apps/worker image and prove every worker module loads inside it
-# (spec 012). Used by tests.yml's `worker-image` job and `mise run worker:image`.
+# Used by tests.yml's `worker-image` job and `mise run worker:image`.
 #
 # Why this exists: nothing in `mise run check` builds apps/worker/Dockerfile, and the
 # worker loads source-only @vaz/* TypeScript through a hand-written loader that only
