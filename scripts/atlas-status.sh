@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# atlas-status.sh — live status of the six repositories for docs/ATLAS.md.
+# atlas-status.sh — live status of the four repositories for docs/ATLAS.md.
 #
 # Read-only: prints open PR count and the PRs merged in the last 30 days (and how
 # many of those came from Dependabot) per repository, via the GitHub REST API.
@@ -14,8 +14,6 @@ REPOS=(
 	next-agentic-stack
 	pydantic-ai-sandbox
 	from-genai-to-agentic-ai
-	secure-dev-roadmap
-	genai-lab-ts
 )
 OWNER="Fukuchan77"
 SINCE="$(date -u -d '30 days ago' +%F 2>/dev/null || date -u -v-30d +%F)"

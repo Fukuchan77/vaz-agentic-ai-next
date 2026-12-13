@@ -1,6 +1,6 @@
 # ADR-0014: リポジトリ構成 — submodule も全面 monorepo も採らず、学習リポを `from-genai-to-agentic-ai` に集める
 
-- **Status**: Proposed(2026-12-13。承認者 GitHub アカウント `Fukuchan77` が方向を決め、本 ADR のマージで承認とする)
+- **Status**: 承認済み(2026-12-13。承認者 GitHub アカウント `Fukuchan77` が方向を決め、本 ADR のマージで承認した)
 - **Date**: 2026-12-13
 - **仕様根拠**: [`specs/017-repository-structure/spec.md`](../../specs/017-repository-structure/spec.md) R1〜R6、調査記録 [`specs/017-repository-structure/research.md`](../../specs/017-repository-structure/research.md)、
   [ADR-0003](./0003-consolidation-direction.md)(統合の向き)、[ADR-0007](./0007-fastapi-single-source-of-truth.md)(`services/api` の一本化)、
@@ -48,3 +48,11 @@
 - 直近 30 日の merge PR が 223 件から大きく減らない(C0〜C1 の後でも「追いつけない」が続く)。
 - 検証 2 リポジトリの成果をハブへ渡す手順(`dependency-policy.md` §8)が、独立のままだと回らなくなった。
 - Dependabot の `gitsubmodule` が cooldown に対応し、かつコード依存が生じた(submodule の再検討。現時点では未確認)。
+
+## 実施記録
+
+- 2026-12-13 C0: ハブ PR #279(本 ADR と spec 017)、PR #280(`docs/ATLAS.md`、`mise run up` / `down` / `atlas`)。
+- 2026-12-13 C1: `from-genai-to-agentic-ai` PR #121(`labs/genai-lab-ts`、merge commit、spec `007-genai-lab-import`)。
+- 2026-12-13 C2: `from-genai-to-agentic-ai` PR #132(`security/`、merge commit、spec `008-secure-dev-import`)。`secure-dev-roadmap` は本番区分から学習区分へ移った。
+- 2026-12-13 C3: 本 PR。`dependency-policy.md` §9、ATLAS、AGENTS.md、`docs/README.md` を 4 リポジトリ構成に合わせた。旧 2 リポジトリのリネーム(`-archive`)とアーカイブは承認者の手作業。
+- 残り: ブランチ保護の必須チェック名(`Security CI status` を加えるか)は GitHub の設定で、承認者が決める。
