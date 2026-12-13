@@ -10,7 +10,7 @@
 
 > **steering の欠落**: `.sdd/steering/`（`structure.md` / `tech.md` / `product.md`）が
 > **存在しない**。本分析はプロジェクトメモリの代替として `CLAUDE.md` / `AGENTS.md` /
-> [`specs/memory/constitution.md`](../memory/constitution.md) を steering 相当として読んだ。
+> [`.sdd/memory/constitution.md`](../../.sdd/memory/constitution.md) を steering 相当として読んだ。
 > 技術スタック・規約はこの 3 文書で十分に記述されているため分析品質への影響は小さいが、
 > 「製品としての優先順位」に相当する情報源は無い。
 

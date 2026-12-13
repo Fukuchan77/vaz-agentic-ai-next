@@ -47,10 +47,10 @@ description = "Start local infra (compose), apply DB migrations, then the web de
 run = "docker compose --env-file .env.local down"
 description = "Stop the local compose infra (data volumes are kept)"
 
-# --- Six-repository status for docs/ATLAS.md (read-only, needs an authenticated gh) ---
+# --- Four-repository status for docs/ATLAS.md (read-only, needs an authenticated gh) ---
 [tasks.atlas]
 run = "bash scripts/atlas-status.sh"
-description = "Print open / merged-30d / Dependabot PR counts for the six repositories"
+description = "Print open / merged-30d / Dependabot PR counts for the four repositories"
 
 # --- Unit tests: root Vitest projects aggregate the whole workspace ---
 [tasks.test]
