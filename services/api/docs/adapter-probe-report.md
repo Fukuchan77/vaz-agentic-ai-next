@@ -1,15 +1,15 @@
-# Adapter-compatibility gate report (Requirement 8, `003-pydantic-ai-v2-migration` unit 9)
+# Adapter-compatibility gate report (`003-pydantic-ai-v2-migration` unit 9)
 
-**Forward pointer — 2026-08-13:** `004-pydantic-ai-v2-unblock` re-executed this gate under its own Requirement 4 (task 6, run 1) and recorded it **PASSED**; see [`docs/adapter-probe-report-2026-08-13-run1.md`](adapter-probe-report-2026-08-13-run1.md). This report is a dated record of what was true on 2026-08-11 and is not amended to match that later result (Requirement 4.15).
+**Forward pointer — 2026-08-13:** `004-pydantic-ai-v2-unblock` re-executed this gate under its own (task 6, run 1) and recorded it **PASSED**; see [`docs/adapter-probe-report-2026-08-13-run1.md`](adapter-probe-report-2026-08-13-run1.md). This report is a dated record of what was true on 2026-08-11 and is not amended to match that later result.
 
-Executed: 2026-08-11. This is the evidence artifact Requirement 8.6 requires: the single
+Executed: 2026-08-11. This is the evidence artifact requires: the single
 branch point of `003-pydantic-ai-v2-migration` — whether `pydantic-ai-litellm` works against
 `pydantic-ai-slim` 2.x — determined by execution rather than by reading changelogs. This
 document changes no application code; it records what was run, in a disposable environment,
 and what happened.
 
-**Verdict: FAILED** (Requirement 8.5 — a third, unpredicted failure occurred). Per Requirement
-8.8, Requirements 9, 10, and 11 are recorded as **unmet**; the alternatives (patch the adapter,
+**Verdict: FAILED** (a third, unpredicted failure occurred). Per Requirement
+8.8, and 11 are recorded as **unmet**; the alternatives (patch the adapter,
 vendor it, or replace the LiteLLM routing with pydantic-ai's native OpenAI-compatible route) are
 deferred to a separate follow-up spec rather than pursued in `003-pydantic-ai-v2-migration`.
 
@@ -18,7 +18,7 @@ failure turns out to be low-severity (§5) or that a one-line supplementary fix 
 adapter's actual request path works fine against a real provider under 2.x. The gate's rule
 does not have a severity threshold; it has a count.
 
-## 1. Isolation mechanism (Requirement 8.1, 8.2; ADR-6)
+## 1. Isolation mechanism
 
 - **Mechanism**: a separate `git worktree`, added from the repository root while on
   `003-pydantic-ai-v2-migration` at commit `eef3534`:
@@ -38,7 +38,7 @@ does not have a severity threshold; it has a count.
   its current release (0.2.8) already satisfies it.
 - **Lock refresh, scope-preserving**: `uv lock --project .worktrees/adapter-probe
   --upgrade-package pydantic-ai-slim --upgrade-package pydantic-ai-litellm` — the same
-  constraint-preserving primitive Task 6 used, deliberately *not* a bare `uv lock` (a first,
+  constraint-preserving primitive used, deliberately *not* a bare `uv lock` (a first,
   discarded attempt at a full re-lock is recorded as a methodology note in §4, because it
   silently admits unrelated collateral version drift into the signal). The resulting diff to
   `uv.lock`, confirmed with `git diff -- uv.lock` from inside the worktree, touches **only** the
@@ -62,7 +62,7 @@ does not have a severity threshold; it has a count.
   No tracked file changed. The repository's `.venv` was never invoked by any command in this
   report — every `uv`/`pytest` call below is explicit about `--project .worktrees/adapter-probe`.
 
-## 2. Complete resolved version set (Requirement 8.6)
+## 2. Complete resolved version set
 
 Captured via `uv run --project .worktrees/adapter-probe python -m pip list --format=freeze`
 inside the worktree's own venv (not `uv pip list`, which — a mistake caught and corrected during
@@ -275,7 +275,7 @@ yarl==1.24.5
 zipp==4.1.0
 ```
 
-## 3. Six-stage execution and outcomes (Requirement 8.3)
+## 3. Six-stage execution and outcomes
 
 Run in order, all against the environment in §1/§2. Numbers below are the corrected,
 confound-free measurement (Python 3.13.7) — see §4 for why an initial run under a different
@@ -297,9 +297,9 @@ identically against the repository's current (1.x) resolution.
 
 **Stage 5's expected-live-test count is 5** — the same value `tests/support/ollama.py` implies
 and `.githooks/pre-push` pins (`EXPECT_LIVE_TESTS=5 mise run test:local`). Recording this here,
-at the time this gate report is authored, is how Requirement 8.3's "the two SHALL be updated
+at the time this gate report is authored, is how "the two SHALL be updated
 together" is discharged for this gate specifically: **this gate was executed at the pre-bump
-count of 5.** Task 10.5 (unit 10, still open as of this report) is free to raise that count in
+count of 5.** (unit 10, still open as of this report) is free to raise that count in
 the repository's own test suite; doing so does not retroactively change what this unrepeatable
 gate run measured, and this statement is what keeps the two from silently drifting apart.
 
@@ -321,7 +321,7 @@ the pydantic-ai bump, and it produced real, but irrelevant, gate noise:
   to 3.13: Python 3.14 deprecates `asyncio.iscoroutinefunction` (removal slated for 3.16), and
   `llama-index-workflows`'s own runtime (`workflows/runtime/types/step_function.py`) still calls
   it. This project's own `error::DeprecationWarning` pytest filter (`pyproject.toml`, Requirement
-  7) is deliberately bare/unqualified (ADR-5 — a module-keyed filter cannot fire for a warning
+  7) is deliberately bare/unqualified (a module-keyed filter cannot fire for a warning
   attributed to a third-party caller), so it turns that stdlib deprecation into a hard test
   failure — and, in one specific test's timing, into the observed hang. **This is a real
   instance of the exact failure mode plan.md's C9 "Class B" classification anticipated**
@@ -352,7 +352,7 @@ resetting `uv.lock` (`git checkout -- uv.lock` inside the worktree) and re-locki
 scope-preserving `--upgrade-package pydantic-ai-slim --upgrade-package pydantic-ai-litellm` form
 instead (§1).
 
-## 5. Failure classification (Requirement 8.3's classification step; plan.md C9)
+## 5. Failure classification (classification step; plan.md C9)
 
 Every failure across all six stages was read to its root cause. `grep`-ing every stage's captured
 `^E   `/`^E       ` assertion lines and excluding the two predicted signatures below turns up
@@ -361,7 +361,7 @@ any Class-B (deprecation-filter-induced) failure once §4's confound was removed
 needed the `-W default::DeprecationWarning` re-run 8.3/C9 describes; the classification below is
 therefore a plain tally of root causes, not a filter-relaxation exercise.
 
-### 5.1 Predicted failure 1 — the model-profile canary (Requirement 8.4, first predicted failure)
+### 5.1 Predicted failure 1 — the model-profile canary (first predicted failure)
 
 - **Site**: `tests/unit/test_pydantic_ai_api_lock.py::TestDataclassFieldAndAnnotationSubsets::test_model_profile_has_the_field_the_known_v2_break_lands_on`
 - **Verbatim failure**:
@@ -369,13 +369,13 @@ therefore a plain tally of root causes, not a filter-relaxation exercise.
   AttributeError: type object 'ModelProfile' has no attribute '__dataclass_fields__'
   ```
 - **Cause**: `pydantic_ai.profiles.ModelProfile` changes from a dataclass to a `TypedDict` in
-  2.x (upstream PR #5481, per `research.md`/`spec.md`), so `__dataclass_fields__` no longer
+  2.x (upstream PR #5481, per /), so `__dataclass_fields__` no longer
   exists on the type at all. This is the deliberately planted canary — it fires exactly as
   designed, in exactly the one place it was placed to fire.
 - **Count**: 1 test (stages 1 and 2 — it is the same test, run once directly and once as part of
   the full unit tier).
 
-### 5.2 Predicted failure 2 — the native-output capability read (Requirement 8.4, second predicted failure)
+### 5.2 Predicted failure 2 — the native-output capability read (second predicted failure)
 
 - **Site**: `app/llm/factory.py:91`, inside `supports_native_output()`:
   ```python
@@ -405,7 +405,7 @@ therefore a plain tally of root causes, not a filter-relaxation exercise.
   | 6 (evals) | 1 (the whole run) | `evals/runner.py::_run_against_live_agent` calls `build_chat_agent(settings=settings)` directly |
   | **Total** | **111** | |
 
-### 5.3 Unpredicted failure — the `UsageLimitExceeded` message template (Requirement 8.5's "third failure")
+### 5.3 Unpredicted failure — the `UsageLimitExceeded` message template ("third failure")
 
 - **Site**: `tests/unit/agents/test_usage_limit_templates.py` (7 tests, all in
   `TestUsageLimitMessageTemplates`), each asserting `str(exc_info.value) ==` an exact,
@@ -441,18 +441,18 @@ therefore a plain tally of root causes, not a filter-relaxation exercise.
 - **Count**: 7 tests, unit tier only (stage 2). Not observed in any other stage (this exception
   path is unit-tested directly against `UsageLimits`, not exercised through a live model call in
   integration/e2e/local/evals).
-- **Why this is still recorded as the disqualifying third failure**: Requirement 8.4/8.5 does not
+- **Why this is still recorded as the disqualifying third failure**: does not
   carve out an exception for a failure whose production impact is nil — it counts *failures*,
   and a mechanical, severity-blind rule is the entire point of pre-committing to it before running
   the gate (so the result can't be argued into passing after the fact). §7 records the
-  behavior-preservation finding as context for whoever scopes the follow-up spec Requirement 8.8
+  behavior-preservation finding as context for whoever scopes the follow-up spec
   defers to, not as a basis for reclassifying this as tolerated.
 
 ### 5.4 Tally against the pass/fail rule
 
 - Distinct failure root causes found: **3** (§5.1, §5.2, §5.3).
-- Predicted (Requirement 8.4): §5.1, §5.2 — exactly 2, exactly as named.
-- Third failure (Requirement 8.5): §5.3.
+- Predicted: §5.1, §5.2 — exactly 2, exactly as named.
+- Third failure: §5.3.
 - **Result: the gate is recorded as FAILED**, per 8.5's unconditional "any third failure" rule.
 
 ## 6. Supplementary diagnostic (not part of the graded gate; exploratory only)
@@ -460,14 +460,14 @@ therefore a plain tally of root causes, not a filter-relaxation exercise.
 Because §5.2's defect blocks `build_chat_agent()` unconditionally, none of the six graded stages
 above ever got past agent *construction* far enough to exercise the `pydantic-ai-litellm`
 adapter's actual request/streaming code against a real model under 2.x — the substantive question
-Requirement 8's preamble names (*"the Ollama lane and the evals run are the only paths that drive
+preamble names (*"the Ollama lane and the evals run are the only paths that drive
 the adapter's streaming code against a real provider"*) was therefore **not actually answered** by
 the graded run, only blocked before it could be.
 
 To find out anyway, §5.2's fix — already planned as task 10.2, `.get("supports_json_schema_output",
 False)` instead of attribute access — was applied **as a temporary, uncommitted edit inside the
 disposable worktree only**, purely to see past the blocker. This is explicitly outside
-Requirement 8's "no code" contract for the graded gate (§1's `git status` evidence and §3's stage
+"no code" contract for the graded gate (§1's `git status` evidence and §3's stage
 results above are all from *before* this edit); it is recorded separately, as exploratory
 evidence, and the edit was reverted (`git checkout -- app/llm/factory.py` inside the worktree)
 immediately after, before this report was finalized. **It does not change §5's verdict.**
@@ -480,7 +480,7 @@ With that one line patched:
   through the actual `pydantic_ai_litellm.LiteLLMModel` adapter and its six private-API
   dependencies (`Model._get_instruction_parts`, `_utils.PeekableAsyncStream`/`Unset`,
   `_parts_manager.handle_text_delta`, `check_allow_model_requests`, `get_user_agent`,
-  `StreamedResponse._usage` — the set `research.md`'s risk note names) against pydantic-ai-slim
+  `StreamedResponse._usage` — the set 's risk note names) against pydantic-ai-slim
   2.27.1. This is strong practical evidence that the adapter's core mechanism — not just its
   declared metadata — remains compatible with the 2.x line in the one area this gate cared about
   most.
@@ -494,11 +494,11 @@ With that one line patched:
   attempting it), orthogonal to this gate's question, and is not evidence against adapter
   compatibility.
 
-## 7. What this means for Requirements 9–11 (Requirement 8.8)
+## 7. What this means for
 
-Per Requirement 8.8, because §5.4 records the gate as failed:
+Per, because §5.4 records the gate as failed:
 
-- **Requirements 9 (v2 code migration), 10 (v2 behavioural pinning), and 11 (cutover key prefix)
+- **(v2 code migration), 10 (v2 behavioural pinning), and 11 (cutover key prefix)
   are recorded as unmet.** No task under units 10–12 may proceed on the strength of this gate.
 - **The failure-branch alternatives — patching the adapter, vendoring it, or replacing the
   LiteLLM routing with pydantic-ai's native OpenAI-compatible route — are deferred to a separate
@@ -508,10 +508,10 @@ Per Requirement 8.8, because §5.4 records the gate as failed:
   provider round-trip through the adapter). §5.3 requires either loosening
   `test_usage_limit_templates.py`'s assertions from exact equality to a form tolerant of an
   upstream-appended suffix, or accepting the wording as a documented pinned-template exception —
-  a design decision this report does not make, since Requirement 8's contract for this unit is
+  a design decision this report does not make, since contract for this unit is
   measurement only, not remediation (§1's "no code" boundary).
 
-## 8. Environment integrity and the tooling carve-out (Requirement 8.2, 8.7, 13.2, 13.4)
+## 8. Environment integrity and the tooling carve-out
 
 - **The repository's environment and lock file are byte-identical to before this gate ran.**
   `git status --short` at the repository root, checked immediately before writing this report:
@@ -533,4 +533,4 @@ Per Requirement 8.8, because §5.4 records the gate as failed:
   *in service of* the 8.2 isolation criterion above — not against the "verification runs through
   `mise`" principle, since satisfying 8.2 at all requires an environment `mise run` cannot supply
   (a second `pyproject.toml`/`uv.lock`/`.venv` triple that isn't the project's own). This carve-out
-  is recorded here, and in `plan.md`'s C9 component contract, as the only place it applies.
+  is recorded here, and in 's C9 component contract, as the only place it applies.

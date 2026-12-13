@@ -1,6 +1,5 @@
 # Dependency Advisory Response Runbook
 
-- **仕様根拠**: Req 1.3, 1.4, 1.5, 2.3, 2.4（`specs/003-dependency-security-hardening/spec.md`）
 - **関連**: [`pnpm-workspace.yaml`](../pnpm-workspace.yaml)（`overrides`/`allowBuilds`/`minimumReleaseAge` の単一正本）、
   [`AGENTS.md`](../AGENTS.md) の Supply chain gate 項
 
@@ -17,7 +16,7 @@ pre-commit フック、`mise run check` のいずれか）にどう対応する�
 
 ## 1. 検知
 
-CI の `tests` ワークフローが `audit` ジョブ（Task 3 で `unit` から分離済み — 分離前は `unit`
+CI の `tests` ワークフローが `audit` ジョブ（`unit` から分離済み — 分離前は `unit`
 内の直列ステップ）で失敗する。または `.githooks/pre-commit` 経由でローカル `git commit` が
 `mise run audit` で止まる。**コード変更が原因でない CI 赤**はまず advisory 起因を疑う。
 
@@ -56,7 +55,7 @@ advisory ごとに、上から順に当てはまる最初の手段を選ぶ(番�
 | 3 | **override** | 影響パッケージが**推移的依存**で、上位パッケージ(例: `next`)の依存範囲が修正版を含まない | `pnpm-workspace.yaml` `overrides` |
 | 4 | **ignoreGhsas** | 修正版が**存在しない**、または存在するが `minimumReleaseAge`(24h)未達で解決不能 — 一時的な監査除外 | `pnpm-workspace.yaml` `auditConfig.ignoreGhsas` |
 
-4 段階すべてに共通する制約(NFR-2): **env・CI 変数での等価設定は行わない**。すべて
+4 段階すべてに共通する制約: **env・CI 変数での等価設定は行わない**。すべて
 `pnpm-workspace.yaml`(または `package.json`)への committed change とし、理由をコメントで残す。
 
 override を追加する際のコメント規約(既存の 4 件が実例):
@@ -102,7 +101,7 @@ Python 側 advisory も解消済み。`uv lock --upgrade` 後は `pyproject.toml
 - **抵触するケース**(公開直後の緊急パッチを今すぐ取り込む必要がある場合)は
   `minimumReleaseAgeExclude` に対象パッケージを個別・期限付きで追加する。
   期限を過ぎたら `minimumReleaseAgeExclude` のエントリを削除する(既定ポリシーへ復帰)。
-- `minimumReleaseAge` そのものを下げる/無効化することは行わない(NFR-2 の「等価な緩和策で
+- `minimumReleaseAge` そのものを下げる/無効化することは行わない(「等価な緩和策で
   ポリシーを迂回しない」原則に反する)。
 
 ## 6. override / ignoreGhsas / ignore-vuln の撤去条件表
@@ -145,7 +144,7 @@ auditConfig:
     - GHSA-xxxx-xxxx-xxxx
 ```
 
-**運用ルール(R2.4)**: `ignoreGhsas` のエントリは**一時的**なものであり、`pnpm-workspace.yaml`
+**運用ルール**: `ignoreGhsas` のエントリは**一時的**なものであり、`pnpm-workspace.yaml`
 に触れる PR ごとにレビューする(その PR の変更内容と無関係でも、diff に含まれていれば確認
 対象とする)。再評価期限を超過したエントリは lint 違反と同等の技術的負債として扱い、
 次にその PR で `pnpm-workspace.yaml` を触る際に解消(修正版の再確認・撤去、または期限延長の
@@ -218,7 +217,6 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 
 ## 8. ベータ検証レーンからの取り込み手順
 
-- **仕様根拠**: [`specs/008-hub-consolidation-followup/spec.md`](../specs/008-hub-consolidation-followup/spec.md) R4.2
 
 本ハブは**安定版チャネル**である。プレリリース版や新メジャーの検証は、ハブの長命ブランチではなく
 兄弟リポジトリで行う。長命ブランチは、本ハブの規模（約 650 ファイル）と週次の Dependabot 更新に
@@ -238,7 +236,7 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 |---|---|---|
 | `typescript` 6.x（@vaz/schemas 隔離） | `openapi-typescript` 7.13.0 が TS 6 compiler API に依存（[ADR-0009](../docs/adr/0009-typescript-7-adoption.md)） | `openapi-typescript` が TS 7 に対応した新版をリリースし、`mise run openapi:gen` が root TS 7 で byte-identical に完走すること |
 | `@types/node` `^26` | ランタイムの Node 26 LTS に合わせている | Node のランタイム側を上げる判断が先。型だけを先行させない |
-| `services/api` の Python 3.14 固定（3.15 は不採用） | 3.14 は 2026-10-06 に取り込み済み（spec 009 Task 7、憲章 2.3.0）。3.15 は `chromadb<1.0` → `onnxruntime` と `sentence-transformers` → `torch` に cp315 の wheel が無く解決しない（`services/api/CLAUDE.md`「Dependency pins that are load-bearing」） | 3.15 で `uv sync` と `api:check` が green であること（`pydantic-ai-sandbox` spec 014 Requirement 3） |
+| `services/api` の Python 3.14 固定（3.15 は不採用） | 3.14 は 2026-10-06 に取り込み済み（憲章 2.3.0）。3.15 は `chromadb<1.0` → `onnxruntime` と `sentence-transformers` → `torch` に cp315 の wheel が無く解決しない（`services/api/CLAUDE.md`「Dependency pins that are load-bearing」） | 3.15 で `uv sync` と `api:check` が green であること（`pydantic-ai-sandbox`） |
 
 ### 8.2 取り込みの手順
 
@@ -263,7 +261,7 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 2026-12-06 の棚卸し(承認者 GitHub アカウント `Fukuchan77`)で決めた方針。ハブがこの表の正本で、
 他のリポジトリは自分の行を参照する(他リポジトリのパスはコードスパンで書き、リンクにしない)。
 
-2026-12-13 に 6 リポジトリを 4 つにした([ADR-0014](./adr/0014-repository-structure.md)、spec [`017`](../specs/017-repository-structure/spec.md))。
+2026-12-13 に 6 リポジトリを 4 つにした([ADR-0014](./adr/0014-repository-structure.md))。
 `genai-lab-ts` は `from-genai-to-agentic-ai` の `labs/genai-lab-ts` に、`secure-dev-roadmap` は同 `security/` に、履歴つきで移った。
 どちらも独立した pnpm / uv のルートで、版・クールダウン・ワークフローを自分で持つ。旧リポジトリはアーカイブされる。
 以降の節で旧リポジトリ名が出る記述は、統合前の記録として残してあり、`labs/genai-lab-ts` と `security/` の値を表す。
@@ -287,7 +285,7 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 | React | 19.3.1 | 19.3.1 | |
 | ai / @ai-sdk/react | 7.1.5 / 4.0.201(組で上げる。2026-12-13 にハブへ取り込み、公開は 2026-12-12) | 同左 | |
 | Zod / Tailwind / Vitest | 4.6.7 / 4.3.5 / 5.1.2 | 同左 | |
-| Playwright | 1.66.0(2026-12-10 公開、2026-12-13 にハブへ取り込み)。ブラウザは chromium と webkit の 2 系(Firefox は外す、spec 013) | 1.67 alpha | |
+| Playwright | 1.66.0(2026-12-10 公開、2026-12-13 にハブへ取り込み)。ブラウザは chromium と webkit の 2 系 (Firefox は外す) | 1.67 alpha | |
 | Biome | 2.6.10 | 同左 | |
 | uv | 0.13.14 | `latest` | 0.13.14 は 2026-12-10 の公開で 24 時間経過済み | |
 | pydantic-ai-slim | 2.80.0 | 2.80.0(openai 3.50 以上への移行 PR 後) | |
@@ -341,13 +339,13 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
   Dependabot の cooldown(3 日)を満たす最新にそろえる。`latest` との差は、公開から 3 日たつと次の定期更新で解消する。
 - **学習用 2 リポジトリの TypeScript は 7.1 の先行版を exact pin のまま**: `genai-lab-ts`(7.1.0-beta)は
   `tsconfig.json` の `es2026` と、7.1 のコンパイラ API(`typescript/ast`、`typescript/sync`)を読む 26 本のテストが 7.0.2 では通らない。
-  `from-genai-to-agentic-ai`(7.1.0-dev の exact pin)は spec 001 と ADR-2、解説モジュール 1-1 が 7.1 先行版の方針を前提にしている。
+  `from-genai-to-agentic-ai`(7.1.0-dev の exact pin)は、解説モジュール 1-1 が 7.1 先行版の方針を前提にしている。
   両者とも **7.1.0 の stable が公開されたら stable へ上げる**(解除条件)。それまで 7.0.2 には戻さない。
 - **`pnpm`**: npm の `latest` タグ(12.26.0)を採る。`next-12` タグの 12.27.0 は本番・学習には入れない。
 
 ### 9.5 クールダウン表(2026-12-10 の決定)
 
-判断の理由は [ADR-0012](./adr/0012-dependency-cooldown-matrix.md)、実装記録は [`specs/015-dependency-cooldown-policy/`](../specs/015-dependency-cooldown-policy/spec.md)。
+判断の理由は [ADR-0012](./adr/0012-dependency-cooldown-matrix.md)、実装記録は。
 ハブがこの表の正本で、他リポジトリは自分の行を参照する(他リポジトリのパスはコードスパンで書き、リンクにしない)。
 
 | リポジトリ | pnpm `minimumReleaseAge` | uv `exclude-newer` | Dependabot `cooldown` |
@@ -379,7 +377,7 @@ Node 27 alpha の overlay レーン(`mise.node27.toml`、`verify-node27` ジョ�
 
 | 項目 | 置き場 |
 |---|---|
-| Node 27 alpha のレーン | `next-agentic-stack` の `mise.node27.toml`(`MISE_ENV=node27`)と CI `node27-lane.yml`(情報用、`continue-on-error`、週 1 回)。spec 001 Requirement 6 |
+| Node 27 alpha のレーン | `next-agentic-stack` の `mise.node27.toml`(`MISE_ENV=node27`)と CI `node27-lane.yml`(情報用、`continue-on-error`、週 1 回)。 |
 | 検証記録(失敗を含む) | `next-agentic-stack` の `docs/beta-lane/`(最初の記録は 2026-12-11 の Node 27 alpha.0.3.0。E2E は `next dev` が落ちて未解消) |
 | 学習用の読み方 | 学習用 2 リポジトリは stable で動く内容だけを段・モジュールの解説にする。先行機能は検証記録へのリンクで案内し、本文の学習順序に混ぜない |
 | 採否 | ハブと学習用 2 リポジトリがそれぞれ決める。検証区分は証拠を記録するところまで(§8 の手順でハブへ渡す) |
@@ -393,7 +391,7 @@ Node 27 alpha の overlay レーン(`mise.node27.toml`、`verify-node27` ジョ�
 
 | 項目 | 置き場 |
 |---|---|
-| レーン | `pydantic-ai-sandbox` の `scripts/verify-python-prerelease.sh --python 3.15\|3.16` と、CI `python-prerelease-lane.yml`(情報用、`continue-on-error`、手動と lane ファイルを変える PR だけ。同リポジトリの `test_ci_usage_policy.py` がスケジュールを security 専用に保つので cron は置かない)。spec 014 Requirement 6 |
+| レーン | `pydantic-ai-sandbox` の `scripts/verify-python-prerelease.sh --python 3.15\|3.16` と、CI `python-prerelease-lane.yml`(情報用、`continue-on-error`、手動と lane ファイルを変える PR だけ。同リポジトリの `test_ci_usage_policy.py` がスケジュールを security 専用に保つので cron は置かない)。 |
 | 検証記録(失敗を含む) | `pydantic-ai-sandbox` の `docs/python-prerelease/`(最初の記録は 2026-12-11) |
 | 2026-12-11 の結果 | CPython 3.15.0b4 で 11 lane 中 10 lane が sync・ruff・pyright・pytest まで通る。`frameworks/beeai` だけが `fastuuid` の cp315 wheel が無く install で落ちる。3.16 alpha は uv 0.11.32 が配布しておらず未実行(配布されると同じスクリプトで実測に切り替わる) |
 | ハブの 3.15 | §8 の既存の不採用理由(`onnxruntime` / `torch` の cp315 wheel)のまま。ハブ(`services/api`)は 3.14 を維持する |

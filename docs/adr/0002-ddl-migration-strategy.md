@@ -2,10 +2,8 @@
 
 - **Status**: Accepted
 - **Date**: 2026-07-25
-- **仕様根拠**: Req 2.1〜2.6, NFR-4(`specs/005-baseline-recovery-refactor/spec.md`)、
-  台帳 A-9(`specs/005-baseline-recovery-refactor/spec.md` Out of Scope / Future Work)
 
-散文は日本語、識別子・型・パス・コードは英語(`spec.json` `language: ja`)。
+散文は日本語、識別子・型・パス・コードは英語。
 
 ---
 
@@ -16,7 +14,7 @@
 `CREATE EXTENSION vector` / 2 enum(`job_status`/`job_event_type`)/ 6 テーブル
 (`document`/`chunk`/`embedding`/`job`/`job_event`/`audit_log`)の baseline DDL はリポジトリの
 どこにも存在せず、`packages/db/src/schema.ts` と `docker-compose.yml` は「migration がそれを
-所有する」と述べていた(2 箇所とも虚偽記述、R2.4 で是正済み)。fresh clone から DB を
+所有する」と述べていた(2 箇所とも虚偽記述、是正済み)。fresh clone から DB を
 provisioning する手段がゼロであり、004 act.md 申し送り 1(locator E2E 実スタック実走)は
 構造的に実行不能だった。台帳 A-9「drizzle-kit 採用」のトリガー「次の DDL 変更」がこの baseline
 不在という形で成立した。
@@ -26,7 +24,7 @@ provisioning する手段がゼロであり、004 act.md 申し送り 1(locator 
 **drizzle-kit は本 spec でも採用しない。** 代わりに次の 3 点セットで baseline を回復する:
 
 1. **手書き baseline DDL**(`packages/db/drizzle/0000_baseline.sql`)を `schema.ts` から導出して
-   コミットする(NFR-4: `schema.ts` が正本 — SQL を先に書いて schema を合わせるのではない)。
+   コミットする(`schema.ts` が正本 — SQL を先に書いて schema を合わせるのではない)。
    既存の `0000_add_locator.sql` は `0001_add_locator.sql` へ rename し、baseline が先に適用される
    ことを辞書順で自明にする(同一プレフィックスのまま baseline を差し込むと辞書順が逆転するため
    不採用 — plan.md Decisions)。
@@ -102,5 +100,5 @@ provisioning する手段がゼロであり、004 act.md 申し送り 1(locator 
   [`0001_add_locator.sql`](../../packages/db/drizzle/0001_add_locator.sql)
 - [`packages/db/tests/schema-ddl.spec.ts`](../../packages/db/tests/schema-ddl.spec.ts)(ドリフト検出テスト)
 - [`packages/db/bin/migrate.ts`](../../packages/db/bin/migrate.ts)(`mise run db:migrate` の実体)
-- `specs/005-baseline-recovery-refactor/spec.md` Req 2, 台帳 A-9
+-, 台帳 A-9
 - [`docs/adr/0001-mcp-position.md`](./0001-mcp-position.md)(節構成の前例)

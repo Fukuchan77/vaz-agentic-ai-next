@@ -12,21 +12,21 @@ nightly tier3 golden-set runner (`src/nightly.ts`).
   (`outcome`, `behavior`). `eval:nightly` runs this; `.github/workflows/eval-nightly.yml`
   gates *when* it runs and fails CI on regression.
 
-## Golden set: sourcing procedure (Req 5.1)
+## Golden set: sourcing procedure
 
 `GOLDEN_SET` in `src/nightly.ts` targets **≥20 cases**. This section is the
-sourcing/anonymization procedure required by Req 5.1 — read it before adding
+sourcing/anonymization procedure required for it — read it before adding
 or replacing a case.
 
 ### Why cases are authored, not copied
 
-Req 5.1 asks for cases "sourced from real conversations/failures via the
-audit log, anonymized per the R4.7 privacy contract." In this codebase that
+The requirement is cases "sourced from real conversations/failures via the
+audit log, anonymized per the privacy contract." In this codebase that
 constraint is easier than it sounds, because of what the audit log actually
 contains: `audit_log` (`@vaz/db/schema#auditLog`) records only `tool`,
 `args`, `jobId`, `userId`, and `ts` per tool call — it never persists a raw
 user prompt or a raw final answer. That omission is deliberate: the same
-R4.7 privacy contract that forbids `Logger.info/warn/error` from carrying raw
+privacy contract that forbids `Logger.info/warn/error` from carrying raw
 prompts/tool payloads (`packages/schemas/src/deps.ts`) means no verbatim
 conversation text is ever captured in the first place.
 
@@ -44,7 +44,7 @@ golden case. Instead, sourcing means:
 2. **Author a fresh request for that category.** Write new Japanese/English
    text that would plausibly produce the same tool/argument pattern or
    failure mode — never copy or paraphrase an actual user's wording, even
-   internally, since doing so reintroduces exactly what R4.7 forbids
+   internally, since doing so reintroduces exactly what the privacy contract forbids
    capturing.
 3. **Set `minOutcomeScore`/`minBehaviorScore`** from what "acceptable"
    actually looks like for that category (see below) — not from a real
@@ -76,7 +76,7 @@ categories: a correct-sounding guess on an ambiguous request is worse
 process than an honest clarifying question that happens to score lower on
 "did it resolve the brief."
 
-### Privacy contract when adding cases (R4.7)
+### Privacy contract when adding cases
 
 - Never paste real user text, even redacted or summarized, into a
   `GoldenCase.request`. Write new text instead (see step 2 above).

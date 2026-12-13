@@ -2,10 +2,10 @@
 
 - **Status**: Proposed
 - **Date**: 2026-12-05
-- **仕様根拠**: [`specs/014-harness-design-intake/spec.md`](../../specs/014-harness-design-intake/spec.md) R1〜R4、[ADR-0003](./0003-consolidation-direction.md)、[`dependency-policy.md`](../dependency-policy.md) §8
+- **関連**: [ADR-0003](./0003-consolidation-direction.md)、[`dependency-policy.md`](../dependency-policy.md) §8
 - **承認者**: GitHub アカウント `Fukuchan77`(2026-12-05、配置の 3 段階を承認)
 
-散文は日本語、識別子・型・パス・コードは英語(`spec.json` `language: ja`)。
+散文は日本語、識別子・型・パス・コードは英語。
 
 ## Context
 
@@ -26,7 +26,7 @@
 
 ## 再検討条件
 
-- sandbox の spec 015 で 5 項目のいずれかが緑になり、取り込み PR を出すとき(その項目の Accepted / Rejected を決める)。
+- sandbox の検証レーンで 5 項目のいずれかが緑になり、取り込み PR を出すとき(その項目の Accepted / Rejected を決める)。
 - Inngest が ADR-0005 の撤退基準に該当したとき(DBOS を再比較する)。
 - ADR-0001 の MCP 採用トリガーが成立したとき(ピン留めを先に取り込む)。
 

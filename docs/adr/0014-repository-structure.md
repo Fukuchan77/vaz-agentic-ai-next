@@ -2,18 +2,16 @@
 
 - **Status**: 承認済み(2026-12-13。承認者 GitHub アカウント `Fukuchan77` が方向を決め、本 ADR のマージで承認した)
 - **Date**: 2026-12-13
-- **仕様根拠**: [`specs/017-repository-structure/spec.md`](../../specs/017-repository-structure/spec.md) R1〜R6、調査記録 [`specs/017-repository-structure/research.md`](../../specs/017-repository-structure/research.md)、
-  [ADR-0003](./0003-consolidation-direction.md)(統合の向き)、[ADR-0007](./0007-fastapi-single-source-of-truth.md)(`services/api` の一本化)、
-  [`dependency-policy.md`](../dependency-policy.md) §9(版の 3 区分)
+- **関連**: [ADR-0003](./0003-consolidation-direction.md)（統合の向き）、[ADR-0007](./0007-fastapi-single-source-of-truth.md)（`services/api` の一本化）、[`dependency-policy.md`](../dependency-policy.md) §9（版の 3 区分）
 
-散文は日本語、識別子・型・パス・コードは英語(`spec.json` `language: ja`)。
+散文は日本語、識別子・型・パス・コードは英語。
 
 ## Context
 
 6 リポジトリ(ハブ、`next-agentic-stack`、`pydantic-ai-sandbox`、`from-genai-to-agentic-ai`、`secure-dev-roadmap`、`genai-lab-ts`)が大きくなり、全体に追いつくのが難しい。
 承認者は、ハブを統合リポジトリとして他を git submodule で取り込む案を挙げ、submodule と monorepo の比較と移行工数の見積りを求めた。
 
-2026-12-13 の実測([`research.md`](../../specs/017-repository-structure/research.md) §1):
+2026-12-13 の実測(§1):
 
 - 追跡ファイルは合計約 2,540、直近 30 日に **223 PR** が merge された(うち 85 件、38% が Dependabot)。追いつきにくさの主因は構成よりも PR の量と、同じ方針を 6 か所に入れる作業である。
 - 6 リポジトリの間に**コード依存は無い**。つながりは文書リンクと、版・CI・クールダウンをそろえる運用ルール(`dependency-policy.md` §9)だけ。
@@ -24,7 +22,7 @@
 
 1. **submodule は採らない。** 結ぶべきコード依存が無く、ハブの `gitleaks git` は submodule の中身を読まず、Dependabot の pin 更新 PR と横断変更の PR が増え、入口が 2 層になるだけで追いつきやすさが改善しないため。
 2. **全面 monorepo(6 → 1)は今は採らない。** 約 17 人日(14〜22)・約 30 PR を要し、区分ごとの設定が衝突し、検証側の失敗がハブの `gate` を止める。
-3. **段階統合を採る**(`research.md` §5 の案 C):
+3. **段階統合を採る**(§5 の案 C):
    - **C0**: ハブに入口を 1 本置く。`docs/ATLAS.md`(6 リポジトリの役割・区分・現状・直近の変更)と、ローカル一括起動の `mise run up`。
    - **C1**: `genai-lab-ts` を `from-genai-to-agentic-ai` の `labs/` に統合する(履歴を保持。同じ学習区分・同じピンで、文書参照が最も濃い組)。
    - **C2**: `secure-dev-roadmap` を `from-genai-to-agentic-ai` の `security/` に統合する。**本番区分から学習区分へ移す**。3 日クールダウン・zizmor・DAST は別ルートと path filter で維持する。
@@ -51,8 +49,8 @@
 
 ## 実施記録
 
-- 2026-12-13 C0: ハブ PR #279(本 ADR と spec 017)、PR #280(`docs/ATLAS.md`、`mise run up` / `down` / `atlas`)。
-- 2026-12-13 C1: `from-genai-to-agentic-ai` PR #121(`labs/genai-lab-ts`、merge commit、spec `007-genai-lab-import`)。
-- 2026-12-13 C2: `from-genai-to-agentic-ai` PR #132(`security/`、merge commit、spec `008-secure-dev-import`)。`secure-dev-roadmap` は本番区分から学習区分へ移った。
+- 2026-12-13 C0: ハブ PR #279 (本 ADR と)、PR #280(`docs/ATLAS.md`、`mise run up` / `down` / `atlas`)。
+- 2026-12-13 C1: `from-genai-to-agentic-ai` PR #121(`labs/genai-lab-ts`、merge commit)。
+- 2026-12-13 C2: `from-genai-to-agentic-ai` PR #132(`security/`、merge commit)。`secure-dev-roadmap` は本番区分から学習区分へ移った。
 - 2026-12-13 C3: 本 PR。`dependency-policy.md` §9、ATLAS、AGENTS.md、`docs/README.md` を 4 リポジトリ構成に合わせた。旧 2 リポジトリのリネーム(`-archive`)とアーカイブは承認者の手作業。
 - 残り: ブランチ保護の必須チェック名(`Security CI status` を加えるか)は GitHub の設定で、承認者が決める。

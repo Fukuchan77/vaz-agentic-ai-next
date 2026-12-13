@@ -49,7 +49,7 @@ M マス 3 件は項目ごとに別 PR で対応: X-9 / X-7 / X-8 いずれも�
 
 ## 3. この repo 固有の注意
 
-- **`CLAUDE.md` と `AGENTS.md` は 1 変更単位**（Req 8.2）。本文書へのリンクを
+- **`CLAUDE.md` と `AGENTS.md` は 1 変更単位**。本文書へのリンクを
   `CLAUDE.md` の "Design docs" に追加する場合、`AGENTS.md` も同じコミットで編集すること。
 - **`tests/unit/test_file_size_policy.py` が `app/**` / `tests/**` の 1000 行以上を hard fail する**
   （500-999 行は警告）。X-6 / X-9 の取り込みでファイルが伸びる場合は

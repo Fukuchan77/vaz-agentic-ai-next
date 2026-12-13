@@ -3,7 +3,7 @@
 - **検証日**: 2026-12-05
 - **対象**: 承認者 GitHub アカウント `Fukuchan77` が持ち込んだ設計書「OSS・ローカル実行中心の Agentic AI ハーネス・検証基盤 実装設計書」(Python 主軸、TypeScript 対応表つき。以下「設計書」)
 - **目的**: 設計書の 6 層(L1〜L6)を、このハブと兄弟リポジトリの現状実装に突き合わせ、「すでにある」「差分あり」「未実装」を分ける。採否は ADR に残す。
-- **方法**: 6 リポジトリのソースと文書を直接照合した。設計書が挙げる外部事実(CVE、ツールの版、各社の事例)は一次情報で再検証していない。外部事実に依存する判断は、spec 015 の検証が済むまで確定しない。
+- **方法**: 6 リポジトリのソースと文書を直接照合した。設計書が挙げる外部事実(CVE、ツールの版、各社の事例)は一次情報で再検証していない。外部事実に依存する判断は、sandbox の検証が済むまで確定しない。
 
 散文は日本語、識別子・型・パス・コードは英語。
 
@@ -13,7 +13,7 @@
 
 - 設計書は新規リポジトリにしない。実装済みの部分はハブにあり、未実装の部分は兄弟の Python レーン `pydantic-ai-sandbox` で先に検証する(ADR-0003 の統合方針、[`dependency-policy.md`](./dependency-policy.md) §8 のベータレーン手順)。
 - 設計書をそのままハブへ入れない。理由は 3 つある。(1) 耐久実行がハブは Inngest([ADR-0005](./adr/0005-durable-workflow-engine.md))、設計書は DBOS で、選択が違う。(2) 設計書の版指定(Python 3.12、pydantic-ai 0.1 など)は古く、ハブの現状(`services/api` は Python 3.14)と合わない。(3) Cedar・WORM 台帳・Kata/gVisor は、ハブにも sandbox にもまだ無い。
-- 採否の判断は [ADR-0011](./adr/0011-harness-design-intake.md)(Proposed)に残し、実装検証は sandbox の spec 015 に置く。
+- 採否の判断は [ADR-0011](./adr/0011-harness-design-intake.md)(Proposed)に残し、実装検証は sandbox に置く。
 
 ## 2. 層ごとの対応表
 
@@ -35,7 +35,7 @@
 
 ## 3. 設計書にあって、ハブに無い主要項目
 
-次の 5 つは、独立した検証価値がある未実装項目として spec 015(`pydantic-ai-sandbox`)で試す。
+次の 5 つは、独立した検証価値がある未実装項目として `pydantic-ai-sandbox` で試す。
 
 1. **Cedar による引数レベル認可**(`cedarpy`)。ハブの `RECIPIENT_ALLOWLIST` と独立 2 ゲートを置き換えるのではなく、ポリシー定義を外出しできるかを見る。
 2. **時間窓の累積ガード**(分割回避=Smurfing 対策)。承認の有無と別に、同一ユーザーの短時間の連続実行を決定論で止める。
@@ -45,14 +45,14 @@
 
 ## 4. 設計書のうち採らない・保留にするもの
 
-- **DBOS への置き換え**: 採らない。Inngest で R3.7(再起動跨ぎ)・R3.8(翌日承認)が通っており、撤退基準は ADR-0005 にある。DBOS は sandbox の比較用に残す。
+- **DBOS への置き換え**: 採らない。Inngest で 再起動跨ぎ・翌日承認が通っており、撤退基準は ADR-0005 にある。DBOS は sandbox の比較用に残す。
 - **TypeScript 版の対応表(設計書 §7)**: 今は実装しない。Biome、Vitest、`from-genai-to-agentic-ai` の Stryker で足りる。`@cedar-policy/cedar-wasm` は sandbox で `.cedar` が固まってから `next-agentic-stack` で試す。
 - **Kata/gVisor と MinIO WORM**: 本番インフラの話で、ハブの現スコープ(ローカルと CI)を超える。保留。
 - **設計書の版指定**: 採らない。現行の lock が正本で、取り込み時に再解決する。
 
 ## 5. 取り込みの手順
 
-1. sandbox で spec 015 を進め、各項目を `pytest` の Red → Green で検証する。
+1. sandbox で検証を進め、各項目を `pytest` の Red → Green で検証する。
 2. 検証記録を持って、ハブへ 1 項目 1 PR で取り込む([`dependency-policy.md`](./dependency-policy.md) §8.2)。
 3. 取り込むときに ADR-0011 を Accepted または Rejected にし、本書の状態列を更新する。
 

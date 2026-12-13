@@ -2,15 +2,13 @@
 
 - **Status**: Accepted
 - **Date**: 2026-10-03
-- **仕様根拠**: [`specs/008-hub-consolidation-followup/spec.md`](../../specs/008-hub-consolidation-followup/spec.md) R1・R2、
-  [ADR-0003](./0003-consolidation-direction.md)（`services/api` を配置先とした決定）、
-  `specs/006-repo-consolidation/pdca/act.md` R9.4（アーカイブ判断の保留条件）
+- **関連**: [ADR-0003](./0003-consolidation-direction.md)（`services/api` を配置先とした決定）
 
-散文は日本語、識別子・型・パス・コードは英語（`spec.json` `language: ja`）。
+散文は日本語、識別子・型・パス・コードは英語。
 
 ## Context
 
-spec `006` Task 6（2026-09-21）は `fastapi-pydantic-ai-agent@c12ac7f` を
+統合作業（2026-09-21）は `fastapi-pydantic-ai-agent@c12ac7f` を
 `git subtree add --squash` で `services/api/` に取り込んだ。ただし**どちらが正本か**は
 宣言しなかった。そのため取り込み後も元リポジトリ側で開発が続き、2026-10-03 時点で
 次の分岐が生じていた（実測）。
@@ -32,12 +30,12 @@ spec `006` Task 6（2026-09-21）は `fastapi-pydantic-ai-agent@c12ac7f` を
 `Fukuchan77/fastapi-pydantic-ai-agent` は README をハブへ誘導する形に改め、
 GitHub 上で Archive（read-only）にする。
 
-1. 元リポジトリの `c12ac7f..main` の差分は spec `008` Task 1 でハブへ移植済みとする:
+1. 元リポジトリの `c12ac7f..main` の差分はハブへ移植済みとする:
    `d9a3c93` は `git am --directory=services/api` で履歴つきで移植し、`.gitleaksignore` には
    移植コミットの SHA で 2 件を再登録した。`sentence-transformers` の下限は 6.1.0 に揃えた。
    `.github/` と `mise.toml` の変更は、ハブ側に同等物があるため移植しない。
-2. spec `006` R9.4 がアーカイブを保留した条件（pre-commit / pre-push フックが未配線）は、
-   spec `008` Task 2 で解消した。フックは `services/api/scripts/hooks/{pre-commit,pre-push}.sh`
+2. 統合作業がアーカイブを保留した条件（pre-commit / pre-push フックが未配線）は、
+   後続の作業で解消した。フックは `services/api/scripts/hooks/{pre-commit,pre-push}.sh`
    として実装し、ハブの `.githooks/` から呼ぶ。gitleaks の baseline は 2026-09-22 にハブ側で
    再生成済み（`.gitleaksignore`）。
 3. 以後 `services/api/` は **vendored subtree ではない**。上流から `git subtree pull` することは
@@ -46,7 +44,7 @@ GitHub 上で Archive（read-only）にする。
 ### 単独テンプレートとして残す案を採らない理由
 
 - 2 か所で編集できる限り、どちらかの修正は必ずもう一方から漏れる。上の表がその実例である。
-  運用ルール（「`services/api` は直接編集しない」）で防ぐ案も検討したが、Task 6 自体が
+  運用ルール（「`services/api` は直接編集しない」）で防ぐ案も検討したが、その運用自体が
   `services/api` 側に移送用の変更を入れており、ルールは初日から守れない形だった。
 - 「FastAPI 単体のテンプレート」という価値は、ディレクトリ単位の切り出し
   （`degit`、`git subtree split --prefix=services/api`）で必要なときに得られる。
@@ -57,7 +55,7 @@ GitHub 上で Archive（read-only）にする。
 - `tests/repo/doc-links.spec.ts` の `VENDORED_ROOTS` は、`services/api` を「上流が正しさを
   保つ」領域として除外している。本 ADR によりその前提は消えた。ただし除外を外すと
   上流由来の壊れたリンク（`config.py` → `config/` パッケージ化など）が表面化する。
-  これを直すまでは除外を維持し、spec `008` の申し送り事項として扱う。
+  これを直すまでは除外を維持し、申し送り事項として扱う。
 - `services/api/CLAUDE.md` と `AGENTS.md` の冒頭注記（「移送に伴う変更点以外は unmodified」）は
   時点の記録として残す。以後の変更はハブの通常の変更として扱う。
 - ハブの PR は `.gitleaksignore` がコミット SHA で fingerprint を固定しているため、

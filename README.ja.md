@@ -33,7 +33,7 @@ mise run down                      # インフラ停止(データボリューム
 durable job・承認フローを試すには Postgres/Redis/Inngest が必要なため
 `docker compose --env-file .env.local up -d` + `mise run db:migrate` が前提になります。OIDC ログインを
 試す場合は `.env.example` に記載の `AUTH_*` 系変数を設定してください。`POST /api/chat` と
-`POST /api/jobs` は既定でサインイン必須です(spec 016、ADR-0013)。IdP のテナントが無いローカル開発では
+`POST /api/jobs` は既定でサインイン必須です (ADR-0013)。IdP のテナントが無いローカル開発では
 `.env.local` に `AUTH_REQUIRED=false` を足してください(レート制限 `RATE_LIMIT_*` は常に有効)。Python サイドカー
 (`services/agent`。`--via-parser` ingest や tier2 評価に必要)は opt-in で
 `docker compose --env-file .env.local --profile sidecar up -d` で起動します。
@@ -75,8 +75,8 @@ Ollama は `granite4.2:latest` を汎用の既定値とし、リソース制約�
 | モデル ID ハードコード検出ゲート    | `mise run lint:model-ids`     |
 | DB baseline DDL の適用         | `mise run db:migrate`         |
 | **集約品質ゲート**              | `mise run check`              |
-| Python サイドカー品質ゲート      | `mise run py:check`(`check` 非依存、NFR-1) |
-| Python API 品質ゲート            | `mise run api:check`(`check` 非依存、NFR-1) |
+| Python サイドカー品質ゲート      | `mise run py:check`(`check` 非依存) |
+| Python API 品質ゲート            | `mise run api:check`(`check` 非依存) |
 | `agent-service.ts` 再生成      | `mise run openapi:gen`        |
 
 ### 品質ゲート(git フック)
@@ -110,7 +110,7 @@ Ollama は `granite4.2:latest` を汎用の既定値とし、リソース制約�
 - `eval-pr`(PR、opt-in)— **`run-eval` ラベル**が付いた PR でのみ実行する LLM judge ゲート(golden set の case ごとに実モデルを呼ぶため)
 - `eval-nightly`(`workflow_dispatch` のみ)— golden set の回帰比較。名前に反してスケジュール実行は廃止済みで、リリース前やプロンプト/モデル/ツール変更後に手動で起動します
 
-構成の変遷は [`specs/001-vaz-ai-update/`](specs/001-vaz-ai-update/) を参照してください(旧 root `src/`/`tests/` から現行 monorepo への移行の意思決定記録)。
+構成の変遷(旧 root `src/`/`tests/` から現行 monorepo への移行)は [ADR-0003](docs/adr/0003-consolidation-direction.md) と [ADR-0014](docs/adr/0014-repository-structure.md) に記録しています。
 
 ## ⚖️ License
 

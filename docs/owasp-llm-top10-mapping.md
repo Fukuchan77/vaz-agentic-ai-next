@@ -38,7 +38,7 @@ RAG 検索結果は明示的なデリミタ（`RETRIEVED_CONTEXT_BEGIN`/`_END`�
 
 注入されたコンテンツが会話に一度でも混入すると、`externallyDriven` フラグがラン終了まで
 sticky に立ち、承認可能ツールは述語の戻り値に関わらず強制的に `'user-approval'` になる
-（デリミタがコンテキスト窓から外れても効果が持続する。R5.3）。
+（デリミタがコンテキスト窓から外れても効果が持続する。）。
 
 - 状態: Mitigated
 - 実装: [`packages/agents/src/prompt.ts`](../packages/agents/src/prompt.ts)（`CHAT_SYSTEM_PROMPT`）、[`packages/agents/src/approval-policy.ts`](../packages/agents/src/approval-policy.ts)（`isExternallyDrivenTurn`）
@@ -47,7 +47,7 @@ sticky に立ち、承認可能ツールは述語の戻り値に関わらず強�
 ## LLM02: Sensitive Information Disclosure
 
 `Logger.info/warn/error` は raw user prompt・raw tool 入出力を `fields` に含めてはならない
-（R4.7 プライバシー契約）。監査ログ（`deps.audit`）が tool 引数を記録する唯一の許可された
+（プライバシー契約）。監査ログ（`deps.audit`）が tool 引数を記録する唯一の許可された
 場所で、通常ログには識別子（`messageId` 等）のみを出す。
 
 - 状態: Mitigated
@@ -179,7 +179,7 @@ supervisor はその step を全件 specialist にディスパッチするので
 これを構造的に縛る。
 
 2026-12-10 のセキュリティレビュー（[`.sdd/reviews/security-review-20261210.md`](../.sdd/reviews/security-review-20261210.md)）
-を受け、`POST /api/jobs` と `POST /api/chat` は共通のアクセスガード（`guardCostRoute`、spec 016 /
+を受け、`POST /api/jobs` と `POST /api/chat` は共通のアクセスガード（`guardCostRoute`、
 [ADR-0013](./adr/0013-api-access-guard.md)）の背後に置いた。セッション必須（401）、ユーザー単位と
 IP 単位の固定窓レート制限（429。Redis が落ちてもインスタンス内カウンタに退避し、無制限にはならない）、
 本文のバイト上限（413）と `goal` / `instructions` / `query` / `messages` の件数・長さの上限を持つ。

@@ -1,6 +1,6 @@
 # Dependency runbook: closing the stale Dependabot backlog
 
-Req 4.5, 4.6. This is a **human-run runbook**, not an automated procedure: closing a
+. This is a **human-run runbook**, not an automated procedure: closing a
 GitHub pull request is a write operation against a shared system, and no task in
 `003-pydantic-ai-v2-migration` executes `gh pr close` or any other GitHub write on the
 implementer's behalf. `.github/dependabot.yml`'s `ignore`/`groups`/`open-pull-requests-limit`

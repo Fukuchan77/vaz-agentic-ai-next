@@ -6,7 +6,7 @@ development-only stub that returns canned data and is never registered in
 `production` (see `app/agents/chat_agent.py`'s `register_mock_tools` gating).
 
 This document defines the conventions that **every future real tool MUST follow**
-before it is registered on the chat agent (Requirement 15). It exists now, ahead of
+before it is registered on the chat agent. It exists now, ahead of
 any real tool, so the conventions are settled and reviewable before the first real
 tool's design, rather than retrofitted after the fact.
 
@@ -31,7 +31,7 @@ document (and `real-tool-conventions-guard`, below) exists to force.
 ## 1. Naming: `<resource>_<verb>`
 
 Every real tool function name SHALL be `<resource>_<verb>` in `snake_case` — the
-resource first, the action second (Req 15.1).
+resource first, the action second.
 
 ```python
 # Good
@@ -53,7 +53,7 @@ model — and the developer — to disambiguate than a verb-first name.
 ## 2. Pagination: `next_offset`
 
 Every real tool that returns a list of items SHALL paginate its results and
-return a `next_offset` in its response (Req 15.2).
+return a `next_offset` in its response.
 
 ```python
 class DocumentsSearchResult(BaseModel):
@@ -68,8 +68,7 @@ async def documents_search(
     ctx: RunContext[AgentDeps],
     query: str,
     offset: int = 0,
-    limit: int = 20,
-) -> DocumentsSearchResult: ...
+    limit: int = 20) -> DocumentsSearchResult: ...
 ```
 
 Rationale: an unbounded list-returning tool is an unbounded-token-consumption risk
@@ -82,14 +81,13 @@ overload `0` or an empty string for "no more results".
 ## 3. `response_format`: `concise` / `detailed`
 
 Every real tool SHALL accept a `response_format: Literal["concise", "detailed"] =
-"concise"` parameter (Req 15.3).
+"concise"` parameter.
 
 ```python
 async def documents_fetch(
     ctx: RunContext[AgentDeps],
     document_id: str,
-    response_format: Literal["concise", "detailed"] = "concise",
-) -> str:
+    response_format: Literal["concise", "detailed"] = "concise") -> str:
     document = await ctx.deps.doc_store.get(document_id)
     if response_format == "detailed":
         return document.full_text_with_metadata()
@@ -105,7 +103,7 @@ on demand rather than force-fitting every caller into one fixed verbosity.
 ## 4. Lenient argument parsing
 
 Every real tool SHALL parse its arguments leniently, tolerating minor formatting
-variance from the model rather than raising a validation error (Req 15.4).
+variance from the model rather than raising a validation error.
 
 Minor variance that a real tool MUST tolerate:
 

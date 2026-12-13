@@ -6,7 +6,7 @@
 ## (a) このハブでの実装
 
 - [`apps/worker/src/inngest.ts`](../../apps/worker/src/inngest.ts) — `WorkflowStepRunner` seam に
-  よるワーカー再起動を跨ぐ suspend/resume（HE-5）。エンジン非依存設計は ADR-2
+  よるワーカー再起動を跨ぐ suspend/resume（HE-5）。エンジン非依存設計は
 - [`packages/agents/src/audit-hook.ts`](../../packages/agents/src/audit-hook.ts) — 単一発火点の
   ツール実行監査（web/worker 両パスを覆う）
 
@@ -21,5 +21,5 @@
 - X-10（SSE ライフサイクルの 3 つの罠 — 再発見コストが極めて高い知見。このハブの `apps/web`
   `/api/chat` は Vercel AI Data Stream Protocol / SSE で同じ経路を通るため、`apps/web` 側の実装が
   この 3 罠に踏まないよう、着手前に `_stream.py` の一次情報を読むこと。旧 `vaz-agentic-ai-next`
-  の `AGENTS.md`（現 `specs/inherited/`）は 1.・2. を記載していたが 3.（U+2028）は未記載だった —
+  の `AGENTS.md`は 1.・2. を記載していたが 3.（U+2028）は未記載だった —
   このハブの `AGENTS.md` には現時点でいずれも未記載）

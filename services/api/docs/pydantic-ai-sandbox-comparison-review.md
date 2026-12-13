@@ -23,7 +23,7 @@
 - [7. 追補: 001-agent-architecture-enhancements ブランチとの照合](#7-追補-001-agent-architecture-enhancements-ブランチとの照合)
 - [8. 追補2: 検証記録と移行準備(002-review-roadmap-remediation)](#8-追補2-検証記録と移行準備002-review-roadmap-remediation)
 - [9. 追補3: §8.3.1–8.3.2 のアダプタ対象バージョン記述の訂正(003-pydantic-ai-v2-migration)](#9-追補3-831832-のアダプタ対象バージョン記述の訂正003-pydantic-ai-v2-migration)
-- [11. 追補5: アダプタ互換性ゲート(Requirement 8)の実行結果(003-pydantic-ai-v2-migration unit 9)](#11-追補5-アダプタ互換性ゲートrequirement-8の実行結果003-pydantic-ai-v2-migration-unit-9)
+- [11. 追補5: アダプタ互換性ゲートの実行結果(003-pydantic-ai-v2-migration unit 9)](#11-追補5-アダプタ互換性ゲートrequirement-8の実行結果003-pydantic-ai-v2-migration-unit-9)
 
 ---
 
@@ -64,7 +64,7 @@
 `NativeOutput`、deferred tools、`run_stream_events` 等)が含まれる。本レポートでは
 「**v1.70 のまま今すぐ採用できる規律**」と「**v2 移行時に効いてくる差分**」を区別して記載する。
 v2 移行時の破壊的変更チェックリストは sandbox の
-`specs/document-review/agentic-ai-design-v2-review.md` が実機検証ログ付きでまとめており、
+アップグレード記録が実機検証ログ付きでまとめており、
 そのまま移行計画の下敷きにできる。
 
 ---
@@ -409,7 +409,7 @@ request 2: timed out despite fast backend -> cache poisoned, every identical que
 
 ### P3 — v2 移行準備
 
-1. sandbox の `specs/document-review/agentic-ai-design-v2-review.md` を移行チェック
+1. sandbox のアップグレード記録を移行チェック
    リストとして採用。特に本プロジェクトに直撃するもの:
    - `result.data` 完全廃止(L-1 のデッドコード削除で先行対応)
    - `system_prompt` → `instructions` への移行
@@ -522,7 +522,7 @@ CI 原則と矛盾する。IPv6 テストは `socket.has_ipv6` 等での skip �
 
 ## 8. 追補2: 検証記録と移行準備(`002-review-roadmap-remediation`)
 
-追補日: 2026-08-10。本章は spec `002-review-roadmap-remediation` が §6 ロードマップを
+追補日: 2026-08-10。本章は是正作業が §6 ロードマップを
 完全に解消した結果を記録する追補である。§7 追補が既存の in-repo 前例であり、本章も
 レポート本体を書き換えず追記する。8.1 は §7.3 マトリクスで ✅ / 🔶 と判定された項目のうち、
 本 spec の作業を経ても現在のコードが素の状態(追加の実装や決定を要さない)でロードマップの
@@ -535,12 +535,12 @@ CI 原則と矛盾する。IPv6 テストは `socket.has_ipv6` 等での skip �
 | 指摘/項目 | 判定 | 根拠 |
 |---|---|---|
 | H-1 キャンセルされた RAG リクエストが in-flight キャッシュを恒久汚染する | 意図を満たす。キャンセル(`CancelledError`)を含む全終了経路で `_pending_futures` エントリが解放される | 実装: [rag_cache.py:215-262](../app/workflows/rag_cache.py#L215-L262) — `except BaseException` がジェネリック例外とキャンセルの両方を捕捉し、`_pending_futures` からエントリを除去([L232-233](../app/workflows/rag_cache.py#L232-L233))、フォロワーには `TimeoutError` を伝播([L255](../app/workflows/rag_cache.py#L255))。テスト: `tests/unit/workflows/test_rag_cache_cancellation.py::TestLeaderCancellationDoesNotDropFollower::test_follower_gets_timeout_error_not_cancelled_error` / `::test_pending_future_is_cleaned_up_after_cancellation` / `::test_genuine_workflow_exception_still_propagates_to_follower`。 |
-| M-2 Redis / Chroma / embedding 設定がデッドコード | 意図を満たす。すべてのストアは `Settings` から factory 経由で構築され、外部バックエンドが到達不能なら起動が fail-fast する | 実装: [factory.py:34](../app/stores/factory.py#L34) `build_session_store` / [factory.py:55](../app/stores/factory.py#L55) `build_vector_store` / [factory.py:85](../app/stores/factory.py#L85) `dry_run_stores`(Redis 失敗時 `StoreDryRunError` を [factory.py:120](../app/stores/factory.py#L120) で送出、Ollama 失敗時は [factory.py:141](../app/stores/factory.py#L141))。`lifespan.py` はストア構築直後に `dry_run_stores()` を呼ぶ([lifespan.py:141-153](../app/lifespan.py#L141-L153))。テスト: `tests/unit/stores/test_factory.py::test_dry_run_stores_raises_store_dry_run_error_on_redis_failure` / `::test_dry_run_stores_raises_store_dry_run_error_on_ollama_failure`、`tests/integration/test_store_dry_run_startup.py::test_lifespan_aborts_startup_when_vector_store_dry_run_fails`。 |
+| M-2 Redis / Chroma / embedding 設定がデッドコード | 意図を満たす。すべてのストアは `Settings` から factory 経由で構築され、外部バックエンドが到達不能なら起動が fail-fast する | 実装: [factory.py:34](../app/stores/factory.py#L34) `build_session_store` / [factory.py:55](../app/stores/factory.py#L55) `build_vector_store` / [factory.py:85](../app/stores/factory.py#L85) `dry_run_stores()`(Redis 失敗時 `StoreDryRunError` を [factory.py:120](../app/stores/factory.py#L120) で送出、Ollama 失敗時は [factory.py:141](../app/stores/factory.py#L141))。`lifespan.py` はストア構築直後に `dry_run_stores` を呼ぶ([lifespan.py:141-153](../app/lifespan.py#L141-L153))。テスト: `tests/unit/stores/test_factory.py::test_dry_run_stores_raises_store_dry_run_error_on_redis_failure` / `::test_dry_run_stores_raises_store_dry_run_error_on_ollama_failure`、`tests/integration/test_store_dry_run_startup.py::test_lifespan_aborts_startup_when_vector_store_dry_run_fails`。 |
 | M-7 レートリミットがプロセスローカル | 意図を満たす。設定されたストレージ(Redis)経由でワーカー間の状態を共有し、LLM 呼び出し経路には追加の厳しい上限がかかる | 実装: [rate_limit.py:103-108](../app/middleware/rate_limit.py#L103-L108) `Limiter(..., storage_uri=storage_uri, in_memory_fallback_enabled=True)`、[rate_limit.py:178](../app/middleware/rate_limit.py#L178) `enforce_llm_rate_limit`。適用箇所: [agent.py:48](../app/api/v1/agent.py#L48)(`/agent/chat`)、[agent.py:189](../app/api/v1/agent.py#L189)(`/agent/stream`)、[rag.py:58](../app/api/v1/rag.py#L58)(`/rag/query`)。テスト: `tests/e2e/test_rate_limiting_enforcement.py::test_rate_limit_enforced_on_agent_chat` / `::test_llm_rate_limit_triggers_429_before_global_default`。 |
 | §4.7 Logfire スクラビングのデフォルト有効化 | 意図を満たす。デフォルトで `prompt`/`tool_input`/`tool_output` をスクラブし、明示的に無効化すると `AUDIT:` 警告を出す | 実装: [observability.py:18](../app/observability.py#L18) `configure_logfire`、[observability.py:54-58](../app/observability.py#L54-L58)(`log_sensitive_payloads` 分岐と `AUDIT:` ログ)。テスト: `tests/unit/test_observability.py::TestConfigureLogfireScrubbing::test_scrubbing_enabled_by_default_covers_prompt_and_tool_payloads` / `::test_log_sensitive_payloads_disables_scrubbing_and_warns`。 |
 | M-8(型付きイベント・イベント数上限・切断検知・キャンセル再送出の部分に限る) | 意図を満たす。この部分に限っての判定であり、SSE が `BaseHTTPMiddleware` 系スタックに包まれたままである残課題は 8.2 で扱う | 実装: [sse.py:21-64](../app/patterns/sse.py#L21-L64)(`_StrictEvent` に `ConfigDict(extra="forbid")`。discriminated union は `StepStarted`/`ToolCalled`/`Token`/`Completed`/`Error` の 5 種)。[_stream.py:307](../app/api/v1/_stream.py#L307) `is_disconnected()` ポーリング、[_stream.py:358](../app/api/v1/_stream.py#L358) `sse_max_events` 上限、[_stream.py:364](../app/api/v1/_stream.py#L364) `CancelledError` 再送出(クリーンアップ後)。テスト: `tests/unit/api/v1/test_stream_lifecycle.py::test_stops_when_client_disconnected` / `::test_stops_producing_further_events_at_sse_max_events_cap` / `::test_cancelled_error_is_re_raised_after_cleanup`。 |
 
-検証のみとして持ち越された 3 要件(spec の Requirement 5.4 / 9.5 / 10.6 — 専用の実装タスクを
+検証のみとして持ち越された 3 要件(専用の実装タスクを
 持たず、既存実装が意図を満たすことの確認のみが求められる)についても同様に確認した:
 
 | 要件 | 判定 | 根拠 |
@@ -576,7 +576,7 @@ finding 1 は同時に、9.7(「トークン上限と温度が primary/fallback 
 
 #### 8.2.2 既存リポジトリガードの健全性確認(14.8)
 
-Requirement 14.8 が列挙する8件のガードすべてについて、本 feature 完了後も現在のコードベースに
+既存の 8 件のガードすべてについて、本 feature 完了後も現在のコードベースに
 対して green で通り、かつ各ガードが本来主張すべき性質を実際に検証していることを再実行して確認した
 (`uv run pytest tests/unit/test_file_size_policy.py tests/unit/test_contract_drift.py
 tests/unit/test_ci_workflows.py tests/unit/test_no_hardcoded_model_ids.py
@@ -595,12 +595,12 @@ tests/unit/test_expect_live_tests_plugin.py tests/unit/test_block_network.py -q`
 | network blocking(`test_block_network.py`) | **あり** | 1.3 で IPv6 未対応ホストでのスキップガード(`socket.has_ipv6` 相当のプローブ)を追加(13.6/13.7 という契約変更)。 |
 
 上記に加え、本 feature は新規ガードを1件追加した(`test_pydantic_ai_api_lock.py`、Requirement
-15.1–15.3、major 16)。これは Requirement 14.8 が列挙する既存8件のいずれでもなく、新設のため
+15.1–15.3、major 16)。これは既存8件のいずれでもなく、新設のため
 「意図的更新」列の対象外である。
 
 #### 8.2.3 本 feature が対応した指摘の一覧(12.6)
 
-§3/§7.3 の指摘のうち本 feature の Requirement 1–13 が対応したもの、および §8.1/8.2.1 で検証・
+§3/§7.3 の指摘のうち本 feature が対応したもの、および §8.1/8.2.1 で検証・
 記録したものすべてのディスポジションを記録する。
 
 | 指摘/項目 | Requirement | ディスポジション | 根拠 |
@@ -653,7 +653,7 @@ spec.md の Out of Scope の通り別 spec に委ねられ、本節は準備の�
 |---|---|---|
 | `result.data` の完全廃止 | **準拠**。アップグレード時の対応不要 | `app/` 配下に `RunResult.data`(または `AgentRunResult.data`)への読み取りは存在しない。チャット経路は [agent.py:138](../app/api/v1/agent.py#L138) `guarded.output.reply if isinstance(guarded.output, ChatOutput) else str(guarded.output)` で常に `.output` を読む。**注記**: [_stream.py:194](../app/api/v1/_stream.py#L194) の `node.data.output` は `Agent.is_end_node` が真になった際のグラフ `End` ノード自身の `.data` 属性(終端ペイロードを保持する pydantic-ai グラフ API)であり、廃止対象の `RunResult.data` とは無関係の別アクセサである。アップグレード作業中に同じ `.data` という字面で誤って「廃止対象そのもの」と読み違えないよう、ここに明記する。 |
 | `system_prompt` → `instructions` への移行 | **アップグレード時に変更が必要** | [chat_agent.py:172](../app/agents/chat_agent.py#L172) が `agent.system_prompt(_build_system_prompt)`(デコレータ形式、ビルダー本体は [chat_agent.py:90](../app/agents/chat_agent.py#L90))を使用しており、`instructions` パラメータ/デコレータへの置き換えがまだ行われていない。ただし研究(research.md R2 finding 8)により `agent.system_prompt(fn)` デコレータ自体は v2.22.0 でも変更なく存在することを確認済み — v2 は `instructions` を単に「推奨」するだけでこの形式を削除しないため、緊急度は当初想定より低いが、チェックリスト項目としては引き続き「要変更」で記録する。 |
-| `FunctionModel` 終端応答を `ToolCallPart("final_result", ...)` で表現 | **準拠**。アップグレード時の対応不要 | [conftest.py:253-262](../tests/conftest.py#L253-L262) の `simple_llm_function`(共有 `test_model` フィクスチャの実装本体)は `agent_info.output_tools` の有無で分岐し、構造化出力エージェント向けには `tool = agent_info.output_tools[0]` で解決したツール名(構造化出力の既定名 `final_result`)を使って `ToolCallPart(tool.name, {...})` を返す。major 15(Req 10.8)がこの分岐パターンをチャット・RAG 評価・RAG 統合のテストダブル全件に先行導入済みで、同型のヘルパーは [test_structured_relevance.py:29-34](../tests/unit/workflows/test_structured_relevance.py#L29-L34)・[test_corrective_rag_hardening.py:39-49](../tests/unit/workflows/test_corrective_rag_hardening.py#L39-L49) をはじめ `test_rag_relevance_negation.py`・`test_asyncio_timeout_no_retry.py`・`test_rag_cache_generation.py`・`test_corrective_rag_timeout.py`・`test_workflow_level_timeout.py`・`test_rag_workflow.py`(および evals 側の `test_graders.py`)に共通する。`str` 出力のみに答えるダブル(`simple_llm_function` 自身の非構造化分岐を含む)が `TextPart` のまま終端するのは正しい挙動(構造化出力を持たないエージェントに tool-call 終端を要求する理由がない)であり、本チェックリスト項目の対象外であって欠落ではない。[test_rag_citation_errors.py:47](../tests/e2e/test_rag_citation_errors.py#L47) の `create_app(settings=settings, model=test_model)` が示す通り、e2e テストは単一の `test_model` をアプリ全体に注入するため、`simple_llm_function` の tool-call 分岐は RAG 評価エージェントに対して実際に呼び出される経路であり、死んだコードではない。 |
+| `FunctionModel` 終端応答を `ToolCallPart("final_result", ...)` で表現 | **準拠**。アップグレード時の対応不要 | [conftest.py:253-262](../tests/conftest.py#L253-L262) の `simple_llm_function`(共有 `test_model` フィクスチャの実装本体)は `agent_info.output_tools` の有無で分岐し、構造化出力エージェント向けには `tool = agent_info.output_tools[0]` で解決したツール名(構造化出力の既定名 `final_result`)を使って `ToolCallPart(tool.name, {...})` を返す。major 15がこの分岐パターンをチャット・RAG 評価・RAG 統合のテストダブル全件に先行導入済みで、同型のヘルパーは [test_structured_relevance.py:29-34](../tests/unit/workflows/test_structured_relevance.py#L29-L34)・[test_corrective_rag_hardening.py:39-49](../tests/unit/workflows/test_corrective_rag_hardening.py#L39-L49) をはじめ `test_rag_relevance_negation.py`・`test_asyncio_timeout_no_retry.py`・`test_rag_cache_generation.py`・`test_corrective_rag_timeout.py`・`test_workflow_level_timeout.py`・`test_rag_workflow.py`(および evals 側の `test_graders.py`)に共通する。`str` 出力のみに答えるダブル(`simple_llm_function` 自身の非構造化分岐を含む)が `TextPart` のまま終端するのは正しい挙動(構造化出力を持たないエージェントに tool-call 終端を要求する理由がない)であり、本チェックリスト項目の対象外であって欠落ではない。[test_rag_citation_errors.py:47](../tests/e2e/test_rag_citation_errors.py#L47) の `create_app(settings=settings, model=test_model)` が示す通り、e2e テストは単一の `test_model` をアプリ全体に注入するため、`simple_llm_function` の tool-call 分岐は RAG 評価エージェントに対して実際に呼び出される経路であり、死んだコードではない。 |
 | slim-plus-extras の依存形態の維持 | **準拠** | [pyproject.toml:22](../pyproject.toml#L22) `pydantic-ai-slim[logfire,openai]>=1.99.0,<2.0` — メタパッケージ `pydantic-ai` は使用せず、extras 形態のまま。 |
 
 チェックリストに含まれない、**唯一確認済みのハードブレイク**も併せて記録する:
@@ -708,7 +708,7 @@ pydantic-ai は 2026-08-01 時点で 2.10 → 2.22 まで進んでいる一方�
 
 追補日: 2026-08-11。本章は `003-pydantic-ai-v2-migration` が §8.3.1–8.3.2 に記録した
 「`pydantic-ai-litellm` の v2 対応前提は満たされている」という結論の誤りを訂正する追補である。
-§7・§8 追補と同じ方針で、レポート本体を書き換えず追記する(ADR-7)。この訂正は本 feature の
+§7・§8 追補と同じ方針で、レポート本体を書き換えず追記する。この訂正は本 feature の
 スコープ(v2 移行の**準備のみ**)を変更するものではなく、記録される結論のみを変更する。
 
 ### 9.1 §8.3.2 の訂正: アダプタは 2.x 系に対して一度も解決・ロック・CI テストされていない
@@ -751,7 +751,7 @@ v2 系そのものを対象に出ている」という前提も、CHANGELOG が�
 構築する `Model` インスタンスの内部実装として実行時に呼び出されるため、ロック canary の監視範囲
 に含まれない。9.1 の訂正が示す通りアダプタの v2 対応は前提として満たされておらず未検証のため、
 本 feature の完了は「v2 移行に安全網付きで着手できる状態」を意味しない。移行の着手は spec.md の
-Out of Scope 節が明記する通り、別 spec で実行・記録される Requirement 8 のアダプタ互換性ゲート
+Out of Scope 節が明記する通り、別途実行・記録されるアダプタ互換性ゲート
 (unit 9、`docs/adapter-probe-report.md`)の結果を待つ必要があり、ロック canary の green はこの
 ゲートの代替にならない。
 
@@ -760,7 +760,7 @@ Out of Scope 節が明記する通り、別 spec で実行・記録される Req
 追補日: 2026-08-11。本章は `003-pydantic-ai-v2-migration` の unit 5 が `_get_cached_model`
 (`app/deps/workflow.py`)を完全に削除したことを踏まえ、本レポートが同関数を「解消済み」として
 記録していた5箇所を訂正する追補である。§7・§8・§9 追補と同じ方針で、レポート本体を書き換えず
-追記する(ADR-7)。`_get_cached_model` は現在のコードに存在せず、以下いずれの参照も
+追記する。`_get_cached_model` は現在のコードに存在せず、以下いずれの参照も
 `app/deps/workflow.py` の現在の行番号とは対応しない。
 
 ### 10.1 §3 M-9 見出しの訂正(本ファイル §3, `_get_cached_model` が自身の引数を無視する)
@@ -814,19 +814,19 @@ finding 2 が記録した修正(呼び出し側で `settings.llm_base_url` を `
 
 ---
 
-## 11. 追補5: アダプタ互換性ゲート(Requirement 8)の実行結果(003-pydantic-ai-v2-migration unit 9)
+## 11. 追補5: アダプタ互換性ゲートの実行結果(003-pydantic-ai-v2-migration unit 9)
 
 追補日: 2026-08-11。本章は `003-pydantic-ai-v2-migration` unit 9 が §9 の訂正で指摘した
 「アダプタは2.x系に対して一度も解決・ロック・CIテストされたことがない」という未検証状態を、
-実際にゲート(Requirement 8)を実行することで解消した結果を記録する追補である。§7・§8・§9・
-§10 追補と同じ方針で、レポート本体を書き換えず追記する(ADR-7)。
+実際にゲートを実行することで解消した結果を記録する追補である。§7・§8・§9・
+§10 追補と同じ方針で、レポート本体を書き換えず追記する。
 
 **ゲートは実行され、結果は FAILED と記録された。** 完全な証跡(隔離機構、解決済みバージョン
 一式、6ステージそれぞれの実行結果、失敗の分類、判定根拠)は
 [`docs/adapter-probe-report.md`](adapter-probe-report.md) に記録されている
 ——`.gitignore` が `.sdd/` ツリー全体を除外するため、このレポート自身が `docs/` に置かれている
-のと同じ理由で、`.sdd/specs/003-pydantic-ai-v2-migration/spec.md` だけでなく本ドキュメントにも
-参照を残す(Requirement 8.6 が要求する「追跡対象ファイルからの参照」)。
+のと同じ理由で、 だけでなく本ドキュメントにも
+参照を残す(「追跡対象ファイルからの参照」の要求)。
 
 要点のみここに記す:
 
@@ -840,10 +840,10 @@ finding 2 が記録した修正(呼び出し側で `settings.llm_base_url` を `
   `UsageLimitExceeded` のメッセージ末尾に案内文を追記するようになったため、厳密一致
   (`==`)でテンプレート文字列をピン止めしていたテストが壊れる。実際の分類ロジック
   (`app/agents/guardrails.py::classify_usage_limit_exceeded`)は部分一致
-  (`in`)判定のみを行うため本番動作への影響はないが、Requirement 8.5 の「3件目の失敗が
+  (`in`)判定のみを行うため本番動作への影響はないが、「3件目の失敗が
   発生した場合はゲートを failed と記録する」という機械的な規則には重大度の閾値がなく、
   この3件目をもって **ゲートは failed と記録された**。
-- Requirement 8.8 により、Requirement 9・10・11 は unmet と記録され、代替策
+- この判定により、該当要件は unmet と記録され、代替策
   (アダプタへのパッチ適用・ベンダリング・LiteLLM ルーティングを pydantic-ai
   ネイティブの OpenAI 互換ルートへ置き換える)の検討は本 spec の範囲外の別 spec に
   委ねられる。

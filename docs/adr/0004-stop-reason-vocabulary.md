@@ -2,18 +2,15 @@
 
 - **Status**: Accepted
 - **Date**: 2026-09-21
-- **仕様根拠**: `specs/006-repo-consolidation/spec.md` R8.3, R8.4（本 ADR の起票元）、
-  `docs/cross-repo-adoption-review.md` X-5（写像表の出典）、
-  `packages/schemas/src/run-metrics.ts`（TS 側実装）、
-  `services/api/app/agents/guardrails.py`（Python 側実装）
+- **関連**: `docs/cross-repo-adoption-review.md` X-5（写像表の出典）、`packages/schemas/src/run-metrics.ts`（TS 側実装）、`services/api/app/agents/guardrails.py`（Python 側実装）
 
-散文は日本語、識別子・型・パス・コードは英語（`spec.json` `language: ja` の慣例に合わせる）。
+散文は日本語、識別子・型・パス・コードは英語。
 
 ---
 
 ## Context
 
-Task 6（`specs/006-repo-consolidation/`、`git subtree add --prefix=services/api`）の完了により、
+Task 6（`git subtree add --prefix=services/api`）の完了により、
 このハブは**閉じた停止理由語彙を持つ 2 つの独立実装**を同一リポジトリ内に持つに至った:
 
 - **TS 側**（`packages/schemas/src/run-metrics.ts:16`）: `runStopReasonSchema` が
@@ -31,7 +28,7 @@ Task 6（`specs/006-repo-consolidation/`、`git subtree add --prefix=services/ap
 
 正本レビュー X-5（`docs/cross-repo-adoption-review.md`）はこの 2 語彙を写像したが、
 「今回は統一しない」として判断を先送りし、**両方を抱える repo（このハブ）が現れた時点で
-決めること**を明示的な条件としていた。Task 6 の完了によりその条件が成立したため、
+決めること**を明示的な条件としていた。このハブへの `services/api` 統合によりその条件が成立したため、
 本 ADR で正式に裁定する。
 
 ## 写像表（X-5 からの引用・変更なし）
@@ -50,7 +47,7 @@ Task 6（`specs/006-repo-consolidation/`、`git subtree add --prefix=services/ap
 **語彙を強制統一しない。** TS 4 値・Python 5 値は、それぞれの言語ランタイム・監査経路に対して
 現状のまま独立に運用する。
 
-**根拠**（R8.4）:
+**根拠**:
 
 1. **TS 4 値は後方互換の制約下にある。** `runStopReasonSchema` は `JobEvent.completion.metrics`
    （SSE wire）と `runAuditEntrySchema`（監査ログ永続化）の両方に既に出ており、値を追加・変更
@@ -78,10 +75,10 @@ Task 6（`specs/006-repo-consolidation/`、`git subtree add --prefix=services/ap
   — `apps/web`/`apps/worker` と `services/api` は HTTP 境界すら共有していない）、その時点で
   改めて変換方針（写像表のどの行を losslessly 変換できるか）を設計する。
 - ドキュメント上は本 ADR と写像表を**唯一の参照点**とする。`docs/guide/loop-engineering.md`
-  （Task 5 で作成）は既にこの写像表と本 ADR の起票条件を記載しており、変更不要。
+  は既にこの写像表と本 ADR の起票条件を記載しており、変更不要。
 - `pydantic-ai-agentic-patterns` の未解決 `I-H10`（停止理由が語彙化されておらず、トークン予算に
   よる停止も無い）を解消する場合、移植元は**必ず Python 5 値側**（`services/api` の
-  `StopReason` ＋ 副作用前トークン予算）とする（R8.5、`docs/guide/agentic-engineering.md` に
+  `StopReason` ＋ 副作用前トークン予算）とする（`docs/guide/agentic-engineering.md` に
   記載済み）。TS 4 値を移植元にしないのは、`I-H10` が対象とする教材コードが Python であり、
   言語を跨いだ変換より同言語内の直接移植の方が忠実度が高いため。
 
@@ -100,7 +97,7 @@ Task 6（`specs/006-repo-consolidation/`、`git subtree add --prefix=services/ap
 ## References
 
 - [`docs/cross-repo-adoption-review.md`](../cross-repo-adoption-review.md) X-5（写像表の出典）
-- [`specs/006-repo-consolidation/spec.md`](../../specs/006-repo-consolidation/spec.md) R8.3, R8.4
+-
 - [`packages/schemas/src/run-metrics.ts`](../../packages/schemas/src/run-metrics.ts)（TS 4 値・`runMetricsSchema`）
 - [`packages/schemas/src/deps.ts`](../../packages/schemas/src/deps.ts)（`runAuditEntrySchema` — 監査ログ経路）
 - [`services/api/app/agents/guardrails.py`](../../services/api/app/agents/guardrails.py)（Python 5 値・`_GuardedToolset`）

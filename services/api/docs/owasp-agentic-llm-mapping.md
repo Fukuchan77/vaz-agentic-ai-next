@@ -16,7 +16,7 @@ taxonomy for a system with goals, tool access, memory, and multi-step
 autonomy — a different granularity, not a duplicate one.
 
 This document owns the mapping only; each control is owned and maintained by
-its own component (see `plan.md`'s Components section). Update this table
+its own component (see 's Components section). Update this table
 whenever a cited file's mitigating behavior changes materially, not on every
 unrelated edit to that file.
 
@@ -59,7 +59,7 @@ unrelated edit to that file.
   (e.g. no secrets in the system prompt) with no dedicated control — revisit
   if that assumption changes (e.g. the system prompt starts carrying
   sensitive context).
-- Requirement 15's tool-design conventions (naming, pagination, lenient
+- tool-design conventions (naming, pagination, lenient
   parsing) are a code-quality/reliability concern for future real tools, not
   a distinct OWASP Top 10 risk, and are tracked separately in
   `docs/tool-design-conventions.md`.

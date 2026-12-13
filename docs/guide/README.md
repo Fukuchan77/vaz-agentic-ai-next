@@ -2,7 +2,7 @@
 
 Agentic AI アプリ開発の**本番エンジニアリング・リファレンス**（手法別）。入門から順に学ぶ学習パスは
 兄弟リポジトリ `from-genai-to-agentic-ai`（19 モジュール。対応表は下の「学習パスとの対応」）が担う。
-2026-10-03 の役割分担による（[`specs/008-hub-consolidation-followup/spec.md`](../../specs/008-hub-consolidation-followup/spec.md) R6.1）。骨格は
+2026-10-03 の役割分担による。骨格は
 [`docs/agentic-engineering-review.md`](../agentic-engineering-review.md) §1 が定義する
 **8 手法**（PE / CE / LE / HE / AE / AO / MCP / EV）で、各手法から (a) このハブでの実装、
 (b) 兄弟リポジトリの教材、(c) [`docs/cross-repo-adoption-review.md`](../cross-repo-adoption-review.md)
@@ -34,12 +34,11 @@ MCP は接続標準、評価は品質保証としてこの階層を貫く。
 ## 書籍原稿（`pydantic-ai-agentic-patterns`）との対応
 
 `pydantic-ai-agentic-patterns/docs/part{1..5}/ch{01..14}.md` は書籍『Agentic AI アプリ開発入門』の
-原稿で、`src/` の実装と 1 対 1 対応する。Phase 3（パターンカタログの取捨選択、
-`specs/006-repo-consolidation/` Requirement 7）は完了済みで、**教材コードは物理的に移設せず、
+原稿で、`src/` の実装と 1 対 1 対応する。Phase 3（パターンカタログの取捨選択）は完了済みで、**教材コードは物理的に移設せず、
 upstream の原稿・実装へのリンクを正本とする**と裁定した。コードだけを引き剥がすと解説と実装が
 分裂するためであり、本ガイドはその決定に従ってリンク参照を維持する。
 
-> **2026-10-03 追記（spec `008`）**: `pydantic-ai-agentic-patterns` は**非公開でアーカイブ**された。
+> **2026-10-03 追記**: `pydantic-ai-agentic-patterns` は**非公開でアーカイブ**された。
 > 外部から参照できないため、本ガイド（`docs/guide/` 全ページ）から同リポジトリへのリンクを外し、
 > 章名・パスは記録として本文に残した。下表は「当時どの章がどの手法に対応していたか」の記録であって、
 > 読みに行ける教材ではない。入門からの学習には `from-genai-to-agentic-ai` の学習パス（下の「学習パスとの対応」）を使う。
@@ -67,7 +66,7 @@ upstream の原稿・実装へのリンクを正本とする**と裁定した。
 `from-genai-to-agentic-ai` は、Python / LangChain の書籍 3 冊を TypeScript / AI SDK v7 へ移植した
 4 フェーズ・19 モジュールの学習パスである。各モジュールの解説は本ガイドの手法ページへ「本番ではどう作るか」
 としてリンクし、本ガイドからは下表で学習パスへ戻る。**本文はどちらにも複製しない。**
-逆向きの対応表の正本は同リポジトリの `specs/curriculum/README.md`「本番実装との対応」。
+逆向きの対応表の正本は同リポジトリの 「本番実装との対応」。
 
 | 手法 | 学習パスのモジュール |
 |---|---|
@@ -89,4 +88,4 @@ upstream の原稿・実装へのリンクを正本とする**と裁定した。
 
 - [`docs/agentic-engineering-review.md`](../agentic-engineering-review.md) — 8 手法の一次情報レビュー（本ガイドが骨格として使う ID 体系の正本）
 - [`docs/cross-repo-adoption-review.md`](../cross-repo-adoption-review.md) — 5 リポジトリ横断の取り込み項目（X-1〜X-16）
-- `specs/006-repo-consolidation/` — 本ガイドを構築した spec（Requirement 5）
+- — 本ガイドを構築した spec

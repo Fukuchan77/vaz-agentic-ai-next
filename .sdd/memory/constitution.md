@@ -1,12 +1,13 @@
 <!--
 SYNC IMPACT REPORT
-Version Change: 2.4.0 → 2.5.0
+Version Change: 2.5.0 → 2.6.0
 Bump criterion: 宣言済みの版の変更は、意図した版上げ（判断の変更）を MINOR、実態への追随（強制された訂正）を PATCH とする。
 Modified Principles:
   - none（原則 1〜11 の文面は変えない）
 Modified Sections:
-  - Additional Constraints / フック負荷配分 → ブラウザ E2E を pre-push から外し、CI の `e2e` ジョブ（Chromium + WebKit）を唯一の E2E ゲートにした。実 LLM の往復は手動（`mise run test:e2e:ollama`）。判断の変更のため MINOR（spec 018）
-  - 改訂履歴 → 2.5.0 の MINOR 改正を追加
+  - Additional Constraints / spec 参照規則 → 完了した spec は `specs/archive/` へ移し、成果物のコードと文書は spec を参照しない（R-A / R-B）。機械検証は `tests/repo/no-spec-references.spec.ts`。
+  - （2.5.0）Additional Constraints / フック負荷配分 → ブラウザ E2E を pre-push から外し、CI の `e2e` ジョブ（Chromium + WebKit）を唯一の E2E ゲートにした。実 LLM の往復は手動（`mise run test:e2e:ollama`）。判断の変更のため MINOR（spec 018）
+  - 改訂履歴 → 2.6.0 の MINOR 改正を追加。本文中の spec 引用を、文書・ADR への参照または記述の削除に置き換えた（改訂履歴の記述は履歴として残す）
 Added Sections:
   - none
 Removed Sections:
@@ -19,7 +20,7 @@ Deferred Items:
 -->
 # vaz-agentic-ai-next Constitution
 
-本憲章は `specs/001-agentic-ai-core-p0/spec-agenticai-core.md` §1.1 の設計原則 7 件を統治規範として
+本憲章は継承元の設計書（`specs/inherited/001-agentic-ai-core-p0/`、参照専用）の設計原則 7 件を統治規範として
 昇格し、SDD ワークフロー側の規範 4 件を追加したものである。各原則には**検証方法**を併記する。
 検証方法を持たない原則は適合判定ができないため、本憲章には置かない。
 
@@ -27,7 +28,7 @@ Deferred Items:
 
 ### 1. マルチエージェント化はトークン対価で正当化する
 
-マルチエージェント構成の採用は、spec §5.1 の判断フローを通過した場合に **のみ** 許される。
+マルチエージェント構成の採用は、継承元設計書の判断フローを通過した場合に **のみ** 許される。
 通過には次の 3 条件すべてを満たすことが MUST である。
 
 - (a) タスクが本質的に幅優先探索である
@@ -54,7 +55,7 @@ JSON Schema 形状比較（余剰フィールドを検出）の **両方** を�
 検出できない。
 
 **例外の明示**: `/v1/chat` は raw `Request` / `StreamingResponse` を扱うため OpenAPI 文書に現れず、
-この型パイプラインの対象外である（spec §7.4）。したがって Playwright E2E が唯一の回帰検出器であり、
+この型パイプラインの対象外である。したがって Playwright E2E が唯一の回帰検出器であり、
 E2E を受け入れ基準から外すことを禁ずる。プロトコルバージョン（`sdk_version=7` ↔ `ai@7.0.x`）は
 両側で単一の定数として持ち、一致を CI でアサートする。
 
@@ -147,7 +148,7 @@ Tool RAG（`capabilities.ToolSearch`）で対処し、上限の引き上げは�
 `allowed_file_url_force_download=frozenset()`）を変更してはならない。最後の値に `'allow-local'` を
 与える経路が CVE-2026-25580 の SSRF である。
 
-**承認経路の 6 防御（D1〜D6）— v1.3.0 で追記（spec 007-cross-repo-adoption-closeout）**:
+**承認経路の 6 防御（D1〜D6）— v1.3.0 で追記**:
 
 `apps/web` の job/approval 経路（`POST /api/jobs/:id/approve` ＋ `GET /api/jobs/:id/stream`）は
 以下の 6 防御を **すべて** 維持しなければならない（MUST）。
@@ -166,7 +167,7 @@ Tool RAG（`capabilities.ToolSearch`）で対処し、上限の引き上げは�
   再試行を防ぐ（post-claim チェック）。累積 usage は `job_step.total_tokens` の `SUM` で取得し、
   SSE 公開契約（`jobEventTypeEnum`）には載せない。
 - **D4 — マスク済み監査の単一 fail-soft 境界**: `recordApprovalDecisions` は承認経路の
-  **唯一の監査発火点** であり、`args` にはキー名のみを記録し値は載せない（R4.7）。
+  **唯一の監査発火点** であり、`args` にはキー名のみを記録し値は載せない。
   失敗しても再開を止めず成功時と同じステータスを返す。
 - **D5 — pending set の原子性**: `claimPending` は `sum(total_tokens)` の読み出しと
   条件付き `UPDATE` を **1 トランザクション** で実行し、影響行数が決定数と一致しないときは
@@ -175,7 +176,7 @@ Tool RAG（`capabilities.ToolSearch`）で対処し、上限の引き上げは�
   `apps/*/src/**` + `packages/*/src/**` を走査し、メールアドレス形リテラルおよび許可リスト判定の
   短絡を検出する。除外例外パスの非空性・実在をアサートし、走査ファイル数の非空アサートを先頭に置く。
 
-これらの防御は `pydantic-ai-sandbox` の `patterns/hitl/` から取り込まれた（spec 007 §7.3）。
+これらの防御は `pydantic-ai-sandbox` の `patterns/hitl/` から取り込まれた。
 `/api/chat` の「サーバ側履歴が正」への転換と `services/api`（verbatim subtree）への適用は
 スコープ外である。
 
@@ -214,11 +215,11 @@ MUST である。原因を理解しないままの再実行を禁ずる。
 
 ### 10. 段階ゲートを飛ばさない
 
-実装は spec §11 のロードマップ順（P0 → P8）に進め、各フェーズは **前フェーズの受け入れ基準を満たしてから**
+実装は 継承元設計書のロードマップ順（P0 → P8）に進め、各フェーズは **前フェーズの受け入れ基準を満たしてから**
 開始することが MUST である。フェーズの並行実行・順序入れ替え・受け入れ基準の事後緩和を禁ずる。
 
 各フェーズ完了後、**新規コンテキストで敵対的レビューを 1 回** 実施することが MUST である。
-spec §6.1.1（ガードレール未結線）と §4.4.1（挿入不可能な層）はいずれもこの方法で検出された欠陥である。
+継承元設計書で検出された欠陥（ガードレール未結線、挿入不可能な層）はいずれもこの方法で検出された欠陥である。
 
 SDD の要件フェーズは **人間の承認** を必須とする。仕様フェーズの一括自動承認を禁ずる。
 誤読された要件は下流のすべてが継承する。
@@ -251,7 +252,7 @@ P8 に到達しないことは失敗ではない。§5.1 のゲートを通過�
 `services/agent`（litellm なし）を同一 uv workspace に入れると、workspace が単一の `uv.lock` に
 束ねるため、二層バージョン方針（§2.6.3）が要求する「2 つの異なる openai 解決」を表現できない。
 この非両立を解消する方針（`apps/agent-api` を workspace から除外するか、二層方針を撤回するか）は
-**P0 着手前に ADR で決定し、plan.md に明記することが MUST である**（spec §12 R14）。
+**P0 着手前に ADR で決定し、plan.md に明記することが MUST である**。
 デフォルト解は「`apps/agent-api` を uv workspace から除外」であり、二層方針の撤回は
 §2.6.2 の脆弱版後退を再現するため禁ずる。
 
@@ -271,7 +272,7 @@ Python はレーンごとの `.python-version`（uv が interpreter を選ぶと
 Python の版を持たない。
 `services/api` は Python 3.14、`services/agent` は Python 3.13 とし、片方の版上げはもう片方を動かさない。
 Python 3.15 は、`services/api` の依存（`chromadb<1.0` → `onnxruntime`、`sentence-transformers` → `torch`）に
-cp315 の wheel が揃うまで採用しない（spec 009 R7.4。再評価の条件は `pydantic-ai-sandbox` spec 014 Requirement 3）。
+cp315 の wheel が揃うまで採用しない（再評価の条件は [`docs/dependency-policy.md`](../../docs/dependency-policy.md) §9 と `pydantic-ai-sandbox` の README に置く）。
 Turborepo 2.10.11（完全一致ピン。`futureFlags.experimentalPythonWorkspaces` に必要）。TypeScript はルートワークスペースで 7.x 安定版を採用し、`openapi-typescript` によるコード生成のみ `@vaz/schemas` 内の TypeScript 6.0.3 に隔離する（ADR-0009。上流の TS 7 対応後に一本化）。
 コマンドは推測せず `mise.toml` を読む。素の `ruff` / `pytest` / `biome` を直接叩かず、
 `mise run <task>` → `uv run` → `pnpm exec` の優先順で実行する。
@@ -323,13 +324,15 @@ SHA ピンの目的は未審査コードの実行を防ぐことだが、実行�
 生成物の未コミット検出）。pre-push は `services/api` の Ollama 依存 leg だけ。ブラウザ E2E と重い監査は CI（`tests.yml` の `e2e` と `gate`）。実 LLM の往復は手動。
 `.githooks/pre-commit` を単一の入口とする。緊急時の `--no-verify` は許すが、CI で同等チェックを必ず再実行する。
 
+**spec 参照規則（2.6.0）**: (R-A) 完了した spec は `specs/archive/` へ移し、各ディレクトリの `ARCHIVED.md` で参照不要であることを明示する。(R-B) 成果物のコード・設定・文書は spec のパス・番号・要件 ID（`R5.1`、`Req 4.3` など）を参照しない。必要な情報は文書または ADR に書く。例外は spec 索引（`specs/README.md`）、`.sdd/` の記録、追記専用の `docs/cross-repo-adoption-review.md`。`tests/repo/no-spec-references.spec.ts` が機械検証する。
+
 **文書の一体変更**: リポジトリルートの `AGENTS.md` と `CLAUDE.md` は単一の変更単位である。片方だけを編集しない。
-仕様の散文は日本語（`spec.json` の `language: "ja"`）、ルートのエージェント向け指示は英語で維持する。
+仕様と文書の散文は日本語、ルートのエージェント向け指示は英語で維持する。
 
 ## Governance
 
 - **Authority**: 本憲章はアドホックな判断に優先する。矛盾は本憲章を優先して解決する。
-  ただし本憲章は `spec-agenticai-core.md` を置き換えない。個別の実装規約は仕様書が詳細を持ち、
+  ただし本憲章は継承元の設計書を置き換えない。個別の実装規約は文書と ADR が詳細を持ち、
   本憲章は「どの判断基準が譲れないか」を定める。仕様書側の記述が本憲章の原則と矛盾する場合は、
   仕様書を改訂するか本憲章を改正するかを明示的に決定し、両者を同時に更新する。
 - **Amendment procedure**: 変更提案 → レビュー → バージョン昇格 → Sync Impact Report への記録。
@@ -362,15 +365,16 @@ SHA ピンの目的は未審査コードの実行を防ぐことだが、実行�
 | 2.3.1 | 2026-11-14 | PATCH | Additional Constraints のツールチェーン記述を実態に合わせて訂正（uv 0.12 系 → 0.13 系。uv 0.13.4 未満が同梱する CA ストアの脆弱性 GHSA-hq85-5cpj-mr62 の修正が 0.12 系に無く、正本の `mise.toml` を 0.13 へ上げたため）。規範自体は変更なし。 |
 | 2.4.0 | 2026-11-15 | MINOR | Node の正本の版を Node 24 LTS → Node 26 LTS へ上げた（意図した版上げのため MINOR。ベータレーンの検証記録は `next-agentic-stack` PR #77）。worker ローダー（ADR-0010）と Dockerfile の pnpm の入れ方を両対応に直したうえで、`mise.toml`、worker の `ARG NODE_VERSION`、`engines.node`、`@types/node` の据え置きを 26 に揃えた（spec 011）。規範（原則 1〜11）は変更なし。 |
 | 2.5.0 | 2026-12-13 | MINOR | フック負荷配分を改めた。ブラウザ E2E を pre-push から外し、CI の `e2e` ジョブ（Chromium + WebKit）を唯一の E2E ゲートにした（二重実行の解消と、クラウドで WebKit を取得できず push のたびに迂回が要る問題の解消。spec 018）。原則 1〜11 は変更なし。 |
+| 2.6.0 | 2026-12-13 | MINOR | spec 参照規則（R-A: 完了 spec は `specs/archive/` へ、R-B: 成果物は spec を参照しない）を追加。本文の spec 引用を文書・ADR 参照に置換。`AGENTS.md` と同時に更新。 |
 
 ### 未決事項（Deferred）
 
 - **TODO(BRANCH_COVERAGE_THRESHOLD)**: 分岐カバレッジの数値しきい値は P0 で `vitest --coverage` /
   `pytest` の実測ベースラインを取得したあと、次回改正（MINOR）で確定する。根拠のない数値を先に固定すると
-  原則 8（実測主義）に反するため、意図的に保留する（REQ-7.7）。
+  原則 8（実測主義）に反するため、意図的に保留する。
 
 ---
 
-**Version**: 2.5.0 |
+**Version**: 2.6.0 |
 **Ratified**: 2026-08-29 |
 **Last amended**: 2026-12-13
