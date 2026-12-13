@@ -22,11 +22,11 @@
 - 外部のハーネス設計書との差分は [`agentic-harness-design-review.md`](./agentic-harness-design-review.md)
   が正本で、採否は [`adr/0011-harness-design-intake.md`](./adr/0011-harness-design-intake.md)
   (Proposed)に残す。実装検証は `pydantic-ai-sandbox` のベータレーンで行う。
-- 6 リポジトリの依存クールダウンの表は [`dependency-policy.md`](./dependency-policy.md) §9.5 が正本で、
+- 4 リポジトリ(統合後)の依存クールダウンの表は [`dependency-policy.md`](./dependency-policy.md) §9.5 が正本で、
   判断の理由は [`adr/0012-dependency-cooldown-matrix.md`](./adr/0012-dependency-cooldown-matrix.md) に残す。
-- 6 リポジトリの入口(役割・区分・入口の早見表)は [`ATLAS.md`](./ATLAS.md) が正本。
-- 6 リポジトリの構成(submodule と monorepo の比較、学習リポの統合方針)は
-  [`adr/0014-repository-structure.md`](./adr/0014-repository-structure.md)(Proposed)が正本で、
+- 4 リポジトリの入口(役割・区分・入口の早見表)は [`ATLAS.md`](./ATLAS.md) が正本。
+- リポジトリ構成(submodule と monorepo の比較、学習リポの統合と 6 → 4 の結果)は
+  [`adr/0014-repository-structure.md`](./adr/0014-repository-structure.md)が正本で、
   根拠は [`specs/017-repository-structure/`](../specs/017-repository-structure/spec.md) に残す。
 - セキュリティレビューの記録は [`.sdd/reviews/`](../.sdd/reviews/security-review-20261210.md)、脅威モデルは
   [`.sdd/security/threat-model.md`](../.sdd/security/threat-model.md) が正本。指摘の修正は

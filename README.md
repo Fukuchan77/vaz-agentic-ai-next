@@ -39,8 +39,8 @@ form a reading order (each links to the next; prose is never duplicated):
 
 | Step | Repository | What you get |
 | --- | --- | --- |
-| 0 | [`secure-dev-roadmap`](https://github.com/Fukuchan77/secure-dev-roadmap) | Security fundamentals (optional, can run in parallel) |
-| 1 | [`genai-lab-ts`](https://github.com/Fukuchan77/genai-lab-ts) | 8 hands-on stages: LLM calls to approval-gated tools |
+| 0 | [`from-genai-to-agentic-ai`](https://github.com/Fukuchan77/from-genai-to-agentic-ai) `security/` | Security fundamentals (optional, can run in parallel; formerly `secure-dev-roadmap`) |
+| 1 | [`from-genai-to-agentic-ai`](https://github.com/Fukuchan77/from-genai-to-agentic-ai) `labs/genai-lab-ts` | 8 hands-on stages: LLM calls to approval-gated tools (formerly `genai-lab-ts`) |
 | 2 | [`from-genai-to-agentic-ai`](https://github.com/Fukuchan77/from-genai-to-agentic-ai) | 19-module learning path (RAG, workflows, agents, evals) |
 | 3 | **this repository** | Production decisions (ADRs), defenses and operations; start at [`docs/guide/`](docs/guide/README.md) |
 
@@ -233,7 +233,7 @@ React Compiler による最適化ボイラープレートの排除と、Rust 製
 
 ### 学習の始め方
 
-このリポジトリは本番向けの統合ハブです。初めての方は上の英語節「Where to start (learning path)」の順(`secure-dev-roadmap` → `genai-lab-ts` → `from-genai-to-agentic-ai` → 本リポジトリの [`docs/guide/`](docs/guide/README.md))で読み進めてください。
+このリポジトリは本番向けの統合ハブです。初めての方は上の英語節「Where to start (learning path)」の順(`from-genai-to-agentic-ai` の `security/` → `labs/genai-lab-ts` → 同リポジトリの学習パス → 本リポジトリの [`docs/guide/`](docs/guide/README.md))で読み進めてください。
 
 ### はじめに
 

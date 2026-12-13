@@ -252,17 +252,22 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 
 ---
 
-## 9. 6 リポジトリの版方針と統一マトリクス
+## 9. 4 リポジトリの版方針と統一マトリクス
 
 2026-12-06 の棚卸し(承認者 GitHub アカウント `Fukuchan77`)で決めた方針。ハブがこの表の正本で、
 他のリポジトリは自分の行を参照する(他リポジトリのパスはコードスパンで書き、リンクにしない)。
+
+2026-12-13 に 6 リポジトリを 4 つにした([ADR-0014](./adr/0014-repository-structure.md)、spec [`017`](../specs/017-repository-structure/spec.md))。
+`genai-lab-ts` は `from-genai-to-agentic-ai` の `labs/genai-lab-ts` に、`secure-dev-roadmap` は同 `security/` に、履歴つきで移った。
+どちらも独立した pnpm / uv のルートで、版・クールダウン・ワークフローを自分で持つ。旧リポジトリはアーカイブされる。
+以降の節で旧リポジトリ名が出る記述は、統合前の記録として残してあり、`labs/genai-lab-ts` と `security/` の値を表す。
 
 ### 9.1 3 区分
 
 | 区分 | リポジトリ | 版の方針 |
 |---|---|---|
-| 本番 | `vaz-agentic-ai-next`(ハブ)、`secure-dev-roadmap` | npm / PyPI の `latest` の stable を exact または `^` で固定する。`rc` / `beta` / `canary` / `next` タグと、`next-*` などの先行チャネルは入れない |
-| 学習 | `genai-lab-ts`、`from-genai-to-agentic-ai` | main は stable の exact pin(公開から 24 時間以上)。先行版(Node 27 alpha など)はこのリポジトリでは試さない。検証は `next-agentic-stack` に集約する(§9.7)。例外は §9.4 |
+| 本番 | `vaz-agentic-ai-next`(ハブ) | npm / PyPI の `latest` の stable を exact または `^` で固定する。`rc` / `beta` / `canary` / `next` タグと、`next-*` などの先行チャネルは入れない |
+| 学習 | `from-genai-to-agentic-ai`(ルート、`labs/genai-lab-ts`、`security/`) | main は stable の exact pin(公開から 24 時間以上)。先行版(Node 27 alpha など)はこのリポジトリでは試さない。検証は `next-agentic-stack` に集約する(§9.7)。例外は §9.4 |
 | 検証 | `next-agentic-stack`、`pydantic-ai-sandbox` | rc / canary / next の最新を追う。ハブへは §8 の手順で取り込む |
 
 ### 9.2 版マトリクス(2026-12-11 時点の最新。公開から 24 時間以上たった版)
@@ -322,11 +327,11 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
   semgrep はローカルの `/dependency-security-refresh` などで実行済みで、台帳の semgrep 行(`from-genai-to-agentic-ai` 8 件、ハブ 2 件、`secure-dev-roadmap` 1 件)に本物の脆弱性は 0 件だった。
   コード系ルール(`detect-non-literal-regexp`、logger の資格情報漏えいなど)は誤検知で、依存待機期間のルール(7 日以上を要求)は §9.5 の方針(24h / 3 日)と食い違い、CI に入れると常に red になる。CodeQL と重なる部分も大きい。
 - semgrep の扱いは「ローカルで実行し、結果を台帳に記録する」のまま。台帳の `Recheck when` に当たったときに見直す。
-- ワークフロー専用の解析は、`secure-dev-roadmap` が zizmor を CI で動かしている。他のリポジトリは CodeQL の `actions` 言語で補う。
+- ワークフロー専用の解析は、`from-genai-to-agentic-ai` の `security-ci.yml`(旧 `secure-dev-roadmap`)が zizmor を CI で動かしている。他のリポジトリは CodeQL の `actions` 言語で補う。
 
 ### 9.4 例外(2026-12-06 の決定)
 
-- **`secure-dev-roadmap` は 3 日クールダウン**(2026-12-10 に 7 日から短縮。[ADR-0012](./adr/0012-dependency-cooldown-matrix.md)): 自身の `minimumReleaseAge`(4320 分)と
+- **`security/`(旧 `secure-dev-roadmap`)は 3 日クールダウン**(2026-12-10 に 7 日から短縮。[ADR-0012](./adr/0012-dependency-cooldown-matrix.md)。2026-12-13 に本番区分から学習区分へ移った): 自身の `minimumReleaseAge`(4320 分)と
   Dependabot の cooldown(3 日)を満たす最新にそろえる。`latest` との差は、公開から 3 日たつと次の定期更新で解消する。
 - **学習用 2 リポジトリの TypeScript は 7.1 の先行版を exact pin のまま**: `genai-lab-ts`(7.1.0-beta)は
   `tsconfig.json` の `es2026` と、7.1 のコンパイラ API(`typescript/ast`、`typescript/sync`)を読む 26 本のテストが 7.0.2 では通らない。
@@ -344,11 +349,11 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 | `vaz-agentic-ai-next`(ハブ) | 1440(24h) | なし(Dependabot 側だけ) | 1 日(npm / uv / docker。actions は意図的に無し) |
 | `next-agentic-stack` | 1440 | 該当なし | 1 日(npm。actions は無し) |
 | `pydantic-ai-sandbox` | 該当なし | ルートと全 `patterns/*` レーンに `1 day` | 1 日(pip 3 ブロック + actions) |
-| `from-genai-to-agentic-ai` | 1440 | 該当なし | 1 日 |
-| `genai-lab-ts` | 1440(`minimumReleaseAgeStrict`) | 該当なし | 1 日 |
-| `secure-dev-roadmap` | 4320(3 日) | `3 days` | 3 日 |
+| `from-genai-to-agentic-ai`(ルート) | 1440 | 該当なし | 1 日 |
+| `from-genai-to-agentic-ai` の `labs/genai-lab-ts` | 1440(`minimumReleaseAgeStrict`) | 該当なし | 1 日 |
+| `from-genai-to-agentic-ai` の `security/` | 4320(3 日) | `3 days` | 3 日 |
 
-- 各リポジトリで、pnpm・uv・Dependabot の 3 つを同じ値に保つ。ずれると、Dependabot が pnpm / uv の拒否する版の PR を作る。
+- 各ルート(`labs/genai-lab-ts` と `security/` を含む)で、pnpm・uv・Dependabot の 3 つを同じ値に保つ。`dependabot.yml` と zizmor の設定はリポジトリのルートに 1 つだけなので、`security/` の 3 日はルートの `dependabot.yml` の該当エントリに、zizmor の `dependabot-cooldown` のしきい値は 1 日(リポジトリ全体の方針)にしてある。ずれると、Dependabot が pnpm / uv の拒否する版の PR を作る。
 - **セキュリティ修正の例外**: Dependabot の security updates は cooldown の対象外。pnpm の `minimumReleaseAgeExclude` と uv の `exclude-newer-package` は、対象パッケージだけを、期限と理由のコメントつきで追加し、導入後に外す(§5)。
 - クールダウンはタイポスクワットや長期潜伏型の侵害には効かない。`trustPolicy`、`allowBuilds`、audit と併用する。
 
@@ -377,8 +382,8 @@ Node 27 alpha の overlay レーン(`mise.node27.toml`、`verify-node27` ジョ�
 
 ### 9.8 先行版 Python(3.15 beta・3.16 alpha)も `pydantic-ai-sandbox` で検証する(2026-12-11)
 
-§9.7 の Node 27 と同じ構成。先行版 CPython の検証は検証区分の `pydantic-ai-sandbox` に集約し、本番区分(ハブ、`secure-dev-roadmap`)と
-学習区分は stable の Python のままにする。
+§9.7 の Node 27 と同じ構成。先行版 CPython の検証は検証区分の `pydantic-ai-sandbox` に集約し、本番区分(ハブ)と
+学習区分(`security/` を含む)は stable の Python のままにする。
 
 | 項目 | 置き場 |
 |---|---|
