@@ -92,7 +92,7 @@ RAG コーパスへの埋め込みは provider/model/dim が既存コーパス�
 - 状態: Mitigated
 - 実装: [`packages/config/src/model-allowlist.ts`](../packages/config/src/model-allowlist.ts)、[`scripts/forbid-model-ids.sh`](../scripts/forbid-model-ids.sh)、[`packages/rag/src/ingest/index.ts`](../packages/rag/src/ingest/index.ts)（`assertNoProviderMixing`）
 - テスト: `packages/config/tests/model-allowlist.spec.ts`、`packages/rag/tests/ingest.spec.ts`（`assertNoProviderMixing`）
-- CI: `.github/workflows/lint.yml`、`Model-ID gate`
+- CI: `.github/workflows/tests.yml`、`Model-ID gate`
 
 ## LLM05: Improper Output Handling
 

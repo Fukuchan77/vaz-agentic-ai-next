@@ -1,7 +1,7 @@
 name: tests
 
-# Runner-usage budget: `main` + pull requests only (same rationale as lint.yml) —
-# the pre-commit hook already runs vitest and `pnpm audit` on every commit.
+# Runner-usage budget: `main` + pull requests only — the pre-commit hook already runs
+# biome, tsc, vitest and `pnpm audit` on every commit.
 on:
   push:
     branches: [main]
@@ -18,6 +18,34 @@ permissions:
   contents: read
 
 jobs:
+  # Moved here from lint.yml so `gate` — the sole required status check — covers it too.
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Model-ID gate (R1.8/ADR-5): plain grep, needs no install — fail fast
+      # before the pnpm setup steps.
+      - name: Model-ID gate
+        run: bash scripts/forbid-model-ids.sh
+
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm exec biome check .
+
+      - name: Type Check
+        run: pnpm -r run typecheck
+
   unit:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -58,18 +86,13 @@ jobs:
       - name: Security Audit
         run: pnpm audit --audit-level=moderate
 
-  # X-14: a CI-side safety net for the specs a `--no-verify` push skips entirely
-  # (pre-push owns the full E2E suite, including the real Ollama chat round-trip
-  # — see .githooks/pre-push and README's CI section). This job deliberately does
-  # NOT try to reproduce that: no Postgres/Redis/Ollama service containers, no
-  # ANTHROPIC_API_KEY, chromium + webkit (the same matrix pre-push runs) — the
-  # specs that need real infra/secrets (`chat-anthropic.spec.ts` /
-  # `chat-ollama.spec.ts` / `locator-citation.spec.ts`) self-skip via their own
-  # `test.skip(...)` guards, same as they do for a developer running
-  # `test:e2e` without that infra locally. What this job DOES cover for real:
-  # `home.spec.ts` (no infra) and `approval-resume.spec.ts` (an in-memory fake
-  # `DurableEngine`, no Docker — see that spec's SCOPE/FIDELITY note), so a push
-  # that skips pre-push still gets a real (if partial) E2E signal instead of none.
+  # The single E2E gate (X-14; the pre-push hook no longer runs E2E). No Postgres/Redis/Ollama
+  # service containers and no ANTHROPIC_API_KEY, so the specs that need real infra or secrets
+  # (`chat-anthropic.spec.ts` / `chat-ollama.spec.ts` / `locator-citation.spec.ts`) self-skip via
+  # their own `test.skip(...)` guards. The real local-LLM round-trip is run by hand with
+  # `mise run test:e2e:ollama`. What this job DOES cover for real: chromium + webkit for
+  # `home.spec.ts` (no infra) and `approval-resume.spec.ts` (an in-memory fake `DurableEngine`,
+  # no Docker — see that spec's SCOPE/FIDELITY note).
   e2e:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -172,22 +195,23 @@ jobs:
         run: scripts/verify-worker-image.sh
 
   # Sole required status check (branch protection targets this job, not the
-  # individual jobs above) so `unit`/`audit`/`e2e`/`worker-image` can stay independent and
+  # individual jobs above) so `lint`/`unit`/`audit`/`e2e`/`worker-image` can stay independent and
   # visible even when one of them fails.
   gate:
     runs-on: ubuntu-24.04
     timeout-minutes: 2
-    needs: [unit, audit, e2e, bundle-size, worker-image]
+    needs: [lint, unit, audit, e2e, bundle-size, worker-image]
     if: always()
 
     steps:
       - name: Check required jobs succeeded
         run: |
-          if [ "${{ needs.unit.result }}" != "success" ] || \
+          if [ "${{ needs.lint.result }}" != "success" ] || \
+             [ "${{ needs.unit.result }}" != "success" ] || \
              [ "${{ needs.audit.result }}" != "success" ] || \
              [ "${{ needs.e2e.result }}" != "success" ] || \
              [ "${{ needs.bundle-size.result }}" != "success" ] || \
              [ "${{ needs.worker-image.result }}" != "success" ]; then
-            echo "unit=${{ needs.unit.result }} audit=${{ needs.audit.result }} e2e=${{ needs.e2e.result }} bundle-size=${{ needs.bundle-size.result }} worker-image=${{ needs.worker-image.result }}"
+            echo "lint=${{ needs.lint.result }} unit=${{ needs.unit.result }} audit=${{ needs.audit.result }} e2e=${{ needs.e2e.result }} bundle-size=${{ needs.bundle-size.result }} worker-image=${{ needs.worker-image.result }}"
             exit 1
           fi
