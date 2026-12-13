@@ -3,7 +3,7 @@
 | Requirement | Task | Test |
 |-------------|------|------|
 | REQ-1 (判断の記録) | 1 | `tests/repo/doc-links.spec.ts` |
-| REQ-2 (C0 入口) | 2 | 未実装(別 PR) |
+| REQ-2 (C0 入口) | 2 | `tests/repo/doc-links.spec.ts`(ATLAS のリンク)。`mise run up` / `atlas` は手元で実行して確認 |
 | REQ-3 (C1 lab 統合) | 3 | 未実装(兄弟リポジトリの PR) |
 | REQ-4 (C2 secure-dev 統合) | 4 | 未実装(兄弟リポジトリの PR) |
 | REQ-5 (C3 文書) | 5 | 未実装 |
