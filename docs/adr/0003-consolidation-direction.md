@@ -126,7 +126,7 @@ Agentic AI 系 5 リポジトリ（`vaz-ai-next` / `fastapi-pydantic-ai-agent` /
 - [`specs/006-repo-consolidation/plan.md`](../../specs/006-repo-consolidation/plan.md) §2.1
 - [`specs/inherited/001-agentic-ai-core-p0/spec-agenticai-core.md`](../../specs/inherited/001-agentic-ai-core-p0/spec-agenticai-core.md) v1.7（supersede 対象の一次情報源）
 - [`specs/inherited/001-agentic-ai-core-p0/tasks.md`](../../specs/inherited/001-agentic-ai-core-p0/tasks.md) T-0, T-1.2, T-1.3, T-2, ADR-P0-05
-- [`specs/memory/constitution.md`](../../specs/memory/constitution.md) v1.2.0
+- [`.sdd/memory/constitution.md`](../../.sdd/memory/constitution.md) v1.2.0
 - [`docs/cross-repo-adoption-review.md`](../cross-repo-adoption-review.md) §6 追記
 - [`docs/adr/0001-mcp-position.md`](./0001-mcp-position.md)（節構成の前例）
 - `mise.toml` `py:check` タスク（`services/agent` の独立レーン設計の実例）

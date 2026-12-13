@@ -4,7 +4,7 @@
 散文は日本語、識別子・型・パス・コードは英語。
 
 > `.sdd/steering/` は**存在しない**。プロジェクトメモリの代替として `CLAUDE.md` /
-> [`AGENTS.md`](../../AGENTS.md) / [`specs/memory/constitution.md`](../memory/constitution.md)
+> [`AGENTS.md`](../../AGENTS.md) / [`.sdd/memory/constitution.md`](../../.sdd/memory/constitution.md)
 > を steering 相当として読んだ（`gap-analysis.md` と同じ扱い）。
 
 ## Discovery type

@@ -634,7 +634,7 @@ JOB_TOKEN_BUDGET : 正の整数、既定値あり（未設定環境で既存ジ�
 
 ## Constitution Compliance
 
-[`specs/memory/constitution.md`](../memory/constitution.md) v1.2.0 の 11 原則 ＋ Additional Constraints を検査した。
+[`.sdd/memory/constitution.md`](../../.sdd/memory/constitution.md) v1.2.0 の 11 原則 ＋ Additional Constraints を検査した。
 
 | Principle | Status | Notes |
 |-----------|--------|-------|

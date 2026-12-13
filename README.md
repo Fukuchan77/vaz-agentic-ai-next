@@ -1,12 +1,14 @@
 <h1 align="center">VAZ-Agentic-AI-Next</h1>
 
 <p align="center">
+  <b>English</b> | <a href="README.ja.md">日本語</a>
+</p>
+
+<p align="center">
   A bleeding-edge AI application repository architecture, blending modern frontend performance with seamless AI orchestration.
 </p>
 
 ---
-
-## English
 
 At its core (**VAZ**), the project harmonizes **V**ercel AI SDK for robust LLM streaming, Next.js 16 **A**pp Router for unified server/client architecture, and **Z**od v4 for rigorous runtime type validation — across a pnpm monorepo of two apps and seven source-only `@vaz/*` packages, plus two independent Python services: an optional document-parsing/evaluation sidecar and a standalone agent API lane.
 
@@ -56,13 +58,13 @@ Prerequisite: [mise](https://mise.jdx.dev) installed (it provides Node 26 LTS, p
 mise install                    # Node 26 / pnpm 12 / uv / gitleaks
 pnpm install                    # install dependencies (also activates git hooks)
 cp .env.example .env.local      # set provider/auth values; host URLs use localhost
-docker compose --env-file .env.local up -d  # Postgres, Redis, Inngest, worker
-(set -a; . ./.env.local; set +a; mise run db:migrate)  # apply packages/db/drizzle/*.sql (idempotent)
-mise run dev                    # http://localhost:3000
+mise run up                     # compose infra -> db:migrate -> dev server (http://localhost:3000)
+mise run down                   # stop the infra again (data volumes are kept)
 ```
 
-`docker compose --env-file .env.local up -d` + `mise run db:migrate` are required for anything beyond a bare
-chat round-trip (RAG ingest, durable jobs, approval flows all need Postgres/Redis/Inngest
+`mise run up` runs `scripts/up.sh`: it starts the compose infra (Postgres, Redis, Inngest, worker),
+applies the idempotent DB migration, then runs the Next.js dev server in the foreground. The infra and
+the migration are required for anything beyond a bare chat round-trip (RAG ingest, durable jobs, approval flows all need Postgres/Redis/Inngest
 running). Plain chat only needs an `AI_PROVIDER` + provider credential in `.env.local`;
 OIDC login needs the `AUTH_*` variables documented in `.env.example`. `POST /api/chat` and
 `POST /api/jobs` require a signed-in session by default (spec 016, ADR-0013): without an IdP
@@ -222,115 +224,6 @@ the map and the single-source-of-truth rules.
 
 The pre-001 root `src/`/`tests/` layout was migrated into `apps/web`; see
 [`specs/001-vaz-ai-update/`](specs/001-vaz-ai-update/) for that decision record.
-
----
-
-## 日本語
-
-**VAZ** = **V**ercel AI SDK(堅牢な LLM ストリーミング)× Next.js 16 **A**pp Router(サーバー/クライアント統合アーキテクチャ)× **Z**od v4(厳格なランタイム型検証)。2 apps + 7 つの source-only `@vaz/*` パッケージからなる pnpm monorepo に、opt-in の文書解析・評価サイドカーと、独立した agent API レーンの 2 つの Python サービスを組み合わせています。
-
-React Compiler による最適化ボイラープレートの排除と、Rust 製高速ツールチェーン(Turbopack・Biome・Vitest)により、開発体験と実行速度の最高峰を目指すリポジトリです。
-
-### 学習の始め方
-
-このリポジトリは本番向けの統合ハブです。初めての方は上の英語節「Where to start (learning path)」の順(`from-genai-to-agentic-ai` の `security/` → `labs/genai-lab-ts` → 同リポジトリの学習パス → 本リポジトリの [`docs/guide/`](docs/guide/README.md))で読み進めてください。
-
-### はじめに
-
-前提: [mise](https://mise.jdx.dev) をインストール済みであること(Node 26 LTS・pnpm 12・`uv`・gitleaks は `mise.toml` の固定バージョンで mise が用意します。pnpm の厳密なビルドは `package.json#packageManager` を正本とします)。
-
-```bash
-mise install                       # Node 26 / pnpm 12 / uv / gitleaks を用意
-pnpm install                       # 依存をインストール(git フックも自動で有効化)
-cp .env.example .env.local         # provider/auth を設定。ホスト向け URL は localhost
-docker compose --env-file .env.local up -d  # Postgres・Redis・Inngest・worker
-(set -a; . ./.env.local; set +a; mise run db:migrate)  # packages/db/drizzle/*.sql を適用(冪等)
-mise run dev                       # http://localhost:3000
-```
-
-チャット単体の動作確認だけなら `docker compose --env-file .env.local up -d` は不要ですが、RAG ingest・
-durable job・承認フローを試すには Postgres/Redis/Inngest が必要なため
-`docker compose --env-file .env.local up -d` + `mise run db:migrate` が前提になります。OIDC ログインを
-試す場合は `.env.example` に記載の `AUTH_*` 系変数を設定してください。`POST /api/chat` と
-`POST /api/jobs` は既定でサインイン必須です(spec 016、ADR-0013)。IdP のテナントが無いローカル開発では
-`.env.local` に `AUTH_REQUIRED=false` を足してください(レート制限 `RATE_LIMIT_*` は常に有効)。Python サイドカー
-(`services/agent`。`--via-parser` ingest や tier2 評価に必要)は opt-in で
-`docker compose --env-file .env.local --profile sidecar up -d` で起動します。
-
-`db:migrate` は `.env.local` を自動では読まないため、上記ではサブシェル内で読み込んでいます。
-対話シェルへ export したままにすると、Next.js と `docker compose` のどちらでもシェルの値が
-`.env.local` より優先され、後から `.env.local` を編集しても反映されなくなるため避けてください。
-
-### AI プロバイダーの切替
-
-チャット API は環境変数からモデルをリクエスト時に解決します(Zod で検証 — `packages/schemas/src/env.ts`)。
-
-- **Anthropic(デフォルト)**: `.env.local` に `ANTHROPIC_API_KEY` を設定(モデルは `claude-opus-5-5`)
-- **OpenAI**: `AI_PROVIDER=openai` と `OPENAI_API_KEY` を設定(モデルは `OPENAI_MODEL`、既定 `gpt-6-sol`)。切り替わるのはチャット / supervisor / judge のモデルのみで、埋め込みは `AI_EMBEDDING_PROVIDER`(Ollama のみ)のまま
-- **ローカル LLM(Ollama、API キー不要)**:
-
-```bash
-ollama pull granite4.2:latest
-AI_PROVIDER=ollama pnpm dev
-```
-
-Ollama は `granite4.2:latest` を汎用の既定値とし、リソース制約時は
-`granite4.2:3b` / `gemma4:e2b`、品質優先の代替は `gemma4:e4b` を
-`OLLAMA_MODEL` に指定します。
-
-### mise タスク
-
-タスクは **mise** で管理します(`mise.toml` が正本)。主なもの:
-
-| 用途                         | mise                        |
-| ---------------------------- | ---------------------------- |
-| 開発サーバー(Turbopack)        | `mise run dev`               |
-| 単体テスト(1 回)               | `mise run test:run`          |
-| E2E テスト                     | `mise run test:e2e`          |
-| Lint / format チェック          | `mise run lint`               |
-| 型チェック                      | `mise run typecheck`          |
-| 依存脆弱性 audit                | `mise run audit`              |
-| バンドルサイズ検査(要 build)     | `mise run size`               |
-| モデル ID ハードコード検出ゲート    | `mise run lint:model-ids`     |
-| DB baseline DDL の適用         | `mise run db:migrate`         |
-| **集約品質ゲート**              | `mise run check`              |
-| Python サイドカー品質ゲート      | `mise run py:check`(`check` 非依存、NFR-1) |
-| Python API 品質ゲート            | `mise run api:check`(`check` 非依存、NFR-1) |
-| `agent-service.ts` 再生成      | `mise run openapi:gen`        |
-
-### 品質ゲート(git フック)
-
-`pnpm install` で `.githooks/` のフックが有効化されます:
-
-- **pre-commit** — lint/format(biome)→ 型チェック(全ワークスペース)→ 単体テスト → `pnpm audit` → モデル ID ハードコード検出ゲート(`scripts/forbid-model-ids.sh`)
-- **pre-push** — Playwright E2E。ローカルで Ollama を検出すると自動的に `AI_PROVIDER=ollama` で実行し、ローカル LLM とのチャット実往復テストも走ります
-
-緊急時は `--no-verify` でスキップできます。CI ではインフラ不要の Chromium + WebKit E2E が実行されますが、ローカル Ollama との実往復は pre-push フックだけが担当するため、`--no-verify` するとその実モデル検証は省略されます。
-
-### サプライチェーン対策
-
-`pnpm audit`(既知 CVE 照合)だけでは防げない攻撃を `pnpm-workspace.yaml` で補完しています。
-
-- `minimumReleaseAge: 1440`: 公開から 24 時間未満のバージョンを解決しない(不正バージョン公開直後の最危険期間を回避)
-- `allowBuilds`: 依存の install スクリプトはデフォルトでブロックし、判断を明示的に記録(現在すべて拒否)
-- pnpm 自体のバージョンを `mise.toml` で固定
-- CI で `pnpm install --frozen-lockfile` + `pnpm audit --audit-level=moderate`
-
-### CI
-
-ランナー使用量を抑えるため、GitHub Actions は **`main` への push と pull request** でのみ発火します(作業ブランチへの中間 push では走りません。ローカルの git フックが一次防衛線です)。実モデルを叩くワークフローは手動 / opt-in です。
-
-- `lint`(`main`+PR)— モデル ID ゲート→biome→tsc
-- `tests`(`main`+PR)— `unit`・`audit`・`e2e`・`bundle-size`・`worker-image` を独立実行し、5 ジョブのいずれかが失敗すると唯一の必須ステータス `gate` が失敗します。`worker-image` は worker の Docker イメージをビルドし、イメージ内で全 worker モジュールの読み込みを確認します(`mise run worker:image`、Docker が必要。実 Postgres/Redis/Inngest での起動は対象外)。`bundle-size` は JS 420 kB / CSS 4.0 kB(brotli)を検査し、`e2e` はインフラなしの Chromium + WebKitです。ローカル Ollama との実往復は pre-push フックが担当します
-- `python`(`main`+PR)— `services/agent/**` の変更時のみ path-filter 発火
-- `api`(`main`+PR)— `services/api/**` の変更時に `mise run api:check` と Redis live lane を path-filter 実行
-- `security-daily`(`cron "0 17 * * *"` + 手動)— 日次のスケジュール実行。pnpm・`services/agent`・`services/api` の 3 依存レーンを別ジョブで監査し、full-history gitleaks も実行します。コミットが無い日でも新規アドバイザリや検出ルール追加を検知します
-- `codeql`(`main`+PR+週次 `cron "24 18 * * 0"` + 手動)— `javascript-typescript`・`python`・`actions`(ワークフロー定義)の CodeQL による静的解析(SAST、`build-mode: none`)。検出は GitHub の Code scanning に集まり、週次実行が変更のないコードに対する新規クエリルールの検出を拾います
-- `dependency-review`(PR のみ)— base と head の依存マニフェストの差分を見て、`moderate` 以上の advisory で失敗します(`pnpm audit` / `pip-audit` と同じ深刻度の下限)
-- `eval-pr`(PR、opt-in)— **`run-eval` ラベル**が付いた PR でのみ実行する LLM judge ゲート(golden set の case ごとに実モデルを呼ぶため)
-- `eval-nightly`(`workflow_dispatch` のみ)— golden set の回帰比較。名前に反してスケジュール実行は廃止済みで、リリース前やプロンプト/モデル/ツール変更後に手動で起動します
-
-構成の変遷は [`specs/001-vaz-ai-update/`](specs/001-vaz-ai-update/) を参照してください(旧 root `src/`/`tests/` から現行 monorepo への移行の意思決定記録)。
 
 ## ⚖️ License
 
