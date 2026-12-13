@@ -18,7 +18,7 @@ dependencies = [
     # `request.app` / `request.scope` from it (AttributeError at startup, so every
     # app-booting test fails). Still broken on logfire 6.2.0; lift the cap once a
     # logfire release fixes it and the unit suite is green with fastapi 0.166+.
-    "fastapi>=0.137,<0.166",
+    "fastapi>=0.137,<0.169",
     "httpx>=0.28.1,<1.0",
     # The counting engine behind `app/middleware/rate_limit.py`. Its `redis`
     # extra is not needed: Redis storage goes through `limits.aio`'s `redispy`
