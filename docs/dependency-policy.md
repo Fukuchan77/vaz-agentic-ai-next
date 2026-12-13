@@ -203,6 +203,12 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 - **レビュー負荷**: 自動生成 PR が `pnpm-workspace.yaml`(overrides/allowBuilds)を触る場合、
   §6 の撤去条件表・レビュー運用と重複しないよう、「ボット PR も `pnpm-workspace.yaml`
   変更時レビュー対象」の運用に一本化する。
+- **minor/patch の一括 PR(2026-12-13)**: npm・`services/agent` の uv・GitHub Actions の各ブロックは、
+  名前付きグループ(ai-sdk / shadcn-ui / tailwind / codeql-action)の**後ろ**に `minor-and-patch`
+  (`patterns: ["*"]`、`update-types: [minor, patch]`)を置く。Dependabot は最初に一致したグループへ振り分けるため、
+  順序が意味を持つ。メジャーは判断なので個別 PR のまま、`cooldown` は変えない。`services/api` の uv には
+  元からある。1 本の PR のどれか 1 件が壊れると PR 全体が赤になる点は、分割して再実行する運用で受ける。
+  `tests/repo/dependabot.spec.ts` が 3 ブロックに該当グループがあり、最後の位置にあることを固定する。
 - **一括統合という選択肢**: Dependabot のオープン PR 上限(npm は既定 5 件)に当たると、
   提案版が実際の最新より古いまま頭打ちになる。また同一ファイルを触る PR が複数同時に開くと
   2 件目以降がコンフリクトする(2026-09-08 の #13/#15 が実例、どちらも `eval-pr.yml`)。

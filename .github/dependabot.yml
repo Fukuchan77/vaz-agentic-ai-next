@@ -57,6 +57,16 @@ updates:
         patterns:
           - "tailwindcss"
           - "@tailwindcss/*"
+      # Catch-all for the rest: every other minor/patch bump in one weekly PR instead
+      # of one PR each. Listed LAST on purpose: Dependabot assigns a dependency to the first
+      # group that matches, so the named sets above keep their own PRs. Majors stay individual
+      # (they are decisions), and security updates are not grouped by this entry.
+      minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
     # The majors AGENTS.md/CLAUDE.md record as deliberately held back — each
     # is a decision (see the "held on purpose" bullet there), not a stale
     # range Dependabot should try to close.
@@ -79,6 +89,13 @@ updates:
     # the only thing keeping the sidecar off freshly-published versions.
     cooldown:
       default-days: 1
+    groups:
+      minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
 
   # services/api's own lane (spec 006-repo-consolidation Task 6, ADR-0003):
   # ignore list ported verbatim from the source repo's dependabot.yml (its
@@ -153,6 +170,12 @@ updates:
       codeql-action:
         patterns:
           - "github/codeql-action*"
+      minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
 
   # Container base images had no automated detection at all until 2026-09-22: every
   # other ecosystem here is a lockfile the audit jobs read, but a base image is
