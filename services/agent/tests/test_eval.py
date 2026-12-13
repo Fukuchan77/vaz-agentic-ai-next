@@ -1,4 +1,4 @@
-"""Contract tests for `POST /eval/faithfulness` and `POST /eval/relevancy` (Req 2.2 / 2.4).
+"""Contract tests for `POST /eval/faithfulness` and `POST /eval/relevancy`.
 
 Exercises the routes through the real FastAPI routing/validation stack via
 `async_client` (`httpx.ASGITransport`, in-process) and overrides
@@ -34,7 +34,7 @@ def _override_judge(judge: PydanticAIJudgeLLM) -> None:
 
 
 class _JudgeWithoutUsageTracking(PydanticAIJudgeLLM):
-    """Fake judge whose `achat` never records `last_usage` (Req 4.1), to
+    """Fake judge whose `achat` never records `last_usage`, to
     force the route's `judge.last_usage is None` branch — the path that
     changed from a bare `assert` to an explicit `RuntimeError`."""
 
@@ -127,7 +127,7 @@ class TestRelevancy:
 
 
 class TestRequestValidation:
-    """`EvalRequest` (Req 3.1) rejects malformed bodies before any judge call."""
+    """`EvalRequest` rejects malformed bodies before any judge call."""
 
     async def test_a_missing_required_field_is_rejected(
         self, async_client: AsyncClient, deterministic_judge_llm: PydanticAIJudgeLLM
@@ -161,7 +161,7 @@ class TestRequestValidation:
 
 
 class TestMissingUsageInvariant:
-    """Req 4.1: `judge.last_usage is None` after `aevaluate()` now raises an
+    """`judge.last_usage is None` after `aevaluate()` now raises an
     explicit `RuntimeError` (readable under `python -O`), not a bare
     `assert`'s `AssertionError`. Starlette's `ServerErrorMiddleware`
     re-raises unhandled exceptions after sending the 500 response, and

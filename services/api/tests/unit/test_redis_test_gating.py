@@ -1,11 +1,11 @@
-"""Repo-guard test: the Redis live-test count declared in `tests/support/redis.py` (Req 6.7).
+"""Repo-guard test: the Redis live-test count declared in `tests/support/redis.py`.
 
 Asserts `REDIS_LIVE_TEST_COUNT` matches both places that restate it: the
 number of `redis`-marked tests in the gated module, and the
 `EXPECT_LIVE_TESTS` literal the PR CI step supplies in the workflow that
 runs this lane. Mirrors `test_chroma_test_gating.py`'s precedent for the
 first restatement, extended to the second because the change unit that
-bumps the session-key prefix (Requirement 11) adds a case to this lane and
+bumps the session-key prefix adds a case to this lane and
 therefore moves the constant - without the second assertion, that unit
 would break CI on a count mismatch with nothing in the repo to catch it
 before a real PR run failed.

@@ -2,7 +2,7 @@ import type { AgentDeps, AuditEntry, LogFields } from "@vaz/schemas/deps";
 import { type AuditLogStore, createAuditSink } from "../src/audit";
 
 /**
- * worker-path `deps.audit` DB sink (R5.5).
+ * worker-path `deps.audit` DB sink.
  *
  * `createAuditSink` implements the {@link AuditSink} contract: it records every
  * tool execution (who / which job / with what arguments) to an audit log in the
@@ -13,7 +13,7 @@ import { type AuditLogStore, createAuditSink } from "../src/audit";
  * FAIL-LOUD (contrast with the fail-soft events sink): a mandated audit
  * record must never be silently dropped, so a store failure is logged and
  * RE-THROWN — the firing point owns the fail-open/closed policy. Arguments are
- * persisted to the DB (R5.5's purpose) but never written to logs (R4.7).
+ * persisted to the DB (purpose) but never written to logs.
  */
 
 const JOB_ID = "11111111-1111-4111-8111-111111111111";
@@ -69,7 +69,7 @@ function recordingStore(fail = false): { store: AuditLogStore; inserted: AuditEn
 	};
 }
 
-describe("createAuditSink — record every tool execution (R5.5)", () => {
+describe("createAuditSink — record every tool execution", () => {
 	test("persists who / which job / tool / arguments / ts to the store", async () => {
 		const { deps } = makeDeps();
 		const { store, inserted } = recordingStore();
@@ -117,7 +117,7 @@ describe("createAuditSink — fail-loud (a mandated record must not be dropped)"
 		expect(logs.some((l) => l.level === "error")).toBe(true);
 	});
 
-	test("failure log carries correlation ids but no raw arguments (R4.7)", async () => {
+	test("failure log carries correlation ids but no raw arguments", async () => {
 		const { deps, logs } = makeDeps();
 		const { store } = recordingStore(true);
 		await expect(createAuditSink(deps, { store }).record(entry())).rejects.toThrow();

@@ -10,7 +10,7 @@ import { cosineDistance, eq } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 
 /**
- * RAG retrieve path (R2.1): reranker-less vector search (R2.7).
+ * RAG retrieve path: reranker-less vector search.
  *
  * Like the ingest path, the search is expressed over injected seams —
  * a {@link RetrievalStore} and an {@link EmbedQuery} — so {@link retrieve} runs
@@ -75,7 +75,7 @@ export interface RetrieveDeps {
 	 * The provider/model the query is embedded with. When both this and the
 	 * store's profile are known and differ, retrieval refuses to run — querying a
 	 * corpus with a different (even same-dimension) embedding model yields a
-	 * meaningless cosine space (R2.2/2.3, read side).
+	 * meaningless cosine space (read side).
 	 */
 	queryProvenance?: QueryProvenance;
 	logger?: Logger;
@@ -90,7 +90,7 @@ export function distanceToScore(distance: number): number {
 }
 
 /**
- * Retrieve the top-k chunks most similar to `query` (R2.1/2.7, no reranker).
+ * Retrieve the top-k chunks most similar to `query` (no reranker).
  * An empty/whitespace query returns `[]` without embedding or searching.
  */
 export async function retrieve(query: string, deps: RetrieveDeps): Promise<RetrievedChunk[]> {
@@ -111,7 +111,7 @@ export async function retrieve(query: string, deps: RetrieveDeps): Promise<Retri
 	}
 
 	// Read-side provenance guard: a same-dimension provider/model swap passes the
-	// dimension check above but searches a different embedding space (R2.2/2.3).
+	// dimension check above but searches a different embedding space.
 	if (deps.queryProvenance && deps.store.getEmbeddingProfile) {
 		const profile = await deps.store.getEmbeddingProfile();
 		if (
@@ -140,7 +140,7 @@ export async function retrieve(query: string, deps: RetrieveDeps): Promise<Retri
 		.sort((a, b) => b.score - a.score);
 }
 
-/** Resolve the default (env-driven) query embedder via `@vaz/config` (R2.3). */
+/** Resolve the default (env-driven) query embedder via `@vaz/config`. */
 export function createDefaultQueryEmbedder(
 	env: Record<string, string | undefined> = process.env,
 ): EmbedQuery {

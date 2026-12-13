@@ -2,7 +2,7 @@ import type { JobEvent } from "@vaz/schemas/workflows";
 import type { JobEventPublisher } from "./events";
 
 /**
- * `apps/worker` Redis-backed progress-event publisher (R3.6 live fan-out).
+ * `apps/worker` Redis-backed progress-event publisher (live fan-out).
  *
  * Concrete implementation of the {@link JobEventPublisher} port (`events.ts`):
  * each {@link JobEvent} is published to a per-job Redis channel (`job:<jobId>`)
@@ -33,7 +33,7 @@ export function jobChannel(jobId: string, prefix = "job"): string {
 /**
  * Build the Redis-backed {@link JobEventPublisher}: publish each event as JSON to
  * its per-job channel. The SSE route subscribes to `job:<jobId>` and forwards
- * the parsed {@link JobEvent} to the browser (R3.6).
+ * the parsed {@link JobEvent} to the browser.
  */
 export function createJobEventPublisher(
 	client: RedisPublisher,

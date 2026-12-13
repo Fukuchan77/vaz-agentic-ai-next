@@ -39,7 +39,7 @@ def test_build_model_supports_openai_provider(monkeypatch: pytest.MonkeyPatch) -
     """Test that build_model correctly creates OpenAI model.
 
     Asserts the exact LiteLLM-form identifier rather than a substring match
-    (Req 6.12): `"gpt-4o" in str(model.model_name)` would still pass on a
+    `"gpt-4o" in str(model.model_name)` would still pass on a
     regression that forgot the "provider:model" -> "provider/model" rewrite
     (the colon-joined "openai:gpt-4o" also contains "gpt-4o"), so it cannot
     verify the spelling explicitly.
@@ -71,7 +71,7 @@ def test_build_model_openai_prefix_bypasses_v2_native_resolution(
 ) -> None:
     """Confirm v2's changed bare-`openai:` meaning never reaches model construction.
 
-    Req 6.12: pydantic-ai v2 changed what its own model registry
+    Pydantic-ai v2 changed what its own model registry
     (`pydantic_ai.models.infer_model`) resolves a bare `"openai:"`-prefixed
     identifier to - constructing `OpenAIResponsesModel` (the Responses API)
     rather than the pre-v2 Chat Completions model. That change is real, as

@@ -70,7 +70,7 @@ class SecuritySettingsMixin(BaseModel):
     session_signing_key: SecretStr = Field(
         ...,
         description="Secret key used to HMAC-sign server-issued session ids, binding "
-        "them to the authenticated principal (Req 11.1/11.2)",
+        "them to the authenticated principal",
     )
 
     @field_validator("session_signing_key")
@@ -79,7 +79,7 @@ class SecuritySettingsMixin(BaseModel):
         """Validate session_signing_key is not a placeholder and meets minimum strength.
 
         A weak signing key would let an attacker forge session ids and defeat
-        the IDOR protection Req 11.1/11.2 depends on, so this uses the same
+        the IDOR protection depends on, so this uses the same
         strength rule as `api_key` rather than merely requiring non-empty.
 
         Args:
@@ -115,7 +115,7 @@ class SecuritySettingsMixin(BaseModel):
 
         return v
 
-    # Closed vocabulary (Req 1.1-1.4): every production guard in this repository
+    # Closed vocabulary: every production guard in this repository
     # compares `app_env` with equality — the mock-tool guard below, the
     # `allowed_hosts` wildcard guard, `app/agents/chat_agent.py`, and
     # `app/logging_config.py`. A free-form `str` let `prod` or `Production`
@@ -172,7 +172,7 @@ class SecuritySettingsMixin(BaseModel):
         so the header is ignored for every request and every client behind the
         proxy collapses into one rate-limit bucket keyed on the proxy's own
         address. That takes out both the global limit and the stricter
-        `llm_rate_limit` guarding LLM spend (Req 11.3) - silently, since the
+        `llm_rate_limit` guarding LLM spend - silently, since the
         service keeps serving traffic. `docs/production_deployment.md`
         documents CIDR ranges for Nginx, ALB, and Cloudflare, so accepting them
         is what makes the documented configuration actually work.
@@ -363,7 +363,7 @@ class SecuritySettingsMixin(BaseModel):
         default="30/minute",
         description="Rate limit string (e.g. '30/minute') applied per-route to "
         "LLM-invoking endpoints (chat, stream, RAG query), stricter than the "
-        "global 1000/minute default (Req 11.3)",
+        "global 1000/minute default",
     )
 
     @field_validator("llm_rate_limit")
@@ -486,7 +486,7 @@ class SecuritySettingsMixin(BaseModel):
         default=31536000,
         ge=0,
         description="max-age (seconds) for the Strict-Transport-Security header, "
-        "sent only over HTTPS (Req 11.4). Default matches the prior hard-coded "
+        "sent only over HTTPS. Default matches the prior hard-coded "
         "1-year literal",
     )
     hsts_include_subdomains: bool = Field(
@@ -499,7 +499,7 @@ class SecuritySettingsMixin(BaseModel):
         default=False,
         description="Operator confirmation that the ASGI server's "
         "--forwarded-allow-ips/FORWARDED_ALLOW_IPS is configured to trust the "
-        "TLS-terminating proxy. Read only by the startup warning (Req 11.4); "
+        "TLS-terminating proxy. Read only by the startup warning; "
         "grants no trust itself, since scheme trust is resolved entirely at "
         "the ASGI-server layer",
     )

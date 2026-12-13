@@ -6,7 +6,7 @@
 # (gitleaks via `secret-scan:staged`, the model-id gate via `lint:model-ids`, whose
 # scan covers `services/**/*.py`). Invoked by `.githooks/pre-commit` at the hub root;
 # a no-op unless a staged path sits under `services/api/`, so a TS-only commit never
-# needs a Python toolchain (NFR-1).
+# needs a Python toolchain.
 #
 #   1. api:lint            ruff + ty (staged change touches services/api/)
 #   2. tool-conventions    a non-mock `@agent.tool` under app/agents/ fails the commit

@@ -234,7 +234,7 @@ class _FakeRequest:
 
 
 class TestUsageLimitEnforcement:
-    """Req 9.4: the stream path enforces and reports usage limits like the chat path.
+    """The stream path enforces and reports usage limits like the chat path.
 
     Mirrors `tests/unit/agents/test_guardrails.py::TestRunGuardedUsageObject` and
     `tests/unit/api/v1/test_agent_endpoints.py::test_chat_sets_tool_calls_limit_from_settings`

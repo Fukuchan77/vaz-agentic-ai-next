@@ -2,7 +2,7 @@ import { emptyToUndefined } from "@vaz/schemas/env-helpers";
 import { z } from "zod";
 
 /**
- * Schema for infrastructure environment variables (R3.3): `DATABASE_URL`
+ * Schema for infrastructure environment variables: `DATABASE_URL`
  * (required — no sensible default to validate against) and `REDIS_URL`
  * (defaults to the docker compose service hostname). Same shape as
  * `aiEnvSchema`/`authEnvSchema`: a leaf-level `z.object` + `parse<Name>Env`.
@@ -12,12 +12,12 @@ import { z } from "zod";
  * `resolveWebDbEnv`, `apps/worker/src/start.ts`'s `resolveWorkerEnv`,
  * `packages/rag/bin/ingest.ts`'s `resolveDatabaseUrl`) each catch a parse
  * failure and raise their own pre-existing contextual message — refactor-only
- * (R3.4): those messages are unchanged from before this schema existed, so
+ * Those messages are unchanged from before this schema existed, so
  * each root's own tests keep passing on the exact same wording.
  *
  * `REDIS_URL` is trimmed before {@link emptyToUndefined} (rather than relying
  * on the schema's own `.trim()`) so a whitespace-only value falls back to the
- * default instead of failing validation — matching the pre-R3.2 behavior of
+ * default instead of failing validation — matching the earlier behavior of
  * `env.REDIS_URL?.trim() || "redis://redis:6379"`.
  */
 export const infraEnvSchema = z.object({

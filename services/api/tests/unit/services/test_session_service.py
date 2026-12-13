@@ -1,4 +1,4 @@
-"""Unit tests for server-issued, principal-bound session ids (Req 11.1/11.2)."""
+"""Unit tests for server-issued, principal-bound session ids."""
 
 import pytest
 from fastapi import HTTPException
@@ -53,7 +53,7 @@ async def test_authorize_session_accepts_own_minted_session(alice, settings) -> 
 
 @pytest.mark.asyncio
 async def test_authorize_session_rejects_cross_principal_access(alice, bob, settings) -> None:
-    """A session_id minted for one principal is rejected (403) for another (IDOR, Req 11.2)."""
+    """A session_id minted for one principal is rejected (403) for another (IDOR)."""
     session_id = await start_session(alice, settings)
 
     with pytest.raises(HTTPException) as exc_info:

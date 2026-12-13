@@ -1,5 +1,5 @@
 /**
- * `@vaz/agents` public surface (R1.3): the single entry point through which
+ * `@vaz/agents` public surface: the single entry point through which
  * consumers (e.g. `apps/web`'s chat route) obtain the agent core.
  * Consumers import from `@vaz/agents/index` rather than reaching into
  * individual modules. Phase 3+ additions (`supervisor`, `approval-policy`) are

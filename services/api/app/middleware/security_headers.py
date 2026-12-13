@@ -12,7 +12,7 @@ from app.config import Settings
 
 
 def _join_directives(directives: list[str]) -> str:
-    """Render CSP directives with no trailing/duplicated whitespace, each terminated (Req 11.5).
+    """Render CSP directives with no trailing/duplicated whitespace, each terminated.
 
     Args:
         directives: Directive strings (e.g. "default-src 'self'"), no semicolons.
@@ -24,7 +24,7 @@ def _join_directives(directives: list[str]) -> str:
 
 
 # 'unsafe-inline' and the CDN/font hosts below are scoped to the interactive
-# documentation UI only (Req 11.6) - see _is_documentation_path.
+# documentation UI only - see _is_documentation_path.
 _STRICT_CSP = _join_directives(
     [
         "default-src 'self'",
@@ -59,7 +59,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     - Unwanted feature access (Permissions-Policy)
 
     `Strict-Transport-Security` and `Content-Security-Policy` are computed
-    per request (Req 11.3/11.4/11.6) rather than fixed at construction time;
+    per request rather than fixed at construction time;
     the remaining headers are static. Headers can be customized via the
     custom_headers parameter, which always takes precedence.
     """
@@ -75,9 +75,9 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         Args:
             app: ASGI application.
             settings: Application settings; reads `hsts_max_age` and
-                `hsts_include_subdomains` (Req 11.4). Scheme trust itself is
+                `hsts_include_subdomains`. Scheme trust itself is
                 resolved at the ASGI-server layer, not read from settings or
-                forwarded headers here (ADR-5).
+                forwarded headers here.
             custom_headers: Optional dict of custom headers to add or override
                 any default or computed header, including HSTS and CSP.
         """
@@ -98,7 +98,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         }
 
     def _hsts_value(self) -> str:
-        """Build the Strict-Transport-Security value from settings (Req 11.4).
+        """Build the Strict-Transport-Security value from settings.
 
         Returns:
             The header value, e.g. "max-age=31536000; includeSubDomains".
@@ -109,7 +109,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         return value
 
     def _is_documentation_path(self, request: Request) -> bool:
-        """Check whether the request path is part of the interactive docs UI (Req 11.6).
+        """Check whether the request path is part of the interactive docs UI.
 
         Reads the docs paths off the live `FastAPI` app instance
         (`docs_url`/`redoc_url`/`swagger_ui_oauth2_redirect_url`) rather than
@@ -149,8 +149,8 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
 
         # HSTS asserts "this host is always HTTPS" - never true of a
         # plaintext response, so it is omitted entirely rather than sent
-        # unconditionally (Req 11.3/11.4). Scheme comes from the ASGI scope
-        # as resolved by the server layer, never a forwarded header (ADR-5).
+        # unconditionally. Scheme comes from the ASGI scope
+        # as resolved by the server layer, never a forwarded header.
         if request.url.scheme == "https":
             response.headers["Strict-Transport-Security"] = self._hsts_value()
 

@@ -1,4 +1,4 @@
-"""Runtime no-hardcoded-model-id guard (Req 14.2).
+"""Runtime no-hardcoded-model-id guard.
 
 Originally mirrored the `no-hardcoded-model-id` pygrep hook in this lane's
 `.pre-commit-config.yaml`. That file was removed when the lane moved into the

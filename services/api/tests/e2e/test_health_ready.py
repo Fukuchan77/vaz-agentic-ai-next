@@ -3,7 +3,7 @@
 Deep readiness health check at GET /health/ready.
 Tests the endpoint through full HTTP stack using AsyncClient.
 This endpoint requires no authentication and performs live connectivity
-probes against the store/provider selection currently in effect (Req 13.1).
+probes against the store/provider selection currently in effect.
 """
 
 import pytest

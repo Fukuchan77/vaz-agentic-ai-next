@@ -40,7 +40,7 @@ def _verdict_response(info: AgentInfo, *, sufficient: bool, rationale: str) -> M
     """Build the tool-call response the structured-output eval agent expects.
 
     Discriminates on `info.output_tools` (present for the eval agent, absent
-    for the synth agent), not prompt text - Req 10.2/15.4 delete prompt
+    for the synth agent), not prompt text - delete prompt
     sniffing from production code and it must not survive in test fixtures.
     """
     tool = info.output_tools[0]
@@ -64,7 +64,7 @@ def _always_relevant(messages: list, info: AgentInfo) -> ModelResponse:
 def _mock_vector_store() -> AsyncMock:
     """Build a vector-store double with a real int generation.
 
-    Task 3.2: the generation-keyed cache (task 3.4) reads store.generation
+    The generation-keyed cache (task 3.4) reads store.generation
     directly on every store CorrectiveRAGWorkflow.run() receives; an
     unconfigured AsyncMock attribute would leak a Mock object into the
     cache key instead of a real int.
@@ -258,7 +258,7 @@ class TestDeterministicCitationOrdering:
 
 
 class TestDefaultModelResolution:
-    """Req 11.1/11.2: no model supplied still resolves via the chat builder.
+    """No model supplied still resolves via the chat builder.
 
     With no explicit `llm_model`, resolution must go through the same
     builder the chat path uses, never a raw `"provider:model"` settings

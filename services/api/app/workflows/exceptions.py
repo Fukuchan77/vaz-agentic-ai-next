@@ -16,7 +16,7 @@ from pydantic_ai.exceptions import ModelHTTPError
 # this set defaults to permanent, matching the classifier's pre-existing
 # default of False. `pydantic-ai-litellm` wraps every provider error into
 # `ModelHTTPError`, so keying on `.status_code` is the one signal that survives
-# a dependency wording change (Req 7.1).
+# a dependency wording change.
 _TRANSIENT_STATUS_CODES: frozenset[int] = frozenset({408, 409, 429, 500, 502, 503, 504})
 
 
@@ -69,7 +69,7 @@ class RAGWorkflowError(Exception):
         Classification rests on the exception's type or its structured
         attributes (e.g. `ModelHTTPError.status_code`), never on message
         substrings — a provider wording change can no longer silently flip
-        the retry decision (Req 7.1).
+        the retry decision.
 
         Args:
             exception: The exception to classify

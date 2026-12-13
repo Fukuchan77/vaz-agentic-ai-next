@@ -1,4 +1,4 @@
-"""Unit tests for the `EXPECT_LIVE_TESTS` anti-false-green guard (Req 14.3).
+"""Unit tests for the `EXPECT_LIVE_TESTS` anti-false-green guard.
 
 Boundary correction: Task 15's declared boundary for this subtask is
 `tests/conftest.py` only, but TDD (Critical Constraints) requires a failing

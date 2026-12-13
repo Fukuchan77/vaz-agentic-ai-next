@@ -7,8 +7,8 @@ import { MockLanguageModelV4 } from "ai/test";
 import { buildChatTools, createChatAgent } from "../src/chat-agent";
 
 /**
- * RAG retrieval registration in `createChatAgent` (R2.4) and its
- * backward-compatibility guarantee (R1.7): the `searchDocuments` tool is
+ * RAG retrieval registration in `createChatAgent` and its
+ * backward-compatibility guarantee: the `searchDocuments` tool is
  * registered only when a datastore is available — Phase 1 (`db: null`) keeps
  * exactly the Phase 1 tool set. Network/DB-free via the `model` seam
  * (`MockLanguageModelV4`) and the retrieval store/embedder seams.
@@ -42,7 +42,7 @@ const fakeRetrieval = (matches: RetrievalMatch[] = []) => {
 };
 
 describe("buildChatTools — RAG registration decision", () => {
-	test("registers the time + email tools with no datastore (db: null → R1.7 tool set, X-9 sendEmail)", () => {
+	test("registers the time + email tools with no datastore (db: null → tool set, X-9 sendEmail)", () => {
 		expect(Object.keys(buildChatTools(makeDeps())).sort()).toEqual(["getCurrentTime", "sendEmail"]);
 	});
 
@@ -77,7 +77,7 @@ describe("buildChatTools — RAG registration decision", () => {
 	});
 });
 
-describe("createChatAgent — RAG tool execution (R2.4)", () => {
+describe("createChatAgent — RAG tool execution", () => {
 	test("routes a searchDocuments call to the capability and returns chunks + citations", async () => {
 		const retrieval = fakeRetrieval([
 			{

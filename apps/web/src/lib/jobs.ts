@@ -6,7 +6,7 @@ import { getWebDb } from "./db";
 export type { JobOwnerLookup };
 
 /**
- * `apps/web` job-ownership lookup + authorization (R5.1;
+ * `apps/web` job-ownership lookup + authorization (
  * adversarial-review fix for the null-owner TOCTOU gap).
  *
  * Mirrors `apps/web/src/lib/audit.ts`'s pattern: reuses `@vaz/worker`'s

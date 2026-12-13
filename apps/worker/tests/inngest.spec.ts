@@ -25,7 +25,7 @@ import {
 import type { JobStepStore } from "../src/stores";
 
 /**
- * Inngest binding adapters (R3.2 / R3.5).
+ * Inngest binding adapters.
  *
  * The concrete engine (`createInngestEngine`) + Connect boot (`start.ts`) are the
  * un-runnable edge (needs the Inngest server / Docker).
@@ -84,7 +84,7 @@ const specialists = {
 	}),
 };
 
-describe("toApprovalGate — Inngest step.waitForEvent → ApprovalGate (R3.5)", () => {
+describe("toApprovalGate — Inngest step.waitForEvent → ApprovalGate", () => {
 	test("resolves the awaited event's decision, correlated by jobId + stepId", async () => {
 		const { step, waits } = fakeStep({ data: { approved: true, args: { edited: 1 } } });
 		const decision = await toApprovalGate(step)({ jobId: JOB_ID, stepId: SID, timeout: "7d" });
@@ -111,7 +111,7 @@ describe("toApprovalGate — Inngest step.waitForEvent → ApprovalGate (R3.5)",
 	});
 });
 
-describe("createInngestHandler — Inngest ctx → runJob (R3.2)", () => {
+describe("createInngestHandler — Inngest ctx → runJob", () => {
 	test("dispatches the plan, routing each step through the engine's durable step", async () => {
 		const { step, runIds } = fakeStep();
 		const ctx: InngestJobContextLike = { event: { data: req() }, step };
@@ -134,7 +134,7 @@ describe("createInngestHandler — Inngest ctx → runJob (R3.2)", () => {
 	});
 });
 
-describe("registerJobFunction — Inngest function registration (R3.1/3.2)", () => {
+describe("registerJobFunction — Inngest function registration", () => {
 	test("registers under the fixed id/retries/trigger and drives runJob when invoked", async () => {
 		let captured:
 			| {

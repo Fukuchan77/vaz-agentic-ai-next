@@ -1,7 +1,7 @@
 """Regression tests: phantom `_last_access` entries must not defeat `max_sessions`.
 
 `get_history()` stamps `_last_access` for a session id even when that id is
-never saved (Requirement 2, ADR-4 — this write is deliberate: it is the only
+never saved (this write is deliberate: it is the only
 path that lets TTL cleanup reclaim the per-session lock of a read-but-never-
 saved id). The bug this file guards against is in *victim selection*, not in
 that write: scanning `_last_access` for the oldest timestamp can pick a
@@ -58,7 +58,7 @@ async def test_phantom_entry_lock_still_reclaimed_by_ttl_cleanup() -> None:
     """TTL cleanup must still reclaim the lock of a read-but-never-saved id.
 
     This is the invariant whose loss would turn the eviction fix into an
-    unbounded per-session lock leak (ADR-4), so it is asserted directly
+    unbounded per-session lock leak, so it is asserted directly
     rather than left to code review.
 
     Requirements: 2.5.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# verify-cross-repo-references.sh — full 7-reference cross-repo check (R9.1)
+# verify-cross-repo-references.sh — full 7-reference cross-repo check
 #
 # Verifies that every dangling reference to `cross-repo-adoption-review.md`
 # recorded when it was missing (docs/cross-repo-adoption-review.md §6)

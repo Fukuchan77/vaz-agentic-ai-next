@@ -2,7 +2,7 @@ import type { JobEvent } from "@vaz/schemas/workflows";
 import { createJobEventPublisher, jobChannel, type RedisPublisher } from "../src/publisher";
 
 /**
- * Redis-backed JobEventPublisher (R3.6 live fan-out).
+ * Redis-backed JobEventPublisher (live fan-out).
  *
  * The publisher is structural over a minimal {@link RedisPublisher} seam (no
  * `redis` import here), so a fake client exercises it with no Redis running —
@@ -32,7 +32,7 @@ function fakeRedis(): {
 
 const event: JobEvent = { jobId: JOB_ID, ts: TS_ISO, type: "completion" };
 
-describe("createJobEventPublisher (R3.6)", () => {
+describe("createJobEventPublisher", () => {
 	test("publishes the JSON-serialized event to the per-job channel", async () => {
 		const { client, published } = fakeRedis();
 		await createJobEventPublisher(client).publish(event);

@@ -17,19 +17,19 @@ import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { z } from "zod";
 
 /**
- * RAG retrieval capability (R2.4).
+ * RAG retrieval capability.
  *
  * Bundles a `searchDocuments` tool the chat agent registers to
  * answer with cited internal documents. The tool returns typed
  * {@link RetrievedChunk}[] (grounding text) plus 1:1 {@link Citation}[]
  * (answer-facing references, projected via `toCitation`). The chunk `content`
  * is untrusted corpus text; treating it as an explicitly delimited context
- * block (R5.2) is Phase 5 hardening and is NOT implemented yet — today the tool
+ * block is Phase 5 hardening and is NOT implemented yet — today the tool
  * result is returned as-is and reaches the model as a tool-role message (never
  * merged into the system prompt, but not otherwise delimited/sanitized).
  *
  * Follows the `@vaz/tools` capability pattern (`createTimeCapability`): runtime
- * concerns arrive via `AgentDeps` (ADR-3). The `store`/`embedQuery` options are
+ * concerns arrive via `AgentDeps`. The `store`/`embedQuery` options are
  * a test seam — production builds them from `deps.db` (the Drizzle client) and
  * `@vaz/config` (mirroring `createChatAgent`'s `model` seam); unit tests inject
  * fakes so no database or network is touched.
@@ -42,7 +42,7 @@ export type RagDatabase = PgDatabase<PgQueryResultHKT>;
  * The provider/model the env-driven default query embedder uses. Read lazily (at
  * call time, not construction) so building the capability never touches embedding
  * env — mirrors the embedder itself. Feeds the retrieve read-side provenance
- * guard (R2.2/2.3); matches the normalization in `createDefaultEmbedder`.
+ * guard; matches the normalization in `createDefaultEmbedder`.
  */
 function resolveQueryProvenance(
 	env: Record<string, string | undefined> = process.env,
@@ -64,7 +64,7 @@ export interface CreateRetrievalCapabilityOptions {
 }
 
 /**
- * `createRetrievalCapability(deps)` — the RAG search capability (R2.4). Returns
+ * `createRetrievalCapability(deps)` — the RAG search capability. Returns
  * a `{ searchDocuments }` tool bundle; the chat agent registers it alongside
  * the time tool.
  */
@@ -80,7 +80,7 @@ export function createRetrievalCapability(
 	// agent is merely built.
 	let embedQuery = options.embedQuery;
 	// When we build the default embedder from env, we also know the provider/model
-	// it uses — pass it as the retrieve read-side provenance guard (R2.2/2.3). With
+	// it uses — pass it as the retrieve read-side provenance guard. With
 	// an injected embedQuery (tests) the model is unknown, so the guard is skipped.
 	const usingDefaultEmbedder = options.embedQuery === undefined;
 	const defaultTopK = options.topK ?? DEFAULT_TOP_K;

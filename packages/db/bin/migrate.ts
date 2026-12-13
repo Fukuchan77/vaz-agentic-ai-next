@@ -5,13 +5,13 @@ import type { Logger } from "@vaz/schemas/deps";
 import { Pool, type PoolClient } from "pg";
 
 /**
- * `@vaz/db` migrate CLI (R2.3) — `mise run db:migrate` /
+ * `@vaz/db` migrate CLI — `mise run db:migrate` /
  * `pnpm --filter @vaz/db run migrate`.
  *
  * The composition root for DDL application: it owns the `pg` Pool (mirrors
  * `packages/rag/bin/ingest.ts`'s composition-root style — `pg` stays a
  * `devDependency` here, matching the intent that `@vaz/db`'s `src/**` stays
- * pg-free, R2.2/004 R2.2). Applies every `packages/db/drizzle/*.sql` file not
+ * pg-free). Applies every `packages/db/drizzle/*.sql` file not
  * yet recorded in the `_vaz_migration` tracking table, in lexical filename
  * order, one file per transaction.
  *
@@ -274,7 +274,7 @@ export async function applyMigrations(
 	}
 }
 
-/** CLI entry: apply every pending `packages/db/drizzle/*.sql` file (R2.3). */
+/** CLI entry: apply every pending `packages/db/drizzle/*.sql` file. */
 export async function main(env: Record<string, string | undefined> = process.env): Promise<void> {
 	const databaseUrl = resolveDatabaseUrl(env);
 	const logger = createConsoleLogger();

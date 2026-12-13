@@ -1,1 +1,1 @@
-"""HTTP route modules for the agent service (Req 2.1)."""
+"""HTTP route modules for the agent service."""

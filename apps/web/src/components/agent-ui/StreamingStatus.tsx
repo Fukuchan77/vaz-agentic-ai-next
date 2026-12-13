@@ -32,7 +32,7 @@ export interface StreamingStatusProps {
 }
 
 /**
- * StreamingStatus — pure presentation component (DES-1.4).
+ * StreamingStatus — pure presentation component.
  *
  * Renders submitted/streaming/completed/aborted/error states and client-
  * observable finish reason in an aria-live region.

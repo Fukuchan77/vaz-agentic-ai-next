@@ -43,7 +43,7 @@ class LLMCallMixin(PromptBuildingMixin):
     (network errors, 5xx) across separate `agent.run()` calls, and treats a
     timeout or an exhausted output-retry budget identically: both surface as
     an `Exception`/`TimeoutError` from `agent.run()` and fall back to the
-    caller-supplied safe value without raising (Req 10.4, 10.5).
+    caller-supplied safe value without raising.
     """
 
     llm_settings: Settings
@@ -63,7 +63,7 @@ class LLMCallMixin(PromptBuildingMixin):
         Shared by `_evaluate_relevance` and `_synthesize_answer`, which need the
         identical retry policy and differ only in the agent, prompt, output
         type, and the value to fall back to on failure. Generic over the
-        agent's output type (Req 10.7) so a validated `RelevanceVerdict`
+        agent's output type so a validated `RelevanceVerdict`
         crosses this boundary typed, not just a plain string.
 
         Args:
@@ -136,7 +136,7 @@ class LLMCallMixin(PromptBuildingMixin):
 
         Uses configurable retry logic with exponential backoff for transient
         LLM API failures. Returns a safe insufficient verdict on error - no
-        text parsing is involved (Req 10.2): the eval agent's output type is
+        text parsing is involved: the eval agent's output type is
         `RelevanceVerdict`, so the sufficiency decision is a validated field,
         not prose to inspect.
 

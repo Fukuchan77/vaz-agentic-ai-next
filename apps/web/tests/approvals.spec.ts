@@ -11,15 +11,15 @@ import {
 } from "@/lib/approvals";
 
 /**
- * Unit tests for `apps/web/src/lib/approvals.ts` (Task 9, C-8).
+ * Unit tests for `apps/web/src/lib/approvals.ts` (C-8).
  *
- * Pins the pure-function behaviour before the route wires them in (Task 10):
+ * Pins the pure-function behaviour before the route wires them in:
  * - `normalizeApprovalRequest` — single form to 1-element set, set form passthrough, submittedAs preserved
  * - `findDuplicateTarget` — in-set duplicate detection before any DB access
- * - `maskedArgKeys` — key names only, never values (R4.7 / D4)
+ * - `maskedArgKeys` — key names only, never values (D4)
  * - `resolveJobTokenBudget` — reads JOB_TOKEN_BUDGET with default 200 000, coerced, positive-int
  * - `claimApprovalTargets` — consume-once + existence concealment + budget gate (D2/D3/D5)
- * - `recordApprovalDecisions` — single fail-soft audit firing point (D4, R8.1–R8.6)
+ * - `recordApprovalDecisions` — single fail-soft audit firing point (D4)
  */
 
 /* -------------------------------------------------------------------------- */
@@ -92,7 +92,7 @@ describe("normalizeApprovalRequest — single / set normalization", () => {
 /* findDuplicateTarget                                                         */
 /* -------------------------------------------------------------------------- */
 
-describe("findDuplicateTarget — in-set duplicate detection (R9.3)", () => {
+describe("findDuplicateTarget — in-set duplicate detection", () => {
 	test("returns null when all toolCallIds are distinct", () => {
 		expect(
 			findDuplicateTarget([
@@ -123,7 +123,7 @@ describe("findDuplicateTarget — in-set duplicate detection (R9.3)", () => {
 /* maskedArgKeys                                                               */
 /* -------------------------------------------------------------------------- */
 
-describe("maskedArgKeys — key names only, never values (R4.7 / D4, R8.1)", () => {
+describe("maskedArgKeys — key names only, never values (D4)", () => {
 	test("returns key names from an args object", () => {
 		const keys = maskedArgKeys({ to: "secret@example.com", subject: "hi" });
 		expect(keys).toEqual(expect.arrayContaining(["to", "subject"]));
@@ -156,7 +156,7 @@ describe("maskedArgKeys — key names only, never values (R4.7 / D4, R8.1)", () 
 /* resolveJobTokenBudget                                                       */
 /* -------------------------------------------------------------------------- */
 
-describe("resolveJobTokenBudget — reads JOB_TOKEN_BUDGET from env (R7.4)", () => {
+describe("resolveJobTokenBudget — reads JOB_TOKEN_BUDGET from env", () => {
 	test("returns the default 200 000 when JOB_TOKEN_BUDGET is not set", () => {
 		expect(resolveJobTokenBudget({})).toBe(DEFAULT_BUDGET);
 	});
@@ -237,7 +237,7 @@ describe("claimApprovalTargets — consume-once, existence concealment, budget g
 		expect(store.claimPending).toHaveBeenCalledWith(JOB_ID, [STEP_A, STEP_B], AT);
 	});
 
-	test("R9.2/9.6: returns not-claimable (not claimed) when rowCount is less than decisions.length — defense-in-depth against a non-atomic store, mirrors the atomicity claimPending itself enforces", async () => {
+	test("returns not-claimable (not claimed) when rowCount is less than decisions.length — defense-in-depth against a non-atomic store, mirrors the atomicity claimPending itself enforces", async () => {
 		// Simulates a mixed set where only 1 of 2 requested targets was actually
 		// pending. A correct `claimPending` implementation never returns this
 		// shape (it rolls back to a fully-partial rowCount), but this pure
@@ -354,7 +354,7 @@ describe("claimApprovalTargets — consume-once, existence concealment, budget g
 /* recordApprovalDecisions                                                     */
 /* -------------------------------------------------------------------------- */
 
-describe("recordApprovalDecisions — single fail-soft audit firing point (D4, R8.1–R8.6)", () => {
+describe("recordApprovalDecisions — single fail-soft audit firing point (D4)", () => {
 	const mockAudit = { record: vi.fn() };
 	const mockLogger: Logger = {
 		debug: vi.fn(),
@@ -382,7 +382,7 @@ describe("recordApprovalDecisions — single fail-soft audit firing point (D4, R
 		);
 	});
 
-	test("records args as masked key names only — never values (R4.7, R8.1)", async () => {
+	test("records args as masked key names only — never values", async () => {
 		mockAudit.record.mockResolvedValue(undefined);
 		await recordApprovalDecisions({
 			jobId: JOB_ID,
@@ -400,7 +400,7 @@ describe("recordApprovalDecisions — single fail-soft audit firing point (D4, R
 		expect(JSON.stringify(entry?.args)).toContain("editedArgKeys");
 	});
 
-	test("includes callerId as userId and jobId in the audit entry (R8.6)", async () => {
+	test("includes callerId as userId and jobId in the audit entry", async () => {
 		mockAudit.record.mockResolvedValue(undefined);
 		await recordApprovalDecisions({
 			jobId: JOB_ID,
@@ -415,7 +415,7 @@ describe("recordApprovalDecisions — single fail-soft audit firing point (D4, R
 		);
 	});
 
-	test("does NOT throw and returns successfully when audit sink fails (fail-soft, R8.3)", async () => {
+	test("does NOT throw and returns successfully when audit sink fails (fail-soft)", async () => {
 		mockAudit.record.mockRejectedValue(new Error("DB is down"));
 		await expect(
 			recordApprovalDecisions({
@@ -429,7 +429,7 @@ describe("recordApprovalDecisions — single fail-soft audit firing point (D4, R
 		).resolves.not.toThrow();
 	});
 
-	test("logs error with correlation only (no raw args) when audit sink fails (R4.7, R8.4)", async () => {
+	test("logs error with correlation only (no raw args) when audit sink fails", async () => {
 		mockAudit.record.mockRejectedValue(new Error("store failure"));
 		const decisions = [
 			{ toolCallId: STEP_A, decision: "approve" as const, args: { secret: "sssh" } },

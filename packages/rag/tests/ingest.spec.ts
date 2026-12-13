@@ -14,7 +14,7 @@ import {
 } from "@vaz/rag/ingest/index";
 
 /**
- * Ingest path (R2.1/2.6) — chunking, the provider/dim guard (R2.2/2.3, the
+ * Ingest path — chunking, the provider/dim guard (the
  * runtime detection the DDL CHECK cannot do), and the load→chunk→embed→upsert
  * orchestration. Network- and DB-free: the embedder, store, loader, and
  * chunker are injected seams.
@@ -141,7 +141,7 @@ describe("assertNoProviderMixing", () => {
 
 	test("throws when the incoming model differs at the same provider and dim", () => {
 		// Same provider + same 768-dim, different model = a different embedding
-		// space that the DDL CHECK cannot detect (R2.2/2.3).
+		// space that the DDL CHECK cannot detect.
 		expect(() =>
 			assertNoProviderMixing(
 				{ provider: "ollama", model: "nomic-embed-text", dim: 768 },
@@ -188,7 +188,7 @@ describe("ingest orchestration", () => {
 		expect(store.upserts).toHaveLength(0);
 	});
 
-	test("refuses to ingest when it would mix embedding providers (R2.2/2.3)", async () => {
+	test("refuses to ingest when it would mix embedding providers", async () => {
 		const store = new FakeStore();
 		store.profile = { provider: "openai", model: "text-embedding-3-small", dim: EMBEDDING_DIM };
 		await expect(

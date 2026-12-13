@@ -11,12 +11,12 @@ class ErrorResponse(BaseModel):
     error format across all endpoints. Every error response the service
     renders - regardless of status code or which layer raised it - uses this
     flat shape; see `app/api/errors.py` for the handlers that converge on it
-    (Req 8.1, 8.4).
+
 
     Attributes:
         message: Human-readable error message
         code: Optional error code for programmatic error handling, drawn
-            from the following documented, stable vocabulary (Req 8.3) so
+            from the following documented, stable vocabulary so
             clients can branch on `code` instead of on body shape:
 
             - `UNAUTHORIZED` (401) - missing or invalid API key.
@@ -49,7 +49,7 @@ class ErrorResponse(BaseModel):
 class ValidationErrorDetail(BaseModel):
     """Per-field validation error detail.
 
-    Deliberately unused. Req 8.5 withholds internal detail - including
+    Deliberately unused. withholds internal detail - including
     request content - from every error body, and a 422 response built from
     this model would echo the client's own field names and values back to
     them. `app/api/errors.py::validation_exception_handler` returns a

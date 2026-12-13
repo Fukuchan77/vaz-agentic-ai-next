@@ -1,15 +1,15 @@
-"""Unit tests for agent execution guardrails (Req 4.1-4.7).
+"""Unit tests for agent execution guardrails.
 
-Per plan.md's AgentGuardrails Testability note, `run_guarded()` is exercised
+`run_guarded()` is exercised
 directly against `mock_web_search` (registered via `register_mock_tools`,
 dev-only per `app.agents.tools_mock`) with a `TestModel` scripted to call it,
-so the disallowed_tool/denied/budget_exceeded branches don't depend on Req 15's
+so the disallowed_tool/denied/budget_exceeded branches don't depend on
 deferred real-tool work.
 
 At 500-999 lines this module is in the file-size policy's review band; not
 split, since it is the sole test module for the single `app/agents/
 guardrails.py` unit under test and stays well under the 1000-line hard cap.
-The guarded-toolset composition cases at the bottom (Req 6.3-6.5) are what
+The guarded-toolset composition cases at the bottom are what
 last pushed it into that band.
 """
 
@@ -53,7 +53,7 @@ def _build_deps(*, principal: str | None = None) -> AgentDeps:
 
 
 class TestRunGuardedCompleted:
-    """Req 4.3: a run with no refused/denied/budget-blocked tool call completes normally."""
+    """A run with no refused/denied/budget-blocked tool call completes normally."""
 
     @pytest.mark.asyncio
     async def test_completes_with_no_tool_calls(self) -> None:
@@ -107,7 +107,7 @@ class TestRunGuardedCompleted:
 
 
 class TestRunGuardedDisallowedTool:
-    """Req 4.4: a tool absent from allowed_tools is refused, audited, and stops the run."""
+    """A tool absent from allowed_tools is refused, audited, and stops the run."""
 
     @pytest.mark.asyncio
     async def test_stops_with_disallowed_tool(self) -> None:
@@ -151,7 +151,7 @@ class TestRunGuardedDisallowedTool:
 
 
 class TestRunGuardedApprovalHook:
-    """Req 4.5: an approval hook is invoked before a guarded tool executes."""
+    """An approval hook is invoked before a guarded tool executes."""
 
     @pytest.mark.asyncio
     async def test_denied_when_hook_refuses(self) -> None:
@@ -198,7 +198,7 @@ class TestRunGuardedApprovalHook:
 
 
 class TestRunGuardedBudgetExceeded:
-    """Req 4.6: the token budget is checked before executing any tool with side effects."""
+    """The token budget is checked before executing any tool with side effects."""
 
     @pytest.mark.asyncio
     async def test_call_tool_stops_when_usage_already_at_limit(self) -> None:
@@ -257,7 +257,7 @@ class TestRunGuardedBudgetExceeded:
 
 
 class TestRunGuardedMaxIterations:
-    """Req 4.1/4.3: native UsageLimits enforcement maps to max_iterations."""
+    """Native UsageLimits enforcement maps to max_iterations."""
 
     @pytest.mark.asyncio
     async def test_request_limit_exceeded_maps_to_max_iterations(self) -> None:
@@ -278,13 +278,13 @@ class TestRunGuardedMaxIterations:
 
 
 class TestRunGuardedUsageLimitAudit:
-    """Req 7.4/7.5/9.6: a native UsageLimitExceeded records audit detail too.
+    """A native UsageLimitExceeded records audit detail too.
 
     Before this task, `run_guarded`'s `except UsageLimitExceeded` returned an
     empty `audit` list - the native check raises before `_GuardedToolset`
     ever runs, so nothing was ever recorded for the most common budget stop.
     The detail must be derived from *our own* `limits` crossed with the
-    caller-owned `usage` snapshot (ADR-1), never from `exc`'s message text.
+    caller-owned `usage` snapshot, never from `exc`'s message text.
     """
 
     @pytest.mark.asyncio
@@ -351,7 +351,7 @@ class TestRunGuardedUsageLimitAudit:
 
 
 class TestAuditRecordPrincipalAttribution:
-    """Req 4.7 (X-9): every audit record carries the calling principal.
+    """(X-9): every audit record carries the calling principal.
 
     `AuditRecord.principal` is read off `deps.principal` (`_principal_of`),
     the same field `bind_principal()` sets on `AgentDeps` at each agent
@@ -466,7 +466,7 @@ class TestClassifyUsageLimitExceeded:
         assert classify_usage_limit_exceeded(exc) == "budget_exceeded"
 
     def test_unrecognized_message_hits_the_documented_default_branch(self) -> None:
-        """Req 7.5: an unrecognised message still resolves to one documented default.
+        """An unrecognised message still resolves to one documented default.
 
         The dependency exposes no attribute distinguishing an iteration limit
         from a token limit (R1); a message naming neither `request_limit` nor
@@ -481,7 +481,7 @@ class TestClassifyUsageLimitExceeded:
 
 
 class TestRunGuardedUsageObject:
-    """Req 9.4/14.2 (ADR-1): a caller-owned RunUsage is passed into agent.run().
+    """A caller-owned RunUsage is passed into agent.run().
 
     The native exception carries no counters, so `run_guarded` must own the
     `RunUsage` instance itself - the library mutates it in place - to make
@@ -553,7 +553,7 @@ class TestAuditTrail:
 async def _assert_toolset_composition_is_guarded(agent, guarded, ctx) -> None:
     """Assert every tool visible on `agent.toolsets` is registered exactly once, only via `guarded`.
 
-    The invariant (Req 6.4) is unverifiable from signatures alone - v2
+    The invariant is unverifiable from signatures alone - v2
     reworked how an active `agent.override()` resolves through
     `Agent.toolsets` - so this walks that live, resolved list and calls
     `get_tools()` on each entry instead of inspecting construction
@@ -579,7 +579,7 @@ async def _assert_toolset_composition_is_guarded(agent, guarded, ctx) -> None:
 
 
 class TestGuardedToolsetCompositionInvariant:
-    """Req 6.5: prove the composition check has teeth before trusting it at a real install site.
+    """Prove the composition check has teeth before trusting it at a real install site.
 
     `AbstractToolset` composition is unverifiable from signatures alone - v2
     reworked how an active `agent.override()` resolves through
@@ -641,16 +641,16 @@ class TestGuardedToolsetCompositionInvariant:
 
 
 class TestGuardedToolsetCompositionAtRealInstallSites:
-    """Req 6.3/6.4: the composition invariant holds at both real, unmodified install sites.
+    """The composition invariant holds at both real, unmodified install sites.
 
     `run_guarded()` and `_agent_event_stream()` each independently build
     their own guarded toolset and call `agent.override(tools=[],
-    toolsets=[guarded])` (Req 6.4: proving the invariant at one site says
+    toolsets=[guarded])` (: proving the invariant at one site says
     nothing about the other, so each gets its own test). Both sites already
     use the correct idiom today, so these are regression-pinning rather than
     a defect fix - the existing audit-trail expectations elsewhere in this
     module passing without re-baselining is the acceptance evidence that v1
-    behaviour survived the bump (Req 6.3).
+    behaviour survived the bump.
     """
 
     @pytest.mark.asyncio

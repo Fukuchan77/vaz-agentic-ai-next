@@ -185,7 +185,7 @@ async def test_no_events_emitted_after_error() -> None:
 
 
 class TestUsageLimitExceededDetail:
-    """Req 9.4: a UsageLimitExceeded reports the observed usage snapshot when given one.
+    """A UsageLimitExceeded reports the observed usage snapshot when given one.
 
     `usage` is plumbed in from the caller (`event_source`) rather than owned
     here, so these tests exercise the message-formatting contract directly

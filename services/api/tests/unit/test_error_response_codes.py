@@ -25,7 +25,7 @@ def test_auth_error_has_code() -> None:
 
         assert response.status_code == 401
 
-        # The unified flat error envelope (Req 8.1, 8.4) has no nested
+        # The unified flat error envelope has no nested
         # 'detail' key - message/code sit at the top level of the body.
         error_data = response.json()
         assert "detail" not in error_data

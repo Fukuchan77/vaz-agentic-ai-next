@@ -1,4 +1,4 @@
--- Baseline DDL (R2.1/2.2): provisions an empty PostgreSQL database with the
+-- Baseline DDL: provisions an empty PostgreSQL database with the
 -- schema `packages/db/src/schema.ts` declares as of the pre-locator state.
 -- `0001_add_locator.sql` (formerly `0000_add_locator.sql`, renamed so lexical
 -- order matches apply order) advances this baseline with the `chunk.locator`

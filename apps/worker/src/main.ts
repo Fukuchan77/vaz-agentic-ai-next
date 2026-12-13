@@ -17,13 +17,13 @@ import {
 import type { JobStepStore, JobStore } from "./stores";
 
 /**
- * `apps/worker` — the long-running Node 26 worker entry (R3.1/3.2/4.2).
+ * `apps/worker` — the long-running Node 26 worker entry.
  *
  * WHAT THIS OWNS: the engine's worker entry (job function registration + step
  * execution), the web↔worker submission split, and OTel span attribution
  * (jobId / userId / agent name) around every job and step.
  *
- * ENGINE-AGNOSTIC (ADR-2, spike §9/§10). The Phase 3 spike selected **Inngest**
+ * ENGINE-AGNOSTIC (spike §9/§10). The Phase 3 spike selected **Inngest**
  * (`docs/adr/0005-durable-workflow-engine.md`), but — exactly like the supervisor —
  * this module never imports the engine SDK. Durability arrives through the
  * {@link WorkflowStepRunner} port (Inngest `step.run` satisfies it structurally)
@@ -34,7 +34,7 @@ import type { JobStepStore, JobStore } from "./stores";
  * (restart-crossing, day-later approval) is proven by the durable E2E.
  * Swapping the engine never touches this file.
  *
- * ADR-3: runtime concerns are injected via {@link AgentDeps}. This module is the
+ * Runtime concerns are injected via {@link AgentDeps}. This module is the
  * composition root, so it is the one place that instantiates the real wall
  * clock ({@link buildWorkerDeps}); everything downstream reads `deps.now()`.
  */
@@ -45,7 +45,7 @@ export const JOB_REQUESTED_EVENT = "job/requested" as const;
 /** Inngest event name for an approval decision (web approval UI → engine → resume). */
 export const APPROVAL_EVENT = "job/approval" as const;
 
-/** Default approval-wait window (spike R3.8: a job may be approved the next day). */
+/** Default approval-wait window (: a job may be approved the next day). */
 export const DEFAULT_APPROVAL_TIMEOUT = "7d" as const;
 
 /**
@@ -55,7 +55,7 @@ export const DEFAULT_APPROVAL_TIMEOUT = "7d" as const;
 export const JOB_FUNCTION_CONFIG = { id: "run-job", retries: 3 } as const;
 
 /**
- * The worker's event payload (R3.2 typed handoff): a durable `jobId`, the
+ * The worker's event payload (typed handoff): a durable `jobId`, the
  * submitting `userId` (null when unauthenticated — auth lands in Phase 5), and
  * the supervisor {@link SupervisorPlan} to dispatch. Kept as the worker-side
  * contract here; `POST /api/jobs` validates the web-side submission.
@@ -67,7 +67,7 @@ export interface JobRequest {
 }
 
 /* -------------------------------------------------------------------------- */
-/* OTel span seam (R4.2)                                                      */
+/* OTel span seam                                                      */
 /* -------------------------------------------------------------------------- */
 
 /**
@@ -96,7 +96,7 @@ const noopSpan: WorkerSpan = {
 	end() {},
 };
 
-/** No-op tracer: the default when no OTel tracer is injected (fail-soft, R4.3). */
+/** No-op tracer: the default when no OTel tracer is injected (fail-soft). */
 export const noopTracer: WorkerTracer = { startSpan: () => noopSpan };
 
 /* -------------------------------------------------------------------------- */
@@ -136,13 +136,13 @@ export interface DurableEngine {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Checkpoint durability + HITL approval (R3.5 / R3.7)                        */
+/* Checkpoint durability + HITL approval                        */
 /* -------------------------------------------------------------------------- */
 
 /**
  * An approval decision returned by the {@link ApprovalGate}: `approved` gates
  * the destructive step; optional `args` carries edited tool arguments from the
- * approval UI (R3.4 "edit arguments"). `null` from the gate means the wait timed
+ * approval UI ("edit arguments"). `null` from the gate means the wait timed
  * out (no decision within the window).
  */
 export interface ApprovalDecision {
@@ -155,7 +155,7 @@ export interface ApprovalDecision {
  * `jobId`, bounded by `timeout`). Suspends the workflow until an approval event
  * arrives; resolves `null` on timeout. Because the gate is itself run through
  * the checkpointing step port, a resolved decision is memoized — a resume after
- * a restart replays it rather than re-prompting (R3.5).
+ * a restart replays it rather than re-prompting.
  */
 export type ApprovalGate = (input: {
 	jobId: string;
@@ -165,7 +165,7 @@ export type ApprovalGate = (input: {
 
 /**
  * The approval signal sent from the web approval UI via
- * {@link submitApproval}, resuming the suspended workflow (R3.5).
+ * {@link submitApproval}, resuming the suspended workflow.
  */
 export interface ApprovalSignal {
 	jobId: string;
@@ -200,14 +200,14 @@ const DIRECT_STEP_RUNNER: WorkflowStepRunner = { run: (_stepId, fn) => fn() };
 /** Options for {@link createDurableStepRunner}. */
 export interface CreateDurableStepRunnerOptions {
 	jobId: string;
-	/** Predicate marking a step destructive → must be approved before it runs (R3.4). */
+	/** Predicate marking a step destructive → must be approved before it runs. */
 	requiresApproval?: (stepId: string) => boolean;
 	/** Durable approval-await; required for any step where `requiresApproval` is true. */
 	approvalGate?: ApprovalGate;
 	/** Approval-wait window (default {@link DEFAULT_APPROVAL_TIMEOUT}). */
 	approvalTimeout?: string;
 	/**
-	 * Optional pending-set store (D5 / C-9, Task 8). When injected, the runner
+	 * Optional pending-set store (D5 / C-9). When injected, the runner
 	 * calls {@link JobStepStore.registerPending} immediately before awaiting the
 	 * approval gate (INV-1 order guarantee). Idempotency is the port's
 	 * responsibility (`ON CONFLICT DO NOTHING`); main.ts never guards the call.
@@ -216,7 +216,7 @@ export interface CreateDurableStepRunnerOptions {
 	jobStepStore?: JobStepStore;
 	/**
 	 * Clock for the `at` timestamp passed to {@link JobStepStore.registerPending}
-	 * (ADR-3: never `new Date()` inside a tool/agent/worker path).
+	 * (: never `new Date()` inside a tool/agent/worker path).
 	 * Required when `jobStepStore` is injected; ignored otherwise.
 	 */
 	now?: () => Date;
@@ -224,7 +224,7 @@ export interface CreateDurableStepRunnerOptions {
 
 /**
  * Wrap the engine's durable step port so that, before a step flagged by
- * `requiresApproval`, the workflow suspends awaiting approval (R3.5) — and only
+ * `requiresApproval`, the workflow suspends awaiting approval — and only
  * then runs the checkpointed step. The approval-await is called directly
  * (NOT wrapped in `engineStep.run`): `approvalGate` is itself backed by a
  * durable primitive (Inngest `step.waitForEvent`, keyed by `await-approval:
@@ -233,10 +233,10 @@ export interface CreateDurableStepRunnerOptions {
  * would nest one step call inside another's callback — invalid on the real
  * engine — and would only double a memoization the gate already has. A
  * resume after a worker restart replays the approval decision from the
- * gate's own checkpoint, never re-prompting (R3.5/3.7). Non-flagged steps
+ * gate's own checkpoint, never re-prompting. Non-flagged steps
  * pass straight through.
  *
- * A granted decision's (possibly edited) `args` (R3.4 "edit arguments") is
+ * A granted decision's (possibly edited) `args` ("edit arguments") is
  * threaded into the checkpointed step call so the specialist that actually
  * runs sees the operator's edit, not the original call — see
  * `createSupervisorWorkflow`'s `mergeApprovedArgs`, which is what `fn` closes
@@ -278,7 +278,7 @@ export function createDurableStepRunner(
 }
 
 /* -------------------------------------------------------------------------- */
-/* Deps composition root (ADR-3)                                              */
+/* Deps composition root                                              */
 /* -------------------------------------------------------------------------- */
 
 /** Overrides for {@link buildWorkerDeps} — the container supplies db + audit sink. */
@@ -291,7 +291,7 @@ export interface BuildWorkerDepsOptions {
 /**
  * Build the worker's {@link AgentDeps}. As the composition root, this is the one
  * legitimate place to instantiate the real wall clock (`now: () => new Date()`);
- * downstream tools/agents read `deps.now()` and never call `new Date()` (ADR-3).
+ * downstream tools/agents read `deps.now()` and never call `new Date()`.
  * The DB client and audit sink are injected by the container edge.
  */
 export function buildWorkerDeps(options: BuildWorkerDepsOptions = {}): AgentDeps {
@@ -308,12 +308,12 @@ export function buildWorkerDeps(options: BuildWorkerDepsOptions = {}): AgentDeps
 /* -------------------------------------------------------------------------- */
 
 /** Options for {@link runJob}: the durable-step port, event sink, tracer,
- * approval gating (R3.4/3.5), and supervisor overrides (specialists / retrieval
+ * approval gating, and supervisor overrides (specialists / retrieval
  * / model — test + extension seam). */
 export interface RunJobOptions extends CreateSupervisorWorkflowOptions {
 	/** OTel tracer for job + step spans (default: {@link noopTracer}). */
 	tracer?: WorkerTracer;
-	/** Predicate marking a step destructive → suspend for approval before it runs (R3.4). */
+	/** Predicate marking a step destructive → suspend for approval before it runs. */
 	requiresApproval?: (stepId: string) => boolean;
 	/**
 	 * Kind-aware alternative to {@link requiresApproval}: marks a step
@@ -333,7 +333,7 @@ export interface RunJobOptions extends CreateSupervisorWorkflowOptions {
 	approvalTimeout?: string;
 	/**
 	 * Persists job ownership (`job.id`/`job.userId`) before dispatch so
-	 * `apps/web`'s approve/stream routes can look up who owns a job (R5.1, Task
+	 * `apps/web`'s approve/stream routes can look up who owns a job (Task
 	 * 21.3). Optional no-op when omitted (Phase 1/2 callers, and tests, are
 	 * unaffected). The insert is idempotent ({@link createJobStore} uses
 	 * `onConflictDoNothing`), so an Inngest retry/resume replay of this function
@@ -342,11 +342,11 @@ export interface RunJobOptions extends CreateSupervisorWorkflowOptions {
 	 */
 	jobStore?: JobStore;
 	/**
-	 * Optional pending-set + usage store (D5 / C-9, C-11, Task 8). When injected:
+	 * Optional pending-set + usage store (D5 / C-9, C-11). When injected:
 	 * - `registerPending` is called in `createDurableStepRunner` immediately before
-	 *   each approval-gated step is suspended (INV-1, R6.1, R6.6).
+	 *   each approval-gated step is suspended (INV-1).
 	 * - `recordStepUsage` is called from the instrumented emit on each `completion`
-	 *   event that carries a result with a `usage` field (R7.1, R7.6).
+	 *   event that carries a result with a `usage` field.
 	 * Omitting is a no-op — existing callers and tests are unaffected.
 	 */
 	jobStepStore?: JobStepStore;
@@ -374,14 +374,14 @@ function parseJobRequest(request: JobRequest): JobRequest {
 /**
  * Wrap the caller's {@link JobEventSink} so that, as the supervisor emits the
  * progress union, one child span is opened per specialist step carrying the
- * agent name (R4.2). `step-start` (which alone carries the specialist `kind`)
+ * agent name. `step-start` (which alone carries the specialist `kind`)
  * opens the span; the matching `completion` / `error` closes it. Every event is
  * forwarded to `userEmit` unchanged — instrumentation is additive.
  *
- * D3 / R7.1: on a step-level `completion` event whose `result` carries a `usage`
+ * D3 /: on a step-level `completion` event whose `result` carries a `usage`
  * field (document-generation specialists only in the current schema), the
  * observed `totalTokens` is recorded via `jobStepStore.recordStepUsage` as an
- * absolute value (server-observed, R7.6). The read is structural — no Zod parse —
+ * absolute value (server-observed). The read is structural — no Zod parse —
  * because the event was already validated upstream by the supervisor.
  */
 function instrumentEmit(
@@ -406,7 +406,7 @@ function instrumentEmit(
 			}
 			case "completion": {
 				if (event.stepId) {
-					// R7.1 / R7.6: record observed usage before closing the span so
+					// Record observed usage before closing the span so
 					// the cumulative count is up to date by the time the route reads it.
 					const totalTokens = (event.result as { usage?: { totalTokens?: unknown } } | undefined)
 						?.usage?.totalTokens;
@@ -435,9 +435,9 @@ function instrumentEmit(
 }
 
 /**
- * Execute one durable job (R3.1/3.2/4.2).
+ * Execute one durable job.
  *
- * Opens a job-level span carrying `jobId` + `userId` (R4.2), routes the
+ * Opens a job-level span carrying `jobId` + `userId`, routes the
  * supervisor plan through the injected durable-step port (`options.step`;
  * default in-process), attaches an agent-named span per step, and streams the
  * {@link JobEvent} union to `options.emit`. On any step failure the job span is
@@ -479,7 +479,7 @@ export async function runJob(
 				}
 			: undefined;
 
-	// R5.1: persist ownership before dispatch so an authz check can
+	// Persist ownership before dispatch so an authz check can
 	// look it up later. This runs on every replay of the Inngest function body
 	// (retries, and resume after an approval `waitForEvent`), so the insert is
 	// idempotent (`onConflictDoNothing`) — a replayed insert is a safe no-op,
@@ -487,13 +487,13 @@ export async function runJob(
 	await jobStore?.insert({ id: jobId, userId, workflow: "supervisor-plan" });
 
 	const jobSpan = tracer.startSpan("worker.job", { jobId, userId: userLabel });
-	// D3/R7.1: pass jobStepStore so instrumentEmit can record step-level usage.
+	// D3: pass jobStepStore so instrumentEmit can record step-level usage.
 	const emit = instrumentEmit(tracer, jobId, userLabel, userEmit, jobStepStore);
 
 	// When any step needs HITL approval, wrap the durable-step port so it
-	// suspends for approval before the checkpointed step (R3.4/3.5); otherwise
+	// suspends for approval before the checkpointed step; otherwise
 	// pass the engine step straight through (undefined → supervisor's in-process
-	// default). Both preserve checkpoint replay across a restart (R3.7).
+	// default). Both preserve checkpoint replay across a restart.
 	const step = effectiveRequiresApproval
 		? createDurableStepRunner(engineStep ?? DIRECT_STEP_RUNNER, {
 				jobId,
@@ -534,7 +534,7 @@ export async function runJob(
  * Build the durable job-function handler. The engine invokes it per
  * `job/requested` event, supplying its durable `step`; the handler routes that
  * step into {@link runJob} so completed steps are checkpointed/memoized by the
- * engine (R3.5/3.7) without this module importing it.
+ * engine without this module importing it.
  */
 export function createJobHandler(
 	deps: AgentDeps,
@@ -545,14 +545,14 @@ export function createJobHandler(
 			...options,
 			step,
 			// The engine's durable `waitForApproval` (Inngest `step.waitForEvent`)
-			// is the approval gate unless a caller override was supplied (R3.5).
+			// is the approval gate unless a caller override was supplied.
 			approvalGate: options.approvalGate ?? waitForApproval,
 		});
 }
 
 /**
  * Register the worker's durable job function on the engine (the worker entry,
- * R3.1/3.2). The container edge calls this with a real Inngest
+ *). The container edge calls this with a real Inngest
  * client and then connects it (Inngest Connect / `serve`).
  */
 export function registerWorker(
@@ -568,7 +568,7 @@ export function registerWorker(
 }
 
 /**
- * Submit a job from `apps/web` (R3.2 web↔worker decoupling): fire a
+ * Submit a job from `apps/web` (web↔worker decoupling): fire a
  * `job/requested` event and return. The engine durably enqueues it and invokes
  * the worker's function — submission never blocks on execution. `POST /api/jobs`
  * calls this after validating the request.
@@ -583,11 +583,11 @@ export function submitJob(engine: DurableEngine, request: JobRequest): Promise<u
 
 /**
  * Submit an approval decision from the web approval UI, resuming a
- * workflow suspended awaiting approval (R3.5). Fires an {@link APPROVAL_EVENT}
+ * workflow suspended awaiting approval. Fires an {@link APPROVAL_EVENT}
  * the engine matches (by `jobId`) to the suspended `waitForApproval`, which then
  * resumes from its checkpoint — reject/edit-args carried on the signal.
  *
- * Idempotent on `"<jobId>:<stepId>"` (R6.1 / D5): a retried or duplicated
+ * Idempotent on `"<jobId>:<stepId>"` (D5): a retried or duplicated
  * submission for the same step collapses to one resume rather than triggering
  * multiple resumes for the same suspended wait — symmetric with {@link submitJob}.
  */

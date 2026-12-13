@@ -1,7 +1,7 @@
 /**
- * The single legitimate location for VAZ's `email → role` mapping (R5.1),
+ * The single legitimate location for VAZ's `email → role` mapping,
  * mirroring `model-allowlist.ts`'s "single legitimate placement"
- * pattern (ADR-5).
+ * pattern.
  *
  * `apps/web/src/lib/auth.ts` does not trust IdP claims directly for role: an
  * Entra ID id_token can carry App Roles, but a Google Workspace OIDC id_token

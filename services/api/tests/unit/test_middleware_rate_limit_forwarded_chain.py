@@ -11,7 +11,7 @@ the header rather than replacing it:
 So under every documented deployment the leftmost element is whatever the client
 itself sent. Trusting it let any caller choose its own rate-limit bucket and
 rotate through unlimited distinct ones, defeating the global limit and the
-stricter `llm_rate_limit` (Req 11.3) that bounds LLM spend.
+stricter `llm_rate_limit` that bounds LLM spend.
 
 This was latent until CIDR matching was fixed: before that, a CIDR-configured
 deployment never trusted the header at all, so the parsing bug was unreachable

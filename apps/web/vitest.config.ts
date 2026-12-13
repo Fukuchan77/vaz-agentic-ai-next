@@ -2,7 +2,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
 /**
- * Web (jsdom) Vitest project for `apps/web` (R1.9/NFR-1).
+ * Web (jsdom) Vitest project for `apps/web`.
  *
  * Self-contained and usable standalone (`pnpm --filter @vaz/web exec vitest
  * run`); also referenced by the root `vitest.config.ts` projects aggregator so

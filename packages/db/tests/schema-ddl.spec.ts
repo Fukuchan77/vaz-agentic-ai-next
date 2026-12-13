@@ -18,7 +18,7 @@ import type { AnyPgTable } from "drizzle-orm/pg-core";
 import { getTableConfig } from "drizzle-orm/pg-core";
 
 /**
- * DDL↔`schema.ts` drift test (R2.2/ADR-0002) — the compensating device for
+ * DDL↔`schema.ts` drift test (ADR-0002) — the compensating device for
  * NOT adopting drizzle-kit. Requires no database connection: it parses the
  * hand-written SQL under `packages/db/drizzle/*.sql` (applied in lexical
  * order, baseline + every delta) into a plain model and compares it against
@@ -250,7 +250,7 @@ const TABLES: Record<string, AnyPgTable> = {
 	job_step: jobStep,
 };
 
-describe("DDL↔schema.ts drift (R2.2, no DB connection)", () => {
+describe("DDL↔schema.ts drift (no DB connection)", () => {
 	const applied = parseAppliedSchema();
 
 	test("applies baseline + delta files in lexical order", () => {

@@ -3,7 +3,7 @@ import { registerOTel } from "@vercel/otel";
 
 /**
  * Next.js instrumentation hook — invoked once per runtime at server startup.
- * Enables observability for every agent call from Phase 1 (R4.1 / NFR-7).
+ * Enables observability for every agent call from Phase 1.
  *
  * `registerOTel` stands up the OpenTelemetry SDK and its OTLP trace exporter at
  * the host; the exporter ships spans to Langfuse when the standard
@@ -13,7 +13,7 @@ import { registerOTel } from "@vercel/otel";
  *
  * Order matters: the OTel provider must exist (`registerOTel`) before the AI SDK
  * bridge attaches to it (`initTelemetry`). Both are fail-soft — absent telemetry
- * env warns at most once and never breaks startup (NFR-4).
+ * env warns at most once and never breaks startup.
  */
 export function register() {
 	registerOTel({ serviceName: "vaz-web" });

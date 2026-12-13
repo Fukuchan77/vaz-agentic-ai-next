@@ -1,7 +1,7 @@
 import { createConsoleLogger } from "../src/logger";
 
 /**
- * Single {@link createConsoleLogger} implementation (R3.1) shared by every
+ * Single {@link createConsoleLogger} implementation shared by every
  * composition root that used to duplicate this same 4-method console sink:
  * `apps/web/src/app/api/chat/route.ts` (inline), `apps/worker/src/start.ts`,
  * `apps/worker/src/main.ts` (`buildWorkerDeps`'s default), and

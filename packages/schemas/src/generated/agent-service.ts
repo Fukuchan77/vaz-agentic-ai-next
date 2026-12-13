@@ -64,7 +64,7 @@ export interface paths {
         };
         /**
          * Healthz
-         * @description Liveness probe; touches no external dependency (Req 2.3).
+         * @description Liveness probe; touches no external dependency.
          */
         get: operations["healthz_healthz_get"];
         put?: never;
@@ -94,7 +94,7 @@ export interface components {
         };
         /**
          * EvalRequest
-         * @description Input shared by `POST /eval/faithfulness` and `POST /eval/relevancy` (Req 2.2).
+         * @description Input shared by `POST /eval/faithfulness` and `POST /eval/relevancy`.
          *
          *     Both evaluators consume the same triple, forwarded to LlamaIndex's
          *     low-level `evaluate(query=question, response=answer, contexts=contexts)`:
@@ -113,11 +113,11 @@ export interface components {
         };
         /**
          * EvalResponse
-         * @description Output shared by both `/eval/*` endpoints (Req 2.2).
+         * @description Output shared by both `/eval/*` endpoints.
          *
          *     `score` is LlamaIndex's `EvaluationResult.score` normalized to [0, 1];
          *     `verdict` is its pass/fail (`passing`); `judge_model` is the model resolved
-         *     from `config.Settings.judge_model` (Req 2.6), echoed back so callers can
+         *     from `config.Settings.judge_model`, echoed back so callers can
          *     attribute the score to a specific judge; `usage` is that judge call's token
          *     cost.
          */
@@ -137,13 +137,13 @@ export interface components {
         };
         /**
          * ParsedChunk
-         * @description A single structure-preserving chunk returned by `POST /parse` (Req 4.1/4.3).
+         * @description A single structure-preserving chunk returned by `POST /parse`.
          *
          *     `source` is the human-readable document identifier (mirrors
          *     `retrievedChunkSchema.source` on the TS side, `packages/schemas/src/rag.ts`).
-         *     `locator` follows the page→section→char convention (sandbox ADR-4) built
-         *     from Docling's chunk metadata (`app.parse.docling`, Task 7.2); it is
-         *     optional because the ingest CLI's `--via-parser` path (Req 4.4) persists
+         *     `locator` follows the page→section→char convention (sandbox) built
+         *     from Docling's chunk metadata (`app.parse.docling`); it is
+         *     optional because the ingest CLI's `--via-parser` path persists
          *     it into a **nullable** `chunk.locator` column, and non-paginated sources
          *     may not resolve one. `ordinal` is the chunk's position within the
          *     document, `text` its content — named `text` rather than the TS side's
@@ -168,7 +168,7 @@ export interface components {
          *     Mirrors the run-usage triple on the TS side (`@vaz/schemas`'s
          *     `runUsageSchema`: input/output/total) so eval cost aggregates the same way
          *     chat/supervisor run cost does, but named in snake_case for this Python
-         *     boundary (the generated TS type adopts these names, ADR-B).
+         *     boundary (the generated TS type adopts these names).
          */
         TokenUsage: {
             /** Input Tokens */

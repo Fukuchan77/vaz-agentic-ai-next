@@ -41,7 +41,7 @@ def mock_llm() -> FunctionModel:
 
     `mock_response` returns plain text, not JSON matching `ChatOutput` - an
     explicit `supports_json_schema_output=False` profile keeps this fixture
-    on the plain-output path (Req 10.3) regardless of `FunctionModel`'s own
+    on the plain-output path regardless of `FunctionModel`'s own
     default profile (which reports `True`).
     """
 

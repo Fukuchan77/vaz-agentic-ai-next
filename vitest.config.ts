@@ -1,7 +1,7 @@
 import { defineConfig } from "vitest/config";
 
 /**
- * Root Vitest **projects** aggregator (R1.9/NFR-1). `mise run test:run`
+ * Root Vitest **projects** aggregator. `mise run test:run`
  * (`vitest run`) executes every project below across the workspace:
  *
  * - `web`      — jsdom, `apps/web` (self-contained, see apps/web/vitest.config.ts).
@@ -65,7 +65,7 @@ export default defineConfig({
 				"apps/worker/src/start.ts",
 				// Migration CLI composition root — pure parts are exported and unit-tested
 				// in packages/db/tests/migrate.spec.ts; the transactional apply loop is an
-				// I/O boundary verified against a reachable PostgreSQL (R2.3).
+				// I/O boundary verified against a reachable PostgreSQL.
 				"packages/db/bin/migrate.ts",
 				// Nightly eval CLI runner — operational script run by the eval-nightly workflow.
 				"packages/evals/src/nightly.ts",

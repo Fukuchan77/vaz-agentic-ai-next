@@ -27,7 +27,7 @@ const EXCLUDED_SEGMENTS = ["node_modules", ".venv", "__pycache__", ".git", ".nex
 // the literal shell commands run) rather than a "live" reference a reader follows —
 // e.g. `pdca/do.md` quotes an old grep exclude pattern verbatim while explaining
 // what Task 3 ran, which is not a dangling pointer to fix.
-const EXCLUDED_PATH_PATTERN = /(^|\/)specs\/[^/]+\/pdca\//;
+const EXCLUDED_PATH_PATTERN = /(^|\/)specs\/(?:[^/]+\/)+pdca\//;
 
 // Matches repo-qualified references of the form `<repo-name>/docs/cross-repo-adoption-review.md`.
 //
@@ -40,7 +40,7 @@ const EXCLUDED_PATH_PATTERN = /(^|\/)specs\/[^/]+\/pdca\//;
 // Known limitation: code-spans and fenced blocks inside `.md` files are not
 // stripped before matching (no `stripCode` equivalent), so text that *discusses*
 // a path without linking it can also match.  That second false-positive class is
-// documented as an accepted known limit in plan.md C-5 and is not addressed here.
+// an accepted known limit and is not addressed here.
 const QUALIFIED_FORM = /([A-Za-z0-9_-]+)\/docs\/cross-repo-adoption-review\.md/g;
 
 async function findReferencingFiles(): Promise<string[]> {
@@ -88,7 +88,7 @@ describe("QUALIFIED_FORM regression: relative-path fragments must not be treated
 	});
 });
 
-describe("cross-repo-adoption-review.md reference resolution (R9.1, reachable subset)", () => {
+describe("cross-repo-adoption-review.md reference resolution (reachable subset)", () => {
 	test("the canonical file itself exists at the hub root", async () => {
 		const text = await readFile(new URL(CANONICAL_PATH, ROOT), "utf8");
 		expect(text.length).toBeGreaterThan(0);

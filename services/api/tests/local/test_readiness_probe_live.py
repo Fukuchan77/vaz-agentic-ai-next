@@ -1,4 +1,4 @@
-"""Live test for the readiness probe's direct model request (Req 6.6).
+"""Live test for the readiness probe's direct model request.
 
 `app/api/health.py::_probe_llm_provider` is the only place in this codebase
 that calls `Model.request()` directly rather than through `Agent.run()` -

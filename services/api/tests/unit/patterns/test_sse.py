@@ -46,7 +46,7 @@ class TestToSSE:
         assert '"message":"An unexpected error occurred"' in wire
 
     def test_event_name_equals_type_discriminator(self) -> None:
-        """The SSE event: name always equals the JSON type discriminator (Req 2.1)."""
+        """The SSE event: name always equals the JSON type discriminator."""
         for event in (
             StepStarted(),
             ToolCalled(name="t", args_summary="s"),
@@ -60,7 +60,7 @@ class TestToSSE:
 
 
 class TestErrorPayloadSafety:
-    """Error events must never carry raw exception internals (Req 2.2)."""
+    """Error events must never carry raw exception internals."""
 
     def test_error_model_has_no_traceback_field(self) -> None:
         """Error only exposes type and message, never traceback/exception internals."""
@@ -101,7 +101,7 @@ class TestParseSSEEvents:
         assert isinstance(parsed[1], Error)
 
     def test_line_separator_inside_payload_does_not_break_framing(self) -> None:
-        """U+2028 (LINE SEPARATOR) in payload text must survive round-trip (Req 2.9)."""
+        """U+2028 (LINE SEPARATOR) in payload text must survive round-trip."""
         separator = chr(0x2028)
         original = Token(content=f"line1{separator}line2")
         raw = to_sse(original)
@@ -112,7 +112,7 @@ class TestParseSSEEvents:
         assert parsed == [original]
 
     def test_paragraph_separator_inside_payload_does_not_break_framing(self) -> None:
-        """U+2029 (PARAGRAPH SEPARATOR) in payload text must survive round-trip (Req 2.9)."""
+        """U+2029 (PARAGRAPH SEPARATOR) in payload text must survive round-trip."""
         separator = chr(0x2029)
         original = Token(content=f"para1{separator}para2")
         raw = to_sse(original)

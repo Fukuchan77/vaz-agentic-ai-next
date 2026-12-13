@@ -82,7 +82,7 @@ def _make_store() -> ChromaVectorStore:
 
 
 class TestGeneration:
-    """Test the `generation` content-version counter (Req 2.1, 2.2, 2.4)."""
+    """Test the `generation` content-version counter."""
 
     def test_generation_starts_at_zero(self) -> None:
         """A freshly constructed store starts at generation 0."""

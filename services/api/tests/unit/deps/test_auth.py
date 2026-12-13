@@ -70,7 +70,7 @@ class TestVerifyApiKey:
         # Act
         result = await verify_api_key(api_key="correct-secret-key", settings=settings)
 
-        # Assert - dependency should return the authenticated Principal (Req 11.1)
+        # Assert - dependency should return the authenticated Principal
         assert result == Principal(id=derive_principal_id("correct-secret-key"))
 
     @pytest.mark.asyncio
@@ -111,7 +111,7 @@ class TestVerifyApiKey:
     async def test_non_ascii_api_key_raises_401_not_500(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """Non-ASCII bytes in the header must 401, not raise TypeError (Req 5.1, 5.3)."""
+        """Non-ASCII bytes in the header must 401, not raise TypeError."""
         # Arrange
         monkeypatch.setenv("API_KEY", "test-secret-key-1234567")
         monkeypatch.setenv("LLM_MODEL", "openai:gpt-4o")
@@ -135,7 +135,7 @@ class TestVerifyApiKey:
     ) -> None:
         """Missing, empty, non-ASCII, and wrong-but-ASCII keys must be indistinguishable.
 
-        Req 5.5: same status, same body, same headers.
+        Same status, same body, same headers.
         """
         # Arrange
         monkeypatch.setenv("API_KEY", "test-secret-key-1234567")

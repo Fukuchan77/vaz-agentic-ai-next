@@ -1,4 +1,4 @@
-"""Unit tests for the `/parse` chunk-to-contract mapping (Req 4.1 / 4.2 / 4.3).
+"""Unit tests for the `/parse` chunk-to-contract mapping.
 
 Real Docling conversion (`app.parse.docling.convert_document`, layout/OCR models) and
 `HybridChunker`'s tokenizer download are network-bound and deferred to the E2E/manual
@@ -46,7 +46,7 @@ def monkeypatch_env_llamaparse_key(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 class TestBuildLocator:
-    """`build_locator` assembles the page->section->char citation anchor (sandbox ADR-4)."""
+    """`build_locator` assembles the page->section->char citation anchor (sandbox)."""
 
     def test_assembles_page_section_and_charspan_when_provenance_and_headings_present(
         self,
@@ -87,7 +87,7 @@ class TestBuildLocator:
 
 
 class TestShouldUseLlamaparse:
-    """`should_use_llamaparse` requires both an opt-in flag and a configured API key (Req 4.2)."""
+    """`should_use_llamaparse` requires both an opt-in flag and a configured API key."""
 
     def test_false_when_flag_is_unset_and_no_key_is_configured(self) -> None:
         settings = get_settings()
@@ -115,7 +115,7 @@ class TestShouldUseLlamaparse:
 
 
 class TestChunkDocument:
-    """`chunk_document` maps chunker output onto the `ParsedChunk` boundary (Req 4.1/4.3)."""
+    """`chunk_document` maps chunker output onto the `ParsedChunk` boundary."""
 
     def test_maps_ordinal_source_locator_and_contextualized_text_for_every_chunk(
         self,
@@ -164,7 +164,7 @@ class TestChunkDocument:
 
 class TestParseRouteLlamaparse:
     """`POST /parse` fails loudly with 501 when LlamaParse is configured but not yet
-    implemented (Req 4.2), instead of silently falling back to Docling — that fallback
+    implemented, instead of silently falling back to Docling — that fallback
     is reserved for the *unconfigured* case (flag absent or no key), which never reaches
     this branch. Network-zero: the 501 short-circuits before any Docling conversion, so
     unlike the unconfigured path (real Docling conversion, deferred to the E2E/manual

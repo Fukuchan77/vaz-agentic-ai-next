@@ -1,4 +1,4 @@
-"""Self-test proving the `block_network` hermetic guard actually triggers (Req 9.3)."""
+"""Self-test proving the `block_network` hermetic guard actually triggers."""
 
 import socket
 

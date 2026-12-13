@@ -4,7 +4,7 @@ Wraps `app.agents.chat_agent.build_model()` (the single-model builder, still
 the source of truth for the LiteLLM provider-routing logic) in a
 `pydantic_ai.models.fallback.FallbackModel` chain, and exposes a model's
 JSON-schema-output capability so the chat agent can gate `NativeOutput`
-accordingly (Req 10).
+accordingly.
 """
 
 from collections.abc import Mapping
@@ -84,9 +84,9 @@ def _read_profile_field(profile: object, field: str) -> bool:
     1.x and no attribute access under 2.x. `profile` is annotated `object`
     deliberately: naming either shape statically would make this function
     correct under only one of the two pydantic-ai major versions this
-    repository must support across the migration (Req 2.1). Dispatch is
+    repository must support across the migration. Dispatch is
     mapping-first so an absent field yields `False` directly under either
-    shape, with no `None` sentinel to propagate (Req 2.2).
+    shape, with no `None` sentinel to propagate.
 
     Args:
         profile: A model's `.profile` value — a dataclass instance (1.x) or

@@ -156,7 +156,7 @@ def test_rate_limit_reset_after_window() -> None:
 
     Uses its own 3/second-limited app rather than the shared `client`
     fixture's 3/minute one: `X-RateLimit-Reset` holds the window's real reset
-    timestamp (Req 1.3), and a 1-minute window would make this test sleep for
+    timestamp, and a 1-minute window would make this test sleep for
     up to a minute.
     """
     app = FastAPI()

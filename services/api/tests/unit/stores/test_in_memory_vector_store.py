@@ -81,7 +81,7 @@ class TestAddDocuments:
 
 
 class TestGeneration:
-    """Test the `generation` content-version counter (Req 2.1, 2.2, 2.4).
+    """Test the `generation` content-version counter.
 
     Boundary correction for task 3.1: 3.1's own
     boundary has no test file, so this class is the RED step ahead of task

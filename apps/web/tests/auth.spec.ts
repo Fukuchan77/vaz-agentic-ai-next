@@ -1,8 +1,8 @@
 /**
- * `apps/web/src/lib/auth.ts` (R5.1) wires Auth.js (`next-auth@5`,
+ * `apps/web/src/lib/auth.ts` wires Auth.js (`next-auth@5`,
  * JWT session strategy — docs/adr/0006-idp-integration.md decision) and maps the
  * authenticated session to the `{ userId, role }` runtime context tool
- * execution is scoped by (ADR-3).
+ * execution is scoped by.
  *
  * `next-auth` itself is mocked (like `ai`/`@ai-sdk/otel` in telemetry.spec.ts):
  * its real `lib/env.js` imports a bare `next/server` specifier that Vite/Vitest
@@ -108,7 +108,7 @@ describe("NextAuth wiring", () => {
 	});
 });
 
-describe("NextAuth callbacks (email→role→JWT→session propagation, R5.1)", () => {
+describe("NextAuth callbacks (email→role→JWT→session propagation)", () => {
 	// The callbacks are exercised through the config object captured by the
 	// NextAuth mock — the same closures production passes to Auth.js.
 	async function getCallbacks() {
@@ -128,7 +128,7 @@ describe("NextAuth callbacks (email→role→JWT→session propagation, R5.1)", 
 
 	test("jwt() resolves the role from the allowlist at sign-in (user present)", async () => {
 		const { jwt } = await getCallbacks();
-		// ADMIN_EMAILS ships empty (R5.2) — every authenticated email maps to member.
+		// ADMIN_EMAILS ships empty — every authenticated email maps to member.
 		expect(jwt({ token: {}, user: { email: "nobody@example.com" } })).toEqual({
 			role: "member",
 		});

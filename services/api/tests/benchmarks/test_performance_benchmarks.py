@@ -28,16 +28,16 @@ MIN_CACHE_HIT_RATE = 0.5  # 50% cache hit rate for repeated queries
 async def benchmark_client(client: AsyncClient) -> AsyncIterator[AsyncClient]:
     """Create test client with fast mock LLM for benchmarking.
 
-    Reuses the client fixture from conftest.py which already has:
-    - FunctionModel for fast, deterministic responses
-    - Proper lifespan management via `create_app(settings=..., model=...)`
-    - Test authentication configured
+       Reuses the client fixture from conftest.py which already has:
+       - FunctionModel for fast, deterministic responses
+       - Proper lifespan management via `create_app(settings=..., model=...)`
+       - Test authentication configured
 
-    This fixture adds benchmark-specific setup like populating the vector store
-    through the ingest endpoint, since `client`'s app is a fresh instance built
-    per-test by `create_app()` rather than the `app.main` module-level singleton
-    (see plan.md L1.4) - no cleanup step is needed because each test already
-    gets its own isolated app and vector store.
+       This fixture adds benchmark-specific setup like populating the vector store
+       through the ingest endpoint, since `client`'s app is a fresh instance built
+       per-test by `create_app()` rather than the `app.main` module-level singleton
+    - no cleanup step is needed because each test already
+       gets its own isolated app and vector store.
     """
     # Add authentication header to all requests
     client.headers["X-API-Key"] = "test-api-key-12345"

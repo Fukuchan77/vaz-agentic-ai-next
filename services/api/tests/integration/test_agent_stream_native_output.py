@@ -1,6 +1,6 @@
-"""Integration tests: NativeOutput streaming does not leak raw JSON (Task 7.3).
+"""Integration tests: NativeOutput streaming does not leak raw JSON.
 
-Extended boundary per Req 10.2. When `build_chat_agent` wraps output in
+Extended boundary. When `build_chat_agent` wraps output in
 `NativeOutput(ChatOutput)`, the model's streamed text *is* the JSON envelope
 (e.g. `{"reply": "Hel`, `lo"}`).
 `_agent_event_stream()` must not forward those raw fragments as `Token`

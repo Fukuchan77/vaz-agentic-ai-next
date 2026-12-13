@@ -1,9 +1,9 @@
 """Integration test: chat and RAG runs share one `FallbackModel` chain under concurrent entry.
 
-Task 5.13, Req 3.2, 3.11. `FallbackModel.__aenter__`/`__aexit__` are
+`FallbackModel.__aenter__`/`__aexit__` are
 reference-counted (`_enter_lock` + `_entered_count`, both private) so a
 single chain instance can be entered by more than one concurrent agent run.
-Before Req 3.1-3.3's fix, RAG never read the injected `app.state.llm_model`
+Before fix, RAG never read the injected `app.state.llm_model`
 at all, so this refcounted path was only ever exercised by the chat agent
 alone - never concurrently by two agents sharing the *same* chain object.
 
@@ -11,7 +11,7 @@ Deliberately injects a real `FallbackModel` (a chain of one is enough - the
 refcounting lives on the wrapper, not on how many members it has), not the
 plain `FunctionModel` the default `client` test fixture resolves to: that
 would make this test pass while covering none of the refcount risk it
-exists to cover (Req 3.11).
+exists to cover.
 """
 
 import asyncio

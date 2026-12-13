@@ -17,7 +17,7 @@
 /*
  * Minimal theme tokens for agent-ui components.
  * Only tokens actually referenced by shadcn primitives and agent-ui components.
- * NOT a wholesale copy of defaults — only what agent-ui uses (plan.md DES-1.1).
+ * NOT a wholesale copy of defaults — only what agent-ui uses.
  */
 @theme {
 	/* Spacing scale — required for h-*, w-*, p-*, m-*, gap-* utilities */

@@ -5,17 +5,17 @@ import { GOLDEN_SET, resolveCostCapFromEnv, runNightlyEval } from "./nightly";
 import { resolveTier2BaseUrlFromEnv } from "./tier2";
 
 /**
- * PR-gate metrics (Req 5.3/5.4). `computePrGateMetrics` is the pure function
- * whose semantics are locked by `tests/pr-gate.spec.ts` (Task 10.1) — see that
+ * PR-gate metrics. `computePrGateMetrics` is the pure function
+ * whose semantics are locked by `tests/pr-gate.spec.ts` — see that
  * file's module doc for the full rationale behind each metric. This module
- * adds only what the spec file doesn't already own: the CLI wrapper
+ * adds only what that test file doesn't already own: the CLI wrapper
  * (`runPrGate`/`main`) that drives a real `runNightlyEval()` run, times it,
  * and diffs it against a baseline sample read from disk.
  *
  * Baseline persistence deliberately stays file-based and mechanism-agnostic
  * here (`baselinePath`/`outputPath` are plain fs paths) — how a baseline file
  * survives between CI runs (GitHub Actions cache keyed off the default
- * branch, an uploaded artifact, etc.) is `eval-pr.yml`'s concern (Task 10.3),
+ * branch, an uploaded artifact, etc.) is `eval-pr.yml`'s concern,
  * not this module's. A missing/unreadable baseline file is treated the same
  * as "no baseline" rather than a hard failure, since the very first PR-gate
  * run on a repo (or the first run after a cache eviction) has nothing to
@@ -134,7 +134,7 @@ function computeTriggerBalance(
 	};
 }
 
-/** Computes the 3 PR-gate metrics plus the report-only half-gate (Req 5.3/5.4). */
+/** Computes the 3 PR-gate metrics plus the report-only half-gate. */
 export function computePrGateMetrics(
 	current: PrGateRunSample,
 	previous?: PrGateRunSample,
@@ -310,7 +310,7 @@ export async function runPrGate(options: RunPrGateOptions = {}): Promise<PrGateR
 }
 
 /**
- * CLI entrypoint. Exits non-zero when `shouldBlock` is true (Req 5.4) so
+ * CLI entrypoint. Exits non-zero when `shouldBlock` is true so
  * `eval-pr.yml` can fail the check; report-only runs always exit 0 regardless
  * of what the metrics show. A case failure that is *new* vs. the baseline blocks
  * (a PR-introduced break — see `PrGateReport.hasNewCaseFailure`); a persistent

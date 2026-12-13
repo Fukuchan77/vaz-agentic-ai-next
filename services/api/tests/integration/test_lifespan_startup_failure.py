@@ -1,6 +1,6 @@
 """Startup failure must release every resource created so far, then propagate.
 
-Task 10.3/10.4, Req 4.1, 4.4, 4.5. `_shutdown(app)` already isolates failures
+.3/10.4. `_shutdown(app)` already isolates failures
 between its own steps (proven by `test_lifespan_shutdown_isolation.py`); this
 module proves it is also *reached* when startup itself fails partway through
 - not only after a normal `yield` - leaving no running cleanup task and no
@@ -37,7 +37,7 @@ async def test_agent_construction_failure_releases_every_resource() -> None:
 
     `build_chat_agent` runs after the HTTP client, both stores, and the
     cleanup task already exist on `app.state`, so this exercises the same
-    resources Req 4.6 names.
+    resources names.
     """
     app = create_app(settings=_build_settings(), model=TestModel())
 
@@ -61,7 +61,7 @@ async def test_observability_configuration_failure_releases_every_resource() -> 
     """An injected failure configuring observability must still clean up.
 
     `configure_logfire` runs after the chat agent is already built, so this
-    covers the later failure point Req 4.6 names.
+    covers the later failure point names.
     """
     app = create_app(settings=_build_settings(), model=TestModel())
 

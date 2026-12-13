@@ -14,7 +14,7 @@ import { ApprovalCard } from "@/components/agent-ui/ApprovalCard";
 import { ToolExecution } from "@/components/agent-ui/ToolExecution";
 
 /**
- * Renders a `needsApproval` tool call's approval-request state (HITL, R3.4)
+ * Renders a `needsApproval` tool call's approval-request state (HITL)
  * with Approve/Deny buttons wired to `useChat()`'s `addToolApprovalResponse`
  * (X-9) — without this, `sendEmail` would suspend forever on every call,
  * since nothing in the UI could ever answer the pending approval.
@@ -22,7 +22,7 @@ import { ToolExecution } from "@/components/agent-ui/ToolExecution";
  * approval/denial states per the AI SDK's own `useChat` example: only a
  * manual `'user-approval'` decision needs buttons.
  *
- * Uses ApprovalCard (shadcn/Tailwind) — see plan.md DES-1.2/DES-1.6.
+ * Uses ApprovalCard (shadcn/Tailwind).
  */
 function ToolApprovalRequest({
 	part,
@@ -37,7 +37,7 @@ function ToolApprovalRequest({
 		return null;
 	}
 	// Use ApprovalCard directly (without ToolExecution wrapper) so the tool name
-	// appears exactly once — the existing tests (R3.2) rely on queryByText(/sendEmail/)
+	// appears exactly once — the existing tests rely on queryByText(/sendEmail/)
 	// returning a single match.
 	return (
 		<ApprovalCard
@@ -86,7 +86,7 @@ function MessagePart({
  * keeps its identity and skips re-rendering (incl. the tool-output
  * `JSON.stringify`) on each streamed chunk.
  *
- * Uses shadcn/Tailwind layout — Carbon Tile removed (plan.md DES-1.6).
+ * Uses shadcn/Tailwind layout — Carbon Tile removed.
  */
 export function MessageItem({
 	message,

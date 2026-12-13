@@ -1,6 +1,6 @@
-"""Unit tests for the `llm_fallback_models` Settings field (Task 7: FallbackModel).
+"""Unit tests for the `llm_fallback_models` Settings field (: FallbackModel).
 
-Covers Req 10.1's provider-chain configuration: a list of additional
+Covers provider-chain configuration: a list of additional
 "provider:model" identifiers tried in order after `llm_model`, parsed the same
 way as `cors_origins` (comma-separated string, JSON array, or list) and
 validated with the same "provider:model" format rule as `llm_model`.

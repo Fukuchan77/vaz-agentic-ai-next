@@ -1,4 +1,4 @@
-"""Unit tests for agent guardrail settings (Req 4.1, 4.2, 4.6, 9.1, 9.2, 9.4).
+"""Unit tests for agent guardrail settings.
 
 Covers chat_request_timeout, usage_request_limit, usage_total_tokens_limit,
 usage_tool_calls_limit, llm_max_output_tokens, and llm_temperature.
@@ -78,10 +78,10 @@ def test_usage_request_limit_rejects_zero(monkeypatch: pytest.MonkeyPatch) -> No
 
 
 def test_usage_total_tokens_limit_default_value(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test that usage_total_tokens_limit defaults to 100000 (Req 9.4).
+    """Test that usage_total_tokens_limit defaults to 100000.
 
     Was `None`, which disabled both the native token check and the guarded
-    pre-tool budget gate. A real default closes that gap; see spec.md's
+    pre-tool budget gate. A real default closes that gap.
     Requirement 9 backward-compatibility note for the accepted breaking
     change this represents.
     """
@@ -125,7 +125,7 @@ def test_usage_total_tokens_limit_rejects_zero(monkeypatch: pytest.MonkeyPatch) 
 
 
 def test_usage_tool_calls_limit_default_value(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test that usage_tool_calls_limit defaults to 20 (Req 9.4).
+    """Test that usage_tool_calls_limit defaults to 20.
 
     Closes the verification finding that `UsageLimits.tool_calls_limit` was
     never set on the guarded run.
@@ -170,7 +170,7 @@ def test_usage_tool_calls_limit_rejects_zero(monkeypatch: pytest.MonkeyPatch) ->
 
 
 def test_llm_max_output_tokens_default_value(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test that llm_max_output_tokens defaults to 4096 (Req 9.1)."""
+    """Test that llm_max_output_tokens defaults to 4096."""
     monkeypatch.setenv("API_KEY", "test-api-key-12345")
     monkeypatch.setenv("LLM_MODEL", "ollama:llama2")
     monkeypatch.delenv("LLM_MAX_OUTPUT_TOKENS", raising=False)
@@ -211,7 +211,7 @@ def test_llm_max_output_tokens_rejects_non_positive(monkeypatch: pytest.MonkeyPa
 
 
 def test_llm_temperature_default_value(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test that llm_temperature defaults to 0.7 (Req 9.1)."""
+    """Test that llm_temperature defaults to 0.7."""
     monkeypatch.setenv("API_KEY", "test-api-key-12345")
     monkeypatch.setenv("LLM_MODEL", "ollama:llama2")
     monkeypatch.delenv("LLM_TEMPERATURE", raising=False)

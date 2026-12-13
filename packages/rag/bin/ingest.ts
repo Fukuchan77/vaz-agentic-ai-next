@@ -13,7 +13,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 
 /**
- * `@vaz/rag` ingest CLI (R2.6) — `pnpm --filter @vaz/rag ingest <corpus-path>`.
+ * `@vaz/rag` ingest CLI — `pnpm --filter @vaz/rag ingest <corpus-path>`.
  *
  * The composition root for ingestion: it builds the concrete Drizzle store
  * (over a `pg` Pool) and the env-driven Ollama embedder, then delegates the
@@ -25,7 +25,7 @@ import { Pool } from "pg";
  * so tests can import the helpers without opening a database connection.
  */
 
-/** Parse CLI arguments: the sole positional is the corpus path (R2.6). */
+/** Parse CLI arguments: the sole positional is the corpus path. */
 export function parseIngestArgs(argv: string[]): { corpusPath: string; viaParser?: boolean } {
 	const flagIndex = argv.indexOf("--via-parser");
 	const viaParser = flagIndex !== -1;
@@ -48,7 +48,7 @@ export function resolveDatabaseUrl(env: Record<string, string | undefined> = pro
 	}
 }
 
-/** CLI entry: ingest a corpus end-to-end (R2.6). */
+/** CLI entry: ingest a corpus end-to-end. */
 export async function main(
 	argv: string[] = process.argv.slice(2),
 	env: Record<string, string | undefined> = process.env,

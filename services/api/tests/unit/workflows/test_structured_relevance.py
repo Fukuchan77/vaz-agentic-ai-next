@@ -1,4 +1,4 @@
-"""Structured RAG relevance evaluation honours a validated verdict, not prose (Req 10.8).
+"""Structured RAG relevance evaluation honours a validated verdict, not prose.
 
 Locks in the L5.2 rework of `LLMCallMixin._evaluate_relevance`
 (`app/workflows/rag_llm.py`): the eval agent's output is a validated
@@ -122,7 +122,7 @@ class TestFailureModesDegradeToInsufficientVerdict:
     async def test_timeout_yields_insufficient_verdict_without_consuming_a_transient_retry(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """A per-call timeout falls back to insufficient and does not retry (Req 10.5)."""
+        """A per-call timeout falls back to insufficient and does not retry."""
         eval_call_count = 0
 
         async def slow_eval_fast_synth_model(messages: list, info: AgentInfo) -> ModelResponse:

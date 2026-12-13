@@ -1,5 +1,5 @@
 /**
- * `apps/web/src/lib/jobs.ts` (R5.1) — web-path job-ownership lookup
+ * `apps/web/src/lib/jobs.ts` — web-path job-ownership lookup
  * + shared authorization (adversarial-review fix for the approve/stream
  * routes' duplicated authz block and the null-owner TOCTOU gap).
  *
@@ -37,7 +37,7 @@ beforeEach(() => {
 	createJobStoreMock.mockReturnValue({ insert: vi.fn(), findOwnerUserId: findOwnerUserIdMock });
 });
 
-describe("findJobOwnerUserId — composes @vaz/worker's port over the shared Postgres client (R5.1)", () => {
+describe("findJobOwnerUserId — composes @vaz/worker's port over the shared Postgres client", () => {
 	const env = { DATABASE_URL: "postgres://vaz:vaz@db:5432/vaz" };
 
 	test("rejects when DATABASE_URL is missing (never touches Postgres)", async () => {

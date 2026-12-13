@@ -15,10 +15,9 @@
 # fresh report instead.
 #
 # Provenance: every entry comes from the `fastapi-pydantic-ai-agent` history that
-# spec 006 imported via `git subtree add --prefix=services/api --squash`. The squash
+# the hub import of that history used `git subtree add --prefix=services/api --squash`. The squash
 # rewrote the commit SHAs, which invalidated the source repo's own 365-entry
-# `.gitleaksignore` — spec 006 Task 6 recorded that as a known gap (see
-# `specs/006-repo-consolidation/pdca/act.md`), and this file is that gap closed with a
+# `.gitleaksignore` — that was a known gap, and this file is that gap closed with a
 # baseline regenerated against *this* repo's history. That is also why the paths below
 # carry no `services/api/` prefix: the squashed import commit preserves the source
 # repo's original root-relative paths.
@@ -280,7 +279,7 @@
 11a87f50d76c06ce3c49e47faaf933ddc7c10f06:tests/unit/workflows/test_asyncio_timeout_no_retry.py:generic-api-key:33
 11a87f50d76c06ce3c49e47faaf933ddc7c10f06:tests/unit/workflows/test_asyncio_timeout_no_retry.py:generic-api-key:98
 
-# Added 2026-10-03 (spec 008 Task 1): port of fastapi-pydantic-ai-agent@d9a3c93, whose
+# Added 2026-10-03: port of fastapi-pydantic-ai-agent@d9a3c93, whose
 # budget-recovery E2E test reuses the dummy API-key placeholder. Same two findings the
 # source repo baselined in its own e606e07; re-fingerprinted against the port commit.
 # Generated with `gitleaks git --report-path` + `jq -r .[].Fingerprint`. This depends on

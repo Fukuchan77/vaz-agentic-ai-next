@@ -93,7 +93,7 @@ describe("main() resource release on boot failure", () => {
 	});
 });
 
-describe("main() job-store wiring (R5.1)", () => {
+describe("main() job-store wiring", () => {
 	beforeEach(() => {
 		vi.resetModules();
 	});

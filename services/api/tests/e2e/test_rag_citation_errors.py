@@ -39,9 +39,9 @@ async def _query_with_raising_workflow(
 ) -> Response:
     """Build an isolated app whose RAG workflow always raises `exc`, and query it.
 
-    Builds through `create_app(settings=..., model=...)` rather than importing
-    the module-level singleton, so `app.state` is populated by a real lifespan
-    (see plan.md L1.4).
+        Builds through `create_app(settings=..., model=...)` rather than importing
+        the module-level singleton, so `app.state` is populated by a real lifespan
+    .
     """
     settings = build_test_settings()
     test_app = create_app(settings=settings, model=test_model)

@@ -46,7 +46,7 @@ function copyScriptInto(dir: string): string {
 	return scriptCopy;
 }
 
-describe("scripts/forbid-model-ids.sh precision (R6.4/R6.5)", () => {
+describe("scripts/forbid-model-ids.sh precision", () => {
 	test("the deployed gate is green against the real repo right now", () => {
 		// Documents the expectation this refinement exists to satisfy: with
 		// services/api present, the gate must be green without needing new

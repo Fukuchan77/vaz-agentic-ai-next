@@ -50,7 +50,7 @@ def mock_settings():
 async def test_mock_vector_store_generation_is_a_real_int(mock_vector_store):
     """Guard against an unconfigured AsyncMock attribute leaking into the cache key.
 
-    Task 3.2: the generation-keyed cache (task 3.4) reads store.generation
+    The generation-keyed cache (task 3.4) reads store.generation
     directly. An unconfigured AsyncMock attribute would leak a Mock object
     into the cache key instead of a real int.
     """
@@ -62,10 +62,10 @@ async def test_cache_key_changes_when_store_generation_advances(
     mock_vector_store,
     mock_settings,
 ):
-    """Task 3.4: the cache key must include the store's content version.
+    """The cache key must include the store's content version.
 
     An identical query/max_retries pair must miss the cache once the store's
-    generation has advanced (an ingest happened) - see Requirement 2.3. Before
+    generation has advanced (an ingest happened) -. Before
     task 3.4, the key was derived from query+max_retries only, so this second
     call would incorrectly return the pre-ingest cached result.
     """

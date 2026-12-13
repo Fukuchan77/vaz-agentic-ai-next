@@ -341,7 +341,7 @@ class TestRelevanceVerdict:
         """RelevanceVerdict should reject an empty rationale string.
 
         A rationale that is present but empty must not satisfy the contract
-        (Req 10.1): the field is required *and* non-empty.
+        The field is required *and* non-empty.
         """
         with pytest.raises(ValidationError) as exc_info:
             RelevanceVerdict(sufficient=True, rationale="")

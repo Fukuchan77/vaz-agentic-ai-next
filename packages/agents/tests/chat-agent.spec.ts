@@ -7,11 +7,11 @@ import { buildStreamTextOptions, createChatAgent } from "../src/chat-agent";
 import { CHAT_SYSTEM_PROMPT, RETRIEVED_CONTEXT_BEGIN, RETRIEVED_CONTEXT_END } from "../src/prompt";
 
 /**
- * Unit tests for `createChatAgent` (R1.6): tool selection and loop control are
+ * Unit tests for `createChatAgent`: tool selection and loop control are
  * verified with **no network and no real LLM call** by injecting a
  * `MockLanguageModelV4` (`ai/test`) through the `options.model` seam and mock
  * `AgentDeps`. These durably lock the contract that the ephemeral probes in
- * Tasks 5.2/5.3 exercised transiently.
+ *.2/5.3 exercised transiently.
  *
  * NOTE (wiring): this spec lives under `packages/agents/tests/**`; the root
  * Vitest `include` is `tests/**` only, so it is picked up once Vitest projects
@@ -107,7 +107,7 @@ test("selects getCurrentTime then loops to a final answer (tool selection + loop
 	expect(toolCalls[0]?.toolName).toBe("getCurrentTime");
 	expect(toolCalls[0]?.input).toEqual({ timeZone: "Asia/Tokyo" });
 
-	// The tool actually executed with the injected clock (deps closure, R1.4).
+	// The tool actually executed with the injected clock (deps closure).
 	const toolResults = await result.toolResults;
 	expect(toolResults).toHaveLength(1);
 	expect(toolResults[0]?.output).toMatchObject({ timeZone: "Asia/Tokyo" });
@@ -166,9 +166,9 @@ test("sendEmail is registered and suspends for approval instead of executing (X-
 	expect(model.doStreamCalls).toHaveLength(1);
 });
 
-test("streams unaffected when deps carries a runtimeContext (R5.1 scoping seam)", async () => {
+test("streams unaffected when deps carries a runtimeContext (scoping seam)", async () => {
 	// No tool currently branches on `deps.runtimeContext` — this locks the
-	// backward-compatibility contract that adding it to `AgentDeps` (R5.1) does
+	// backward-compatibility contract that adding it to `AgentDeps` does
 	// not change tool registration or streaming behavior for the Phase 1 tool set.
 	const now = new Date("2026-01-02T03:04:05Z");
 	const deps: AgentDeps = {
@@ -207,7 +207,7 @@ const CHUNK: RetrievedChunk = {
 };
 
 describe("buildStreamTextOptions — wiring", () => {
-	test("runtimeContext carries deps.runtimeContext.userId and a fixed agentName (R4.2)", () => {
+	test("runtimeContext carries deps.runtimeContext.userId and a fixed agentName", () => {
 		const deps: AgentDeps = {
 			...makeDeps(new Date()),
 			runtimeContext: { userId: "user-1", role: "member" },
@@ -225,7 +225,7 @@ describe("buildStreamTextOptions — wiring", () => {
 		NonNullable<ReturnType<typeof buildStreamTextOptions>["onToolExecutionStart"]>
 	>[0];
 
-	test("onToolExecutionStart records the tool execution to deps.audit (R5.5)", async () => {
+	test("onToolExecutionStart records the tool execution to deps.audit", async () => {
 		const record = vi.fn();
 		const deps: AgentDeps = { ...makeDeps(new Date()), audit: { record } };
 		const opts = buildStreamTextOptions(deps, {}, {}, []);
@@ -244,7 +244,7 @@ describe("buildStreamTextOptions — wiring", () => {
 		NonNullable<ReturnType<typeof buildStreamTextOptions>["toolApproval"]>
 	>[0];
 
-	test("toolApproval returns user-approval for a tool declaring needsApproval (R3.4/R5.3)", async () => {
+	test("toolApproval returns user-approval for a tool declaring needsApproval", async () => {
 		const opts = buildStreamTextOptions(makeDeps(new Date()), {}, {}, []);
 		const input = {
 			toolCall: { toolName: "sendEmail", toolCallId: "call-1", input: {} },
@@ -270,7 +270,7 @@ describe("buildStreamTextOptions — wiring", () => {
 		expect(result).toEqual({});
 	});
 
-	test("prepareStep injects a delimited retrieved-context message right after searchDocuments (R5.2/R5.3)", async () => {
+	test("prepareStep injects a delimited retrieved-context message right after searchDocuments", async () => {
 		const opts = buildStreamTextOptions(makeDeps(new Date()), {}, {}, []);
 		const priorMessages = [{ role: "user" as const, content: "vacation policy?" }];
 		const step = {
@@ -295,7 +295,7 @@ describe("buildStreamTextOptions — wiring", () => {
 		expect(String(injected?.content)).toContain(CHUNK.content);
 	});
 
-	test("toolApproval keeps forcing approval on a later step once retrieval tainted the run (R5.3 sticky taint)", async () => {
+	test("toolApproval keeps forcing approval on a later step once retrieval tainted the run (sticky taint)", async () => {
 		// An approval-capable tool whose needsApproval predicate evaluates false:
 		// only the externally-driven-turn signal can force its approval.
 		const tools = { risky: { needsApproval: () => false } } as unknown as ToolSet;
@@ -328,7 +328,7 @@ describe("buildStreamTextOptions — wiring", () => {
 	});
 });
 
-describe("buildStreamTextOptions — prepareStep history windowing (Req 1.7)", () => {
+describe("buildStreamTextOptions — prepareStep history windowing", () => {
 	test("prepareStep is byte-equivalent to the no-windowMessages case when a context block is injected", async () => {
 		const opts = buildStreamTextOptions(makeDeps(new Date()), {}, {}, []);
 		const priorMessages = [{ role: "user" as const, content: "vacation policy?" }];
@@ -408,13 +408,13 @@ describe("buildStreamTextOptions — prepareStep history windowing (Req 1.7)", (
 	});
 });
 
-describe("buildStreamTextOptions — system prompt / stopWhen / onEnd (Req 1.2/1.3/1.4)", () => {
-	test("system carries CHAT_SYSTEM_PROMPT (R1.1/1.2)", () => {
+describe("buildStreamTextOptions — system prompt / stopWhen / onEnd", () => {
+	test("system carries CHAT_SYSTEM_PROMPT", () => {
 		const opts = buildStreamTextOptions(makeDeps(new Date()), {}, {}, []);
 		expect(opts.system).toBe(CHAT_SYSTEM_PROMPT);
 	});
 
-	test("stopWhen ORs the step-cap condition with a token-budget predicate (R1.3)", () => {
+	test("stopWhen ORs the step-cap condition with a token-budget predicate", () => {
 		const opts = buildStreamTextOptions(makeDeps(new Date()), {}, {}, []);
 		expect(Array.isArray(opts.stopWhen)).toBe(true);
 		expect(opts.stopWhen).toHaveLength(2);
@@ -445,7 +445,7 @@ describe("buildStreamTextOptions — system prompt / stopWhen / onEnd (Req 1.2/1
 		} as any;
 	}
 
-	test("onEnd records a natural-stop run to deps.audit.recordRun (R1.4)", async () => {
+	test("onEnd records a natural-stop run to deps.audit.recordRun", async () => {
 		const recordRun = vi.fn();
 		const now = new Date("2026-01-02T03:04:05Z");
 		const deps: AgentDeps = { ...makeDeps(now), audit: { record: vi.fn(), recordRun } };
@@ -467,7 +467,7 @@ describe("buildStreamTextOptions — system prompt / stopWhen / onEnd (Req 1.2/1
 		);
 	});
 
-	test("onEnd derives step-cap when steps reach MAX_STEPS, under budget (R1.4)", async () => {
+	test("onEnd derives step-cap when steps reach MAX_STEPS, under budget", async () => {
 		const recordRun = vi.fn();
 		const deps: AgentDeps = { ...makeDeps(new Date()), audit: { record: vi.fn(), recordRun } };
 		const opts = buildStreamTextOptions(deps, {}, {}, []);
@@ -477,7 +477,7 @@ describe("buildStreamTextOptions — system prompt / stopWhen / onEnd (Req 1.2/1
 		expect(recordRun).toHaveBeenCalledWith(expect.objectContaining({ stopReason: "step-cap" }));
 	});
 
-	test("onEnd carries deps.runtimeContext.userId onto the recorded run (R1.4/R5.1)", async () => {
+	test("onEnd carries deps.runtimeContext.userId onto the recorded run", async () => {
 		const recordRun = vi.fn();
 		const deps: AgentDeps = {
 			...makeDeps(new Date()),
@@ -497,7 +497,7 @@ describe("buildStreamTextOptions — system prompt / stopWhen / onEnd (Req 1.2/1
 		await expect(opts.onEnd?.(makeEndEvent())).resolves.not.toThrow();
 	});
 
-	test("CHAT_SYSTEM_PROMPT declares the retrieved-context delimiters and the citation format (R1.1/1.2)", () => {
+	test("CHAT_SYSTEM_PROMPT declares the retrieved-context delimiters and the citation format", () => {
 		expect(CHAT_SYSTEM_PROMPT).toContain(RETRIEVED_CONTEXT_BEGIN);
 		expect(CHAT_SYSTEM_PROMPT).toContain(RETRIEVED_CONTEXT_END);
 		expect(CHAT_SYSTEM_PROMPT).toContain("[source#ordinal]");
@@ -580,7 +580,7 @@ describe("buildStreamTextOptions — system prompt / stopWhen / onEnd (Req 1.2/1
 	});
 });
 
-describe("createChatAgent — MockLanguageModelV4 stop-reason runs end-to-end (Req 1.2/1.6)", () => {
+describe("createChatAgent — MockLanguageModelV4 stop-reason runs end-to-end", () => {
 	/** One tool-call turn: the model calls `getCurrentTime`, finishing with `tool-calls`. */
 	function toolCallTurn(toolCallId: string, usage: typeof USAGE) {
 		return {

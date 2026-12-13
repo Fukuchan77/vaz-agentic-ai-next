@@ -1,4 +1,4 @@
-"""Unit tests for `app.config` (Req 2.6 / NFR-2 / NFR-4). Network-zero: env-only, no I/O."""
+"""Unit tests for `app.config`. Network-zero: env-only, no I/O."""
 
 from __future__ import annotations
 

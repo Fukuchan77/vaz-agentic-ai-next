@@ -1,25 +1,25 @@
 import { POST } from "@/app/api/jobs/[id]/approve/route";
 
 /**
- * Unit coverage for `POST /api/jobs/:id/approve` (R3.4/3.5 / Task 10, C-12).
+ * Unit coverage for `POST /api/jobs/:id/approve` (C-12).
  *
  * Two logical sections:
  *
- * A. EXISTING 10 tests (preserved as-is for R9.4 backward compatibility):
+ * A. EXISTING 10 tests (preserved as-is for backward compatibility):
  *    authorization ladder (400/401/404/403), single-form approve/reject,
  *    malformed JSON, missing toolCallId, bad decision value, engine failure.
  *    These use the old mock surface and implicitly prove single-form still works.
  *
- * B. NEW tests (Task 10.1) — "validate then send" properties:
- *    - Excess / forbidden fields → 400 and no engine call (D1 / R5.2/5.3)
- *    - Set form accepted and each decision submitted (R9.1)
- *    - Duplicate toolCallId in a set → 409 and no engine call (R9.3/9.6)
- *    - not-claimable single form → 404 (existence concealed, R6.2/6.3/6.4)
- *    - not-claimable set form → 409 (R6.2/9.2/9.5)
- *    - 404 and 409 bodies are identical across all unclaimable sub-cases (R6.4)
- *    - Budget-exceeded → 429; engine NOT called but approval IS consumed (R7.2/7.3)
- *    - Claimed → submitApproval called once per decision; returns 202 (R9.1)
- *    - Audit recorded after successful claim; audit failure does NOT fail the route (R8.3)
+ * B. NEW tests — "validate then send" properties:
+ *    - Excess / forbidden fields → 400 and no engine call (D1)
+ *    - Set form accepted and each decision submitted
+ *    - Duplicate toolCallId in a set → 409 and no engine call
+ *    - not-claimable single form → 404 (existence concealed)
+ *    - not-claimable set form → 409
+ *    - 404 and 409 bodies are identical across all unclaimable sub-cases
+ *    - Budget-exceeded → 429; engine NOT called but approval IS consumed
+ *    - Claimed → submitApproval called once per decision; returns 202
+ *    - Audit recorded after successful claim; audit failure does NOT fail the route
  *
  * Engine / store / authz fully mocked — no network, no DB, no Inngest SDK.
  */
@@ -106,10 +106,10 @@ beforeEach(() => {
 });
 
 /* ========================================================================== */
-/* Section A: EXISTING tests (preserved for R9.4 backward compatibility)      */
+/* Section A: EXISTING tests (preserved for backward compatibility)      */
 /* ========================================================================== */
 
-describe("authorization (R5.1)", () => {
+describe("authorization", () => {
 	test("returns whatever authorizeJobAccess denies with (e.g. 401 with no session)", async () => {
 		authorizeJobAccess.mockResolvedValue({
 			ok: false,
@@ -231,10 +231,10 @@ test("returns 500 (not an unhandled throw) when engine submission fails", async 
 });
 
 /* ========================================================================== */
-/* Section B: NEW tests — "validate then send" (Task 10.1)                    */
+/* Section B: NEW tests — "validate then send"                    */
 /* ========================================================================== */
 
-describe("D1 — excess / forbidden fields rejected before engine is called (R5.2/5.3)", () => {
+describe("D1 — excess / forbidden fields rejected before engine is called", () => {
 	test("returns 400 when single form carries an extra field (e.g. history)", async () => {
 		const res = await callPost({ toolCallId, decision: "approve", history: ["msg1"] });
 
@@ -267,14 +267,14 @@ describe("D1 — excess / forbidden fields rejected before engine is called (R5.
 		expect(submitApproval).not.toHaveBeenCalled();
 	});
 
-	test("does NOT consume approval targets when schema validation fails (R5.5)", async () => {
+	test("does NOT consume approval targets when schema validation fails", async () => {
 		await callPost({ toolCallId, decision: "approve", history: ["msg"] });
 
 		expect(claimApprovalTargets).not.toHaveBeenCalled();
 	});
 });
 
-describe("set form — multiple decisions accepted (R9.1)", () => {
+describe("set form — multiple decisions accepted", () => {
 	test("accepts a valid set-form body and returns 202", async () => {
 		claimApprovalTargets.mockResolvedValue({
 			kind: "claimed",
@@ -329,7 +329,7 @@ describe("set form — multiple decisions accepted (R9.1)", () => {
 	});
 });
 
-describe("R9.3 — duplicate toolCallId in set → 409 before DB access (R9.6)", () => {
+describe("duplicate toolCallId in set → 409 before DB access", () => {
 	test("returns 409 when the same toolCallId appears twice in the set", async () => {
 		const res = await callPost({
 			decisions: [
@@ -341,7 +341,7 @@ describe("R9.3 — duplicate toolCallId in set → 409 before DB access (R9.6)",
 		expect(res.status).toBe(409);
 	});
 
-	test("does NOT call claimApprovalTargets when duplicates are detected (R9.6)", async () => {
+	test("does NOT call claimApprovalTargets when duplicates are detected", async () => {
 		await callPost({
 			decisions: [
 				{ toolCallId, decision: "approve" },
@@ -353,7 +353,7 @@ describe("R9.3 — duplicate toolCallId in set → 409 before DB access (R9.6)",
 		expect(submitApproval).not.toHaveBeenCalled();
 	});
 
-	test("409 body does NOT reveal which toolCallId was the duplicate (R9.5)", async () => {
+	test("409 body does NOT reveal which toolCallId was the duplicate", async () => {
 		const res = await callPost({
 			decisions: [
 				{ toolCallId, decision: "approve" },
@@ -366,7 +366,7 @@ describe("R9.3 — duplicate toolCallId in set → 409 before DB access (R9.6)",
 	});
 });
 
-describe("D2 / R6.2 — existence concealment (not-claimable)", () => {
+describe("D2 / — existence concealment (not-claimable)", () => {
 	test("single-form not-claimable → 404 (unknown / in-flight / consumed collapsed)", async () => {
 		claimApprovalTargets.mockResolvedValue({ kind: "not-claimable", submittedAs: "single" });
 
@@ -376,7 +376,7 @@ describe("D2 / R6.2 — existence concealment (not-claimable)", () => {
 		expect(submitApproval).not.toHaveBeenCalled();
 	});
 
-	test("set-form not-claimable → 409 (R9.2)", async () => {
+	test("set-form not-claimable → 409", async () => {
 		claimApprovalTargets.mockResolvedValue({ kind: "not-claimable", submittedAs: "set" });
 
 		const res = await callPost({
@@ -387,7 +387,7 @@ describe("D2 / R6.2 — existence concealment (not-claimable)", () => {
 		expect(submitApproval).not.toHaveBeenCalled();
 	});
 
-	test("404 body does NOT contain the toolCallId or state word (R6.3)", async () => {
+	test("404 body does NOT contain the toolCallId or state word", async () => {
 		claimApprovalTargets.mockResolvedValue({ kind: "not-claimable", submittedAs: "single" });
 
 		const res = await callPost({ toolCallId, decision: "approve" });
@@ -398,7 +398,7 @@ describe("D2 / R6.2 — existence concealment (not-claimable)", () => {
 		expect(bodyStr).not.toMatch(/unknown|in-flight|consumed|pending/i);
 	});
 
-	test("single-form 404 and 409 bodies are identical (R6.4 — 3 sub-cases indistinguishable via set form)", async () => {
+	test("single-form 404 and 409 bodies are identical (3 sub-cases indistinguishable via set form)", async () => {
 		// The 3 unclaimable sub-cases produce the same `not-claimable` outcome;
 		// the route always responds with the same body for a given submittedAs.
 		claimApprovalTargets.mockResolvedValue({ kind: "not-claimable", submittedAs: "single" });
@@ -415,7 +415,7 @@ describe("D2 / R6.2 — existence concealment (not-claimable)", () => {
 	});
 });
 
-describe("D3 / R7.2 / R7.3 — budget-exceeded → 429, approval consumed", () => {
+describe("D3 / — budget-exceeded → 429, approval consumed", () => {
 	test("returns 429 when budget is exceeded", async () => {
 		claimApprovalTargets.mockResolvedValue({ kind: "budget-exceeded" });
 
@@ -424,7 +424,7 @@ describe("D3 / R7.2 / R7.3 — budget-exceeded → 429, approval consumed", () =
 		expect(res.status).toBe(429);
 	});
 
-	test("does NOT call submitApproval when budget is exceeded (R7.2)", async () => {
+	test("does NOT call submitApproval when budget is exceeded", async () => {
 		claimApprovalTargets.mockResolvedValue({ kind: "budget-exceeded" });
 
 		await callPost({ toolCallId, decision: "approve" });
@@ -432,7 +432,7 @@ describe("D3 / R7.2 / R7.3 — budget-exceeded → 429, approval consumed", () =
 		expect(submitApproval).not.toHaveBeenCalled();
 	});
 
-	test("claimApprovalTargets WAS called (the rows are consumed — R7.3)", async () => {
+	test("claimApprovalTargets WAS called (the rows are consumed)", async () => {
 		claimApprovalTargets.mockResolvedValue({ kind: "budget-exceeded" });
 
 		await callPost({ toolCallId, decision: "approve" });
@@ -441,14 +441,14 @@ describe("D3 / R7.2 / R7.3 — budget-exceeded → 429, approval consumed", () =
 	});
 });
 
-describe("D4 / R8.3 — audit recorded; audit failure does not fail the route", () => {
+describe("D4 / — audit recorded; audit failure does not fail the route", () => {
 	test("recordApprovalDecisions is called after a successful claim", async () => {
 		await callPost({ toolCallId, decision: "approve" });
 
 		expect(recordApprovalDecisions).toHaveBeenCalledTimes(1);
 	});
 
-	test("route returns 202 even when recordApprovalDecisions fails (fail-soft, R8.3)", async () => {
+	test("route returns 202 even when recordApprovalDecisions fails (fail-soft)", async () => {
 		recordApprovalDecisions.mockRejectedValue(new Error("audit DB down"));
 
 		const res = await callPost({ toolCallId, decision: "approve" });

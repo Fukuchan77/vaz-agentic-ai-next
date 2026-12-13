@@ -12,23 +12,23 @@ import { parse as parseYaml } from "yaml";
  *   - `docs/owasp-llm-top10-mapping.md`                   (LLM Top 10)
  *
  * Checks (each guarded by a non-empty pre-assertion so a scan of 0 items stays red):
- *   1. Both files exist (R4.7 — the documents themselves cannot disappear silently).
- *   2. All file-path citations resolve to paths in the repo (R4.1).
- *   3. All symbol citations appear inside the file(s) named on the same key-line (R4.2).
+ *   1. Both files exist (the documents themselves cannot disappear silently).
+ *   2. All file-path citations resolve to paths in the repo.
+ *   3. All symbol citations appear inside the file(s) named on the same key-line.
  *   4. All CI citations name a workflow file that exists and a step-name present in that
- *      workflow's `name:` values (R4.3, yaml.parse for structure).
- *   5. Every `- 状態:` token is one of the three canonical values (R4.4).
- *   6. Every section has exactly one `- 状態:` line (R2.1).
- *   7. Sections with an acceptance status carry at least one `- 再評価トリガ:` line (R2.3).
- *   8. Both documents declare a taxonomy version date (ISO-8601) in their preamble (R4.5).
+ *      workflow's `name:` values (yaml.parse for structure).
+ *   5. Every `- 状態:` token is one of the three canonical values.
+ *   6. Every section has exactly one `- 状態:` line.
+ *   7. Sections with an acceptance status carry at least one `- 再評価トリガ:` line.
+ *   8. Both documents declare a taxonomy version date (ISO-8601) in their preamble.
  *   9. The Agentic document's threat index has exactly 15 rows, all pointing to existing
- *      headings, and every threat section appears in the index exactly once (R1.6).
+ *      headings, and every threat section appears in the index exactly once.
  *
  * What this guard does NOT own:
  *   - Link resolution (that's `doc-links.spec.ts`).
  *   - Cross-repo paths (written as code spans, not links — unreachable from here).
  *   - Correctness of citations (only existence is checked; content review is human work).
- *   - New GitHub Actions workflow files (R4.8 / R12.2 — none added).
+ *   - New GitHub Actions workflow files (none added).
  */
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -44,17 +44,17 @@ const MAPPING_DOCS = [
 ] as const;
 
 /**
- * Canonical status vocabulary (verbatim from the source taxonomy; R2.1, R4.4).
+ * Canonical status vocabulary (verbatim from the source taxonomy).
  * The guard never learns valid values from the documents — those are the constants here.
  */
 const VALID_STATUS_TOKENS = new Set(["Mitigated", "Partial · accepted", "Accepted"] as const);
 
-/** Statuses that mandate at least one `- 再評価トリガ:` entry (R2.3). */
+/** Statuses that mandate at least one `- 再評価トリガ:` entry. */
 const ACCEPTANCE_STATUSES = new Set(["Partial · accepted", "Accepted"]);
 
 /**
  * File extensions that distinguish a code-span as a **path** rather than a symbol.
- * Matches plan.md IF-3 path/symbol discrimination rule.
+ * Path/symbol discrimination rule.
  */
 const PATH_EXTENSIONS = new Set([
 	".ts",
@@ -97,7 +97,7 @@ function extractCodeSpans(line: string): string[] {
 /**
  * Determine whether a code-span value looks like a path or a symbol.
  *
- * Rule (plan.md IF-3):
+ * Rule:
  *  - contains `/` AND ends with a known extension → PATH
  *  - starts with `.github/` regardless of extension → PATH
  *  - ends with `/` (directory form) → PATH
@@ -250,7 +250,7 @@ describe("OWASP mapping document guard (R4, X-18, X-19, X-20)", () => {
 			expect(MAPPING_DOCS.length).toBe(2);
 		});
 
-		test.each(MAPPING_DOCS)("document exists: %s (R4.7)", async (relPath) => {
+		test.each(MAPPING_DOCS)("document exists: %s", async (relPath) => {
 			const absPath = join(ROOT, relPath);
 			expect(await fileExists(absPath), `${relPath} must exist in the repository`).toBe(true);
 		});
@@ -299,7 +299,7 @@ describe("OWASP mapping document guard (R4, X-18, X-19, X-20)", () => {
 			).toBeGreaterThan(0);
 		});
 
-		test("Agentic document threat index has exactly 15 rows (R1.6 pre-assertion)", async () => {
+		test("Agentic document threat index has exactly 15 rows (pre-assertion)", async () => {
 			const absPath = join(ROOT, MAPPING_DOCS[0]);
 			const content = await readFile(absPath, "utf8");
 			const index = parseThreatIndex(content);
@@ -314,7 +314,7 @@ describe("OWASP mapping document guard (R4, X-18, X-19, X-20)", () => {
 	// 2.2 — Citation resolution: paths, symbols, CI steps
 	// -----------------------------------------------------------------------
 
-	describe("file-path citations resolve to existing repo paths (R4.1)", () => {
+	describe("file-path citations resolve to existing repo paths", () => {
 		test.each(MAPPING_DOCS)("all path citations in %s exist", async (relPath) => {
 			const absPath = join(ROOT, relPath);
 			const content = await readFile(absPath, "utf8");
@@ -344,7 +344,7 @@ describe("OWASP mapping document guard (R4, X-18, X-19, X-20)", () => {
 		});
 	});
 
-	describe("symbol citations appear in the file(s) on the same key-line (R4.2)", () => {
+	describe("symbol citations appear in the file(s) on the same key-line", () => {
 		test.each(MAPPING_DOCS)("all symbol citations in %s are resolvable", async (relPath) => {
 			const absPath = join(ROOT, relPath);
 			const content = await readFile(absPath, "utf8");
@@ -396,7 +396,7 @@ describe("OWASP mapping document guard (R4, X-18, X-19, X-20)", () => {
 		});
 	});
 
-	describe("CI citations name an existing workflow with the stated step name (R4.3)", () => {
+	describe("CI citations name an existing workflow with the stated step name", () => {
 		test.each(MAPPING_DOCS)("all CI citations in %s are valid", async (relPath) => {
 			const absPath = join(ROOT, relPath);
 			const content = await readFile(absPath, "utf8");
@@ -467,7 +467,7 @@ describe("OWASP mapping document guard (R4, X-18, X-19, X-20)", () => {
 	// 2.3 — Vocabulary, triggers, version dates, index bijection
 	// -----------------------------------------------------------------------
 
-	describe("status tokens are from the canonical 3-value vocabulary (R4.4)", () => {
+	describe("status tokens are from the canonical 3-value vocabulary", () => {
 		test.each(MAPPING_DOCS)("all status tokens in %s are valid", async (relPath) => {
 			const absPath = join(ROOT, relPath);
 			const content = await readFile(absPath, "utf8");
@@ -491,7 +491,7 @@ describe("OWASP mapping document guard (R4, X-18, X-19, X-20)", () => {
 		});
 	});
 
-	describe("each threat section has exactly one status line (R2.1)", () => {
+	describe("each threat section has exactly one status line", () => {
 		test.each(MAPPING_DOCS)("status-line count in %s is exactly 1 per section", async (relPath) => {
 			const absPath = join(ROOT, relPath);
 			const content = await readFile(absPath, "utf8");
@@ -512,7 +512,7 @@ describe("OWASP mapping document guard (R4, X-18, X-19, X-20)", () => {
 		});
 	});
 
-	describe("acceptance-status sections carry a re-evaluation trigger (R2.3)", () => {
+	describe("acceptance-status sections carry a re-evaluation trigger", () => {
 		test.each(MAPPING_DOCS)(
 			"all accepted sections in %s have re-evaluation triggers",
 			async (relPath) => {
@@ -540,7 +540,7 @@ describe("OWASP mapping document guard (R4, X-18, X-19, X-20)", () => {
 		);
 	});
 
-	describe("taxonomy version dates are present in both document preambles (R4.5)", () => {
+	describe("taxonomy version dates are present in both document preambles", () => {
 		test.each(MAPPING_DOCS)(
 			"%s preamble contains an ISO-8601 taxonomy version date",
 			async (relPath) => {
@@ -557,7 +557,7 @@ describe("OWASP mapping document guard (R4, X-18, X-19, X-20)", () => {
 		);
 	});
 
-	describe("Agentic document threat index is a bijection between 15 threats and sections (R1.6)", () => {
+	describe("Agentic document threat index is a bijection between 15 threats and sections", () => {
 		test("index has 15 rows and all point to existing section headings", async () => {
 			const absPath = join(ROOT, MAPPING_DOCS[0]);
 			const content = await readFile(absPath, "utf8");

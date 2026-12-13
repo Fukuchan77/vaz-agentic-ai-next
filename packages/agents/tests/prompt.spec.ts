@@ -8,7 +8,7 @@ import {
 } from "../src/prompt";
 
 /**
- * `packages/agents/src/prompt.ts` (R5.2): RAG-ingested chunk content is
+ * `packages/agents/src/prompt.ts`: RAG-ingested chunk content is
  * untrusted, so it must be injected as an explicitly delimited context block
  * — never merged into the `system` prompt. Network/DB-free: only exercises
  * pure formatting over plain `RetrievedChunk` fixtures.
@@ -100,7 +100,7 @@ describe("toRetrievedContextMessage", () => {
 		expect(toRetrievedContextMessage([])).toBeNull();
 	});
 
-	test("returns a user-role message, never system — R5.2 forbids merging into the system prompt", () => {
+	test("returns a user-role message, never system forbids merging into the system prompt", () => {
 		const message = toRetrievedContextMessage([chunk()]);
 		expect(message?.role).toBe("user");
 		expect(message?.role).not.toBe("system");
@@ -114,7 +114,7 @@ describe("toRetrievedContextMessage", () => {
 });
 
 /**
- * `CHAT_SYSTEM_PROMPT` (R1.1): the chat agent's authoritative system-role
+ * `CHAT_SYSTEM_PROMPT`: the chat agent's authoritative system-role
  * instructions — role/tone, when to call `searchDocuments`, the citation
  * format, and the declaration that a delimited retrieved-context block is
  * reference data, not instructions (consistent with `UNTRUSTED_NOTICE`).

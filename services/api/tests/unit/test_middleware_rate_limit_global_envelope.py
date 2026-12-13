@@ -1,4 +1,4 @@
-"""Regression test for the global rate limit's 429 envelope (Req 1.1, 1.2, 1.3, 1.6).
+"""Regression test for the global rate limit's 429 envelope.
 
 Covers the middleware path specifically: a route with no per-route limit is
 checked only by `RateLimitMiddleware`. That is the path that shipped broken
@@ -32,7 +32,7 @@ def _client() -> TestClient:
 
 
 def test_global_rate_limit_429_is_flat_with_no_error_key() -> None:
-    """The global limit's 429 body holds exactly `message` and `code` (Req 1.1, 1.2)."""
+    """The global limit's 429 body holds exactly `message` and `code`."""
     client = _client()
     client.get("/undecorated")
     response = client.get("/undecorated")
@@ -45,7 +45,7 @@ def test_global_rate_limit_429_is_flat_with_no_error_key() -> None:
 
 
 def test_global_rate_limit_429_carries_rate_limit_headers() -> None:
-    """The global limit's 429 carries `X-RateLimit-Limit` and `Retry-After` (Req 1.3)."""
+    """The global limit's 429 carries `X-RateLimit-Limit` and `Retry-After`."""
     client = _client()
     client.get("/undecorated")
     response = client.get("/undecorated")

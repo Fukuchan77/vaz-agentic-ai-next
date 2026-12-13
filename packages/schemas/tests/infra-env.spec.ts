@@ -1,12 +1,12 @@
 import { infraEnvSchema, parseInfraEnv, parseRedisUrl } from "@vaz/schemas/infra-env";
 
 /**
- * Infra env schema (R3.3): single-sources `DATABASE_URL` (required, no
+ * Infra env schema: single-sources `DATABASE_URL` (required, no
  * sensible default) and `REDIS_URL` (defaults to the docker compose service
  * hostname) — same shape as `aiEnvSchema`/`authEnvSchema`. The schema only
  * guarantees required-ness/shape; call sites (`apps/web/src/lib/db.ts`,
  * `apps/worker/src/start.ts`, `packages/rag/bin/ingest.ts`) catch a parse
- * failure and raise their own pre-existing contextual message (R3.4,
+ * failure and raise their own pre-existing contextual message (
  * refactor-only — verified by each call site's own spec, not here).
  */
 describe("parseInfraEnv", () => {
@@ -61,7 +61,7 @@ describe("infraEnvSchema", () => {
 });
 
 /**
- * `parseRedisUrl` (R3.4) — a narrower reader over the same schema's REDIS_URL
+ * `parseRedisUrl` — a narrower reader over the same schema's REDIS_URL
  * field for callers that only need Redis config (`apps/web/src/app/api/jobs/
  * [id]/stream/route.ts`'s `resolveRedisUrl`): it must never require
  * `DATABASE_URL`, since that route has no direct DB dependency of its own.

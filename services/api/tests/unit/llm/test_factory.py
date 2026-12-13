@@ -1,7 +1,7 @@
-"""Unit tests for `app/llm/factory.py` (Task 7: FallbackModel + NativeOutput gate).
+"""Unit tests for `app/llm/factory.py` (: FallbackModel + NativeOutput gate).
 
-Covers Req 10.1 (eager `FallbackModel` chain construction from settings) and
-the `supports_native_output()` capability gate (Req 10.2/10.3), including the
+Covers (eager `FallbackModel` chain construction from settings) and
+the `supports_native_output()` capability gate, including the
 `FallbackModel`-has-no-profile special case.
 """
 
@@ -165,7 +165,7 @@ class TestSupportsNativeOutput:
         assert supports_native_output(fallback) is False
 
     def test_mapping_shaped_profile_reporting_capability_reports_true(self) -> None:
-        """A v2-style mapping-shaped profile reporting the capability is honored (R2.4).
+        """A v2-style mapping-shaped profile reporting the capability is honored.
 
         `pydantic-ai` 2.x turns `ModelProfile` into a `TypedDict`, so a model's
         `.profile` can be a plain mapping instead of a dataclass instance.
@@ -180,7 +180,7 @@ class TestSupportsNativeOutput:
         assert supports_native_output(model) is True
 
     def test_mapping_shaped_profile_missing_field_reports_false(self) -> None:
-        """A mapping-shaped profile omitting the field is treated as unsupported (R2.2).
+        """A mapping-shaped profile omitting the field is treated as unsupported.
 
         `.get(field, False)` must yield `False` directly - no `None` sentinel,
         no `KeyError` - for a v2-shaped profile that simply never sets the key.
@@ -191,7 +191,7 @@ class TestSupportsNativeOutput:
         assert supports_native_output(model) is False
 
     def test_object_shaped_profile_missing_field_reports_false(self) -> None:
-        """A 1.x-shaped profile object omitting the field is treated as unsupported (R2.2).
+        """A 1.x-shaped profile object omitting the field is treated as unsupported.
 
         A bare `object()` is attribute-accessed, not mapping-accessed, and has
         no `supports_json_schema_output` attribute at all - proving the
@@ -204,7 +204,7 @@ class TestSupportsNativeOutput:
         assert supports_native_output(model) is False
 
     def test_fallback_model_reads_primary_mapping_shaped_profile(self) -> None:
-        """FallbackModel's primary-model read holds for a mapping-shaped profile (R2.1, R2.3).
+        """FallbackModel's primary-model read holds for a mapping-shaped profile.
 
         Combines the `FallbackModel` special case with the v2 mapping shape:
         the primary model's mapping-shaped profile must still be the one read,
@@ -220,7 +220,7 @@ class TestSupportsNativeOutput:
     def test_shared_test_model_fixture_keeps_capability_disabled(
         self, test_model: FunctionModel
     ) -> None:
-        """The shared `test_model` fixture stays on the plain-text path (R2.8).
+        """The shared `test_model` fixture stays on the plain-text path.
 
         Guards against this change silently moving the suite onto the
         native-output path: the fixture's explicit

@@ -5,17 +5,16 @@ import type { LanguageModel, LanguageModelUsage } from "ai";
 import { generateText, Output } from "ai";
 
 /**
- * Tier3 LLM-as-judge (R4.4/4.5): grades a completed agent run against the
+ * Tier3 LLM-as-judge: grades a completed agent run against the
  * `GradeReport` contract (`@vaz/schemas/eval`) — outcome (final artifact) and
  * behavior (tool-use process) scored on independent axes by a real model.
  *
  * `options.model` is the same test seam `createChatAgent` uses (`@vaz/agents`
- * ADR-3/R1.6): unit tests inject `MockLanguageModelV4` so the grading wiring
+ *): unit tests inject `MockLanguageModelV4` so the grading wiring
  * itself is exercised with no network; production/nightly callers
  * (`nightly.ts`) omit it and the judge model resolves from env via
- * `@vaz/config#resolveModel()` (R1.8/NFR-3 — no model IDs hardcoded here).
- * Which harness discovers/runs the golden set (evalite vs promptfoo, ADR-4 in
- * research.md) is a separate decision — `gradeRun` only grades a single
+ * `@vaz/config#resolveModel()` (no model IDs hardcoded here).
+ * Which harness discovers/runs the golden set (evalite vs promptfoo) is a separate decision — `gradeRun` only grades a single
  * already-completed run and stays framework-agnostic.
  */
 
@@ -79,7 +78,7 @@ export function buildJudgePrompt(trace: JudgeRunTrace): string {
 	].join("\n");
 }
 
-/** Grades `trace` against the `GradeReport` contract (R4.5) using a real (or injected) model. */
+/** Grades `trace` against the `GradeReport` contract using a real (or injected) model. */
 export async function gradeRun(
 	trace: JudgeRunTrace,
 	options: GradeRunOptions = {},

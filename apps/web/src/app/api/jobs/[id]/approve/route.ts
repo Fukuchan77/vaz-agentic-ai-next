@@ -19,41 +19,41 @@ import { authorizeJobAccess } from "@/lib/jobs";
  * the pending targets are atomically consumed, resume the suspended workflow
  * step(s) (C-12, D1–D5, Tasks 9/10).
  *
- * **Policy change from "fire-and-forget" to "validate then send"** (ADR-1 record):
+ * **Policy change from "fire-and-forget" to "validate then send"** (record):
  * The previous implementation parsed the body and called `submitApproval` in one
  * step, with no consume-once enforcement, no budget gate, and no masked audit.
  * This route now follows the sequence: authorise → parse (strict schema) →
  * normalise → dup-check → claim → audit (fail-soft) → submit, so that:
  *
- *   D1 (R5.2): extra fields (history / usage / model) are rejected by the
+ *   D1: extra fields (history / usage / model) are rejected by the
  *              schema before any DB access — the `approvalRequestSchema` union
  *              uses `z.strictObject` on both branches.
- *   D2 (R6.2): three unclaimable sub-cases (unknown / in-flight / consumed)
+ *   D2: three unclaimable sub-cases (unknown / in-flight / consumed)
  *              produce a single `not-claimable` outcome and a single response
  *              body — the caller cannot tell them apart.
- *   D3 (R7.2): `claimApprovalTargets` reads the cumulative token spend and
+ *   D3: `claimApprovalTargets` reads the cumulative token spend and
  *              checks it against `JOB_TOKEN_BUDGET` inside the same DB
  *              transaction as the consume — a budget-exceeded caller gets 429
- *              and the targets remain consumed (R7.3).
- *   D4 (R8.1): edited `args` are masked to key names only in the audit record;
- *              a failing audit sink does NOT block the resume (fail-soft, R8.3).
- *   D5 (R9.3): duplicate `toolCallId` entries in a set are detected before any
+ *              and the targets remain consumed.
+ *   D4: edited `args` are masked to key names only in the audit record;
+ *              a failing audit sink does NOT block the resume (fail-soft).
+ *   D5: duplicate `toolCallId` entries in a set are detected before any
  *              DB access and rejected with 409.
  *
  * The Inngest-engine `submitApproval` is called exactly once per decision in the
  * claimed set — its `id: "<jobId>:<stepId>"` ensures idempotency on engine-side
- * retries (R6.1, Task 8).
+ * retries.
  *
- * AUTHORIZATION (R5.1): delegated to `@/lib/jobs`'s `authorizeJobAccess`,
+ * AUTHORIZATION: delegated to `@/lib/jobs`'s `authorizeJobAccess`,
  * shared with the stream route — 400/401/404/403 in that order.
  *
- * BACKWARD COMPATIBILITY (R9.4): the single-decision form
+ * BACKWARD COMPATIBILITY: the single-decision form
  * (`{ toolCallId, decision, args? }`) is still accepted — it is the first branch
  * of the `approvalRequestSchema` union. The `ApprovalPanel` UI sends this form
  * unchanged.
  */
 
-/** Opaque response body for any unclaimable outcome (R6.3 / R9.5). */
+/** Opaque response body for any unclaimable outcome. */
 const NOT_CLAIMABLE_BODY = { error: "Approval target not available" };
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -80,7 +80,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 	// --- normalise → dup-check -----------------------------------------------
 	const { decisions, submittedAs } = normalizeApprovalRequest(parsed.data);
 
-	// D5: duplicate toolCallId in a set → 409 before any DB access (R9.3/9.6)
+	// D5: duplicate toolCallId in a set → 409 before any DB access
 	if (findDuplicateTarget(decisions) !== null) {
 		return Response.json({ error: "Approval target conflict" }, { status: 409 });
 	}
@@ -122,13 +122,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 				status: submittedAs === "single" ? 404 : 409,
 			});
 		case "budget-exceeded":
-			// D3 / R7.2: rows already consumed (R7.3); 429 signals caller to stop
+			// D3 /: rows already consumed; 429 signals caller to stop
 			return Response.json({ error: "Token budget exceeded" }, { status: 429 });
 		case "claimed":
 			break;
 	}
 
-	// --- audit (fail-soft, D4 / R8.1) ----------------------------------------
+	// --- audit (fail-soft, D4) ----------------------------------------
 	// Wrapped in try/catch at the caller level as well, though recordApprovalDecisions
 	// itself is already fail-soft — belt-and-suspenders so the route never 500s here.
 	try {
@@ -141,7 +141,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 			now: () => new Date(),
 		});
 	} catch {
-		// Audit failure must not block the resume (R8.3).
+		// Audit failure must not block the resume.
 	}
 
 	// --- submit each decision to the durable engine --------------------------

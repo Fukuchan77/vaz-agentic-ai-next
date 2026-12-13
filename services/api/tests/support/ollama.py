@@ -14,7 +14,7 @@ OLLAMA_BASE_URL = "http://localhost:11434"
 """Default Ollama API base URL (LiteLLM's default for the ollama provider)."""
 
 OLLAMA_LIVE_TEST_COUNT = 6
-"""Number of `ollama`-marked test functions gated behind Ollama reachability (Req 6.7).
+"""Number of `ollama`-marked test functions gated behind Ollama reachability.
 
 Modelled on `tests/support/redis.py::REDIS_LIVE_TEST_COUNT`. Unlike the Redis
 and Chroma lanes, whose live cases each live in one gated module, the
@@ -31,7 +31,7 @@ in four places: `test_ollama_live_test_count_matches_gated_modules` as tests
 are added to or removed from `tests/local/`, and one test each for the
 pre-push hook's `EXPECT_LIVE_TESTS` literal and its prose restatements in
 `CLAUDE.md`/`AGENTS.md`. `docs/adapter-probe-report*.md` also states a count
-and is deliberately excluded - Req 6.8 forbids editing a gate-evidence
+and is deliberately excluded - forbids editing a gate-evidence
 artifact when this count rises.
 """
 

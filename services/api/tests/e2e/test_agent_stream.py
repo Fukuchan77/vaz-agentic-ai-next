@@ -28,7 +28,7 @@ class TestAgentStreamEndpoint:
         client: AsyncClient,
         auth_headers: dict[str, str],
     ) -> None:
-        """Response headers disable caching and reverse-proxy buffering (Req 2.8)."""
+        """Response headers disable caching and reverse-proxy buffering."""
         async with client.stream(
             "POST",
             "/v1/agent/stream",
@@ -78,8 +78,8 @@ class TestAgentStreamEndpoint:
     ) -> None:
         """A server-issued session_id round-trips across two stream requests without error.
 
-        Session ids are now server-issued (Req 11.1); the stream endpoint only
-        authorizes an existing one (Req 11.2), so this mints one via
+        Session ids are now server-issued; the stream endpoint only
+        authorizes an existing one, so this mints one via
         /v1/agent/chat first rather than supplying an arbitrary client string.
         """
         chat_response = await client.post(

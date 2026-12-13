@@ -13,7 +13,7 @@ import {
 } from "./main";
 
 /**
- * `apps/worker` concrete Inngest binding (ADR-2 / spike §9) — R3.1/3.2/3.5.
+ * `apps/worker` concrete Inngest binding (spike §9).
  *
  * This is the ONE module that knows the engine is Inngest. It adapts Inngest's
  * primitives to the engine-agnostic ports the rest of the worker composes
@@ -47,7 +47,7 @@ export interface InngestJobContextLike {
 
 /**
  * Adapt Inngest `step.waitForEvent` to the engine-agnostic {@link ApprovalGate}
- * (R3.5). Suspends until an {@link APPROVAL_EVENT} correlated to this job+step
+ * Suspends until an {@link APPROVAL_EVENT} correlated to this job+step
  * arrives (or the timeout elapses → `null`), then maps its payload to an
  * `ApprovalDecision`. The `if` correlation matches both `jobId` and `stepId` so
  * a job with multiple approval steps resumes the right one; `jobId`/`stepId` are
@@ -88,7 +88,7 @@ export function createInngestHandler(
 /**
  * Register the durable job function on a real Inngest client (v4 2-arg
  * `createFunction`): triggered by {@link JOB_REQUESTED_EVENT}, it runs the
- * supervisor plan through the engine's steps (R3.1/3.2). Edge glue — the real
+ * supervisor plan through the engine's steps. Edge glue — the real
  * ctx is adapted to {@link InngestJobContextLike} at this single boundary.
  */
 export function registerJobFunction(

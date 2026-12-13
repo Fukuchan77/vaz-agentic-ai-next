@@ -5,7 +5,7 @@ import type { AgentDeps, Logger } from "@vaz/schemas/deps";
 import { citationSchema, retrievedChunkSchema } from "@vaz/schemas/rag";
 
 /**
- * Retrieval capability (R2.4): a `tool()` the chat agent registers to answer
+ * Retrieval capability: a `tool()` the chat agent registers to answer
  * with cited internal documents. DB/network-free — the vector store and query
  * embedder are injected via the construction seam (like `createChatAgent`'s
  * `model` seam). The tool returns typed `RetrievedChunk[]` + `Citation[]`.

@@ -14,8 +14,8 @@ import {
 } from "@vaz/rag/ingest/index";
 
 /**
- * `--via-parser` ingest path (Req 4.4/4.6, Task 8.1). Pins, ahead of the
- * implementation (Task 8.2):
+ * `--via-parser` ingest path. Pins, ahead of the
+ * implementation:
  *
  * (a) `ingestViaParser` reuses the existing guarded embed+upsert path —
  *     the same provenance guard (`assertNoProviderMixing`) that the default
@@ -54,7 +54,7 @@ class FakeStore implements IngestStore {
 	}
 }
 
-describe("ingestViaParser orchestration (Req 4.4)", () => {
+describe("ingestViaParser orchestration", () => {
 	test("parses via the agent service, embeds, and upserts through the existing guarded path", async () => {
 		const store = new FakeStore();
 		const parsed: ParsedChunk[] = [
@@ -106,7 +106,7 @@ describe("ingestViaParser orchestration (Req 4.4)", () => {
 		expect(store.upserts).toHaveLength(0);
 	});
 
-	test("propagates the parse client's fail-loud error without partially writing (Req 4.6)", async () => {
+	test("propagates the parse client's fail-loud error without partially writing", async () => {
 		const store = new FakeStore();
 		const unreachable = async (): Promise<ParsedChunk[]> => {
 			throw new Error(
@@ -126,7 +126,7 @@ describe("ingestViaParser orchestration (Req 4.4)", () => {
 	});
 });
 
-describe("ingest default path is unaffected by --via-parser (Req 4.6, byte-compatible)", () => {
+describe("ingest default path is unaffected by --via-parser (byte-compatible)", () => {
 	test("never depends on a parse client and never sets a chunk locator", async () => {
 		const store = new FakeStore();
 		const summary = await ingest("./docs", {
@@ -141,7 +141,7 @@ describe("ingest default path is unaffected by --via-parser (Req 4.6, byte-compa
 	});
 });
 
-describe("resolveAgentServiceUrl (Req 4.6)", () => {
+describe("resolveAgentServiceUrl", () => {
 	test("returns AGENT_SERVICE_URL when set", () => {
 		const url = "http://localhost:8000";
 		expect(resolveAgentServiceUrl({ AGENT_SERVICE_URL: url })).toBe(url);
@@ -156,7 +156,7 @@ describe("resolveAgentServiceUrl (Req 4.6)", () => {
 	});
 });
 
-describe("createAgentServiceParser (Req 4.1/4.4/4.6)", () => {
+describe("createAgentServiceParser", () => {
 	let dir: string;
 	let file: string;
 	let fetchMock: ReturnType<typeof vi.fn>;

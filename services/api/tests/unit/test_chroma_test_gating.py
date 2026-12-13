@@ -1,7 +1,7 @@
 """Repo-guard test: the Chroma live-test count declared in chroma.py.
 
 Asserts it matches the actual number of tests gated behind
-`RUN_CHROMA_INTEGRATION_TESTS` (Req 13.8).
+`RUN_CHROMA_INTEGRATION_TESTS`.
 
 `EXPECT_LIVE_TESTS` only checks what a caller passes in - it has no way to know
 on its own that the Chroma-gated lane's "true" count changed, so the constant a

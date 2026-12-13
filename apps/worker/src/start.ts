@@ -14,7 +14,7 @@ import {
 } from "./stores";
 
 /**
- * `apps/worker` process entry — the composition root (R3.1). Wires the concrete
+ * `apps/worker` process entry — the composition root. Wires the concrete
  * infrastructure (Postgres via `pg`+Drizzle, Redis, the Inngest engine) into the
  * engine-agnostic pieces and connects the worker to the Inngest Connect gateway,
  * then stays alive until graceful shutdown. This is the Dockerfile CMD target.
@@ -82,8 +82,8 @@ export async function main(env: Record<string, string | undefined> = process.env
 
 		const db = drizzle(pool);
 
-		// deps (ADR-3): worker-path audit DB sink injected; the event sink persists
-		// progress to Postgres + publishes to Redis for SSE (R3.6 / R5.5).
+		// deps: worker-path audit DB sink injected; the event sink persists
+		// progress to Postgres + publishes to Redis for SSE.
 		const audit = createAuditSink(
 			{ db, logger, now: () => new Date() },
 			{ store: createAuditLogStore(db) },
@@ -95,10 +95,10 @@ export async function main(env: Record<string, string | undefined> = process.env
 		});
 
 		const engine = await createInngestEngine();
-		// R5.1: persists job ownership so apps/web's approve/stream
+		// Persists job ownership so apps/web's approve/stream
 		// routes can authorize a caller against the job they're acting on.
 		//
-		// R3.4/3.5 approval-gate wiring (X-9, closed by): which steps
+		// approval-gate wiring (X-9, closed by): which steps
 		// suspend for human approval is decided by the committed per-kind table
 		// `SPECIALIST_APPROVAL_POLICY` in `@vaz/agents`, never by the client-supplied
 		// plan (constitution §7 forbids an approval flag on `workflowStepSchema`).
@@ -111,7 +111,7 @@ export async function main(env: Record<string, string | undefined> = process.env
 		const fn = registerJobFunction(engine, deps, {
 			emit,
 			jobStore: createJobStore(db),
-			// D5 / C-9 / C-11 (Task 8): pending-set + usage mirror. Records which
+			// D5 / C-9 / C-11: pending-set + usage mirror. Records which
 			// steps are awaiting approval (registerPending) and their observed token
 			// usage (recordStepUsage) in the job_step table so the approve route can
 			// gate on consume-once and budget checks without reading engine internals.

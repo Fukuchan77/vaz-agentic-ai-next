@@ -22,7 +22,7 @@ import {
 } from "@vaz/schemas/workflows";
 
 /**
- * Engine-agnostic workflow contracts (R3.3 typed handoff / R3.6 event union).
+ * Engine-agnostic workflow contracts (typed handoff / event union).
  *
  * These schemas fix the supervisor→specialist step I/O and the streamed
  * `JobEvent` discriminated union in `@vaz/schemas` (the dep-graph leaf) so the
@@ -41,7 +41,7 @@ const TS = "2026-07-06T12:00:00.000Z";
 const validCitation = { documentId: DOC_ID, source: "docs/onboarding.md", chunkId: CHUNK_ID };
 
 describe("specialistKindSchema", () => {
-	test("accepts the three specialist kinds (R3.3)", () => {
+	test("accepts the three specialist kinds", () => {
 		for (const kind of ["rag-research", "document-generation", "data-processing"]) {
 			expect(specialistKindSchema.safeParse(kind).success).toBe(true);
 		}
@@ -52,7 +52,7 @@ describe("specialistKindSchema", () => {
 	});
 });
 
-describe("specialistInputSchema (typed handoff, R3.3)", () => {
+describe("specialistInputSchema (typed handoff)", () => {
 	test("accepts a rag-research input", () => {
 		const input: SpecialistInput = { kind: "rag-research", query: "onboarding policy", topK: 5 };
 		expect(specialistInputSchema.safeParse(input).success).toBe(true);
@@ -133,7 +133,7 @@ describe("specialistInputSchema (typed handoff, R3.3)", () => {
 	});
 });
 
-describe("specialistResultSchema (typed handoff, R3.3)", () => {
+describe("specialistResultSchema (typed handoff)", () => {
 	test("accepts a rag-research result with citations", () => {
 		const result: SpecialistResult = {
 			kind: "rag-research",
@@ -177,7 +177,7 @@ describe("specialistResultSchema (typed handoff, R3.3)", () => {
 	});
 });
 
-describe("supervisorPlanSchema / workflowStepSchema (R3.3)", () => {
+describe("supervisorPlanSchema / workflowStepSchema", () => {
 	const validStep = {
 		stepId: STEP_ID,
 		task: { kind: "rag-research", query: "onboarding" },
@@ -188,7 +188,7 @@ describe("supervisorPlanSchema / workflowStepSchema (R3.3)", () => {
 		expect(supervisorPlanSchema.safeParse(plan).success).toBe(true);
 	});
 
-	test("rejects a plan with no steps (a plan must dispatch, R3.3)", () => {
+	test("rejects a plan with no steps (a plan must dispatch)", () => {
 		expect(supervisorPlanSchema.safeParse({ goal: "g", steps: [] }).success).toBe(false);
 	});
 
@@ -256,7 +256,7 @@ describe("supervisorPlanSchema / workflowStepSchema (R3.3)", () => {
 	});
 });
 
-describe("workflowStepResultSchema (R3.3)", () => {
+describe("workflowStepResultSchema", () => {
 	test("correlates a stepId with a typed specialist result", () => {
 		const parsed = workflowStepResultSchema.safeParse({
 			stepId: STEP_ID,
@@ -275,7 +275,7 @@ describe("workflowStepResultSchema (R3.3)", () => {
 	});
 });
 
-describe("jobEventSchema (typed event discriminated union, R3.6)", () => {
+describe("jobEventSchema (typed event discriminated union)", () => {
 	const base = { jobId: JOB_ID, ts: TS };
 
 	const validEvents: JobEvent[] = [
@@ -335,7 +335,7 @@ describe("jobEventSchema (typed event discriminated union, R3.6)", () => {
 		expect(parsed.success).toBe(true);
 	});
 
-	test("accepts a job-level completion event carrying run metrics (ADR-E, Req 1.5)", () => {
+	test("accepts a job-level completion event carrying run metrics", () => {
 		const parsed = jobEventSchema.safeParse({
 			...base,
 			type: "completion",
@@ -364,7 +364,7 @@ describe("jobEventSchema (typed event discriminated union, R3.6)", () => {
 	});
 });
 
-describe("approval wire contracts (C-7 / R5.1, R5.2, R9.1, R9.3, R9.4)", () => {
+describe("approval wire contracts (C-7)", () => {
 	const validDecision = {
 		toolCallId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
 		decision: "approve",
@@ -432,7 +432,7 @@ describe("approval wire contracts (C-7 / R5.1, R5.2, R9.1, R9.3, R9.4)", () => {
 		expect(parsed.success).toBe(true);
 	});
 
-	test("rejects an empty decision set (min 1, R9.3)", () => {
+	test("rejects an empty decision set (min 1)", () => {
 		const emptySet = {
 			decisions: [],
 		};

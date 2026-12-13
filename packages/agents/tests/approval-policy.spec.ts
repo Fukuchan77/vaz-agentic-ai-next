@@ -10,7 +10,7 @@ import {
 import { toRetrievedContextMessage } from "../src/prompt";
 
 /**
- * Unit tests for `createToolApprovalPolicy` (R3.4 / R5.3): the agent-level
+ * Unit tests for `createToolApprovalPolicy`: the agent-level
  * `toolApproval` policy that suspends a workflow on destructive tool calls.
  *
  * Ownership split: tools DECLARE destructiveness via `needsApproval`
@@ -41,7 +41,7 @@ const tools = {
 	}),
 } satisfies ToolSet;
 
-describe("createToolApprovalPolicy — needsApproval declaration (R3.4)", () => {
+describe("createToolApprovalPolicy — needsApproval declaration", () => {
 	test("suspends (user-approval) a tool that declares needsApproval: true", async () => {
 		const policy = createToolApprovalPolicy();
 		expect(await policy({ toolCall: call("sendEmail", { to: "a@b.co", body: "hi" }), tools })).toBe(
@@ -80,7 +80,7 @@ describe("createToolApprovalPolicy — explicit configuration", () => {
 		expect(await policy({ toolCall: call("getTime"), tools })).toBe("user-approval");
 	});
 
-	test("isDestructive escalates a normally-safe call (R5.3 hook)", async () => {
+	test("isDestructive escalates a normally-safe call (hook)", async () => {
 		const policy = createToolApprovalPolicy({
 			isDestructive: (toolCall) => toolCall.toolName === "getTime",
 		});
@@ -103,7 +103,7 @@ describe("createToolApprovalPolicy — unknown tools", () => {
 });
 
 // A retrieved-context message, exactly as `toRetrievedContextMessage`
-// would inject a RAG result into a turn — the R5.3 "externally-read content" signal.
+// would inject a RAG result into a turn — the "externally-read content" signal.
 const retrievedContextMessage = toRetrievedContextMessage([
 	{
 		chunkId: "22222222-2222-4222-8222-222222222222",
@@ -116,7 +116,7 @@ const retrievedContextMessage = toRetrievedContextMessage([
 ]);
 if (!retrievedContextMessage) throw new Error("expected a retrieved-context message");
 
-describe("createToolApprovalPolicy — R5.3 externally-driven-turn escalation", () => {
+describe("createToolApprovalPolicy externally-driven-turn escalation", () => {
 	const withPredicate = {
 		pay: tool({
 			description: "Pay a recipient.",
@@ -213,7 +213,7 @@ describe("SPECIALIST_APPROVAL_POLICY", () => {
 	});
 
 	// Pinned per kind on purpose: flipping an entry to `true` must be a reviewed
-	// change that edits this test too (R1.3). None of today's specialists performs
+	// change that edits this test too. None of today's specialists performs
 	// an irreversible action, and §7 reserves approval for exactly those.
 	test("requires approval for no kind while no specialist is destructive", () => {
 		expect(SPECIALIST_APPROVAL_POLICY).toEqual({

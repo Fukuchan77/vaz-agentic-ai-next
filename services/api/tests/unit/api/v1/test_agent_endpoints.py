@@ -84,7 +84,7 @@ class TestChatEndpoint:
                 assert response.status_code == 200
                 data = response.json()
                 assert data["reply"] == "Hello! How can I help you?"
-                # Server mints and returns a session_id for a new conversation (Req 11.1)
+                # Server mints and returns a session_id for a new conversation
                 assert isinstance(data["session_id"], str)
                 assert data["tool_calls_made"] == 0
                 assert data["stop_reason"] == "completed"
@@ -103,7 +103,7 @@ class TestChatEndpoint:
         monkeypatch.setenv("LLM_MODEL", "openai:gpt-4")
         monkeypatch.setenv("LLM_API_KEY", "test-llm-key-12345")
 
-        # Session ids are now server-signed (Req 11.1) - mint a real one bound
+        # Session ids are now server-signed - mint a real one bound
         # to the same principal/signing key this request will authenticate as.
         settings = build_test_settings()
         principal = Principal(id=derive_principal_id("test-api-key-12345"))
@@ -229,7 +229,7 @@ class TestChatEndpoint:
     async def test_chat_sets_tool_calls_limit_from_settings(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """Req 9.4/14.2: the guarded run's UsageLimits carries tool_calls_limit.
+        """The guarded run's UsageLimits carries tool_calls_limit.
 
         Closes the 14.2 verification finding that `UsageLimits.tool_calls_limit`
         was never set - the native tool-call budget was silently inactive
@@ -289,7 +289,7 @@ class TestChatEndpoint:
 
     @pytest.mark.asyncio
     async def test_chat_timeout_returns_504(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        """Test that exceeding chat_request_timeout aborts with a 504 (Req 4.2)."""
+        """Test that exceeding chat_request_timeout aborts with a 504."""
         monkeypatch.setenv("API_KEY", "test-api-key-12345")
         monkeypatch.setenv("LLM_MODEL", "openai:gpt-4")
         monkeypatch.setenv("LLM_API_KEY", "test-llm-key-12345")

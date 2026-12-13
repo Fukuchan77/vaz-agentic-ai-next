@@ -1,4 +1,4 @@
-"""Contract-drift guard: README's normative fences must not go stale (Req 14.1, 12.3).
+"""Contract-drift guard: README's normative fences must not go stale.
 
 Scope decision: this guard only ever checks that something the README *shows*
 is still real — never that the README shows *everything* real. The README is
@@ -9,7 +9,7 @@ longer exists. That asymmetry is what keeps this guard passable without
 editing README.md, which is outside this test file's boundary.
 
 Checked fences (chosen because Tasks 5/9 in this spec already updated them in
-lockstep with their runtime contracts, per research.md's ADR mitigation for
+lockstep with their runtime contracts.
 the "contract-drift chicken-and-egg" risk):
 
 - The SSE "Response Stream" fence vs. `app.patterns.sse.SSEEvent` (Literal
@@ -19,14 +19,14 @@ the "contract-drift chicken-and-egg" risk):
 - The chat/RAG JSON response examples vs. the real Pydantic response models
   (field set).
 - The `/health` liveness example vs. `health_check()`'s live return value
-  (Req 12.3) — the only *literal-value* check in this file rather than a
+  — the only *literal-value* check in this file rather than a
   name/field/class check. Made hermetic by awaiting the handler directly:
   it takes no arguments and touches no external state.
 - The error-response table's per-status `code` vs.
   `app.api.errors._DEFAULT_CODE_BY_STATUS`, read from that live dict rather
   than a status list transcribed into this guard — a transcribed
   enumeration is exactly the blind spot that let the 404/405 gap slip past
-  review (Requirement 8.7 enumerated eight statuses, mistaken for the whole
+  review (enumerated eight statuses, mistaken for the whole
   surface).
 
 Not checked: `/health/ready`'s example response. Its `checks` values
@@ -35,7 +35,7 @@ live backend connectivity at request time rather than a fixed literal the
 handler always returns, so probing it here would drag network access into a
 hermetic unit test and make the guard flaky against backends it cannot
 control. That response stays documentation-only, kept accurate by review
-rather than an automated fence (Req 12.2). 413's `REQUEST_TOO_LARGE` is
+rather than an automated fence. 413's `REQUEST_TOO_LARGE` is
 emitted by `RequestSizeLimitMiddleware`, never reaching
 `_DEFAULT_CODE_BY_STATUS`, so that row of the error table is likewise
 outside this fence's source of truth and not checked here.
@@ -186,7 +186,7 @@ class TestJSONExampleFieldDrift:
 class TestLivenessContractDrift:
     """README's `/health` example vs. `health_check()`'s live return value.
 
-    The only literal-*value* check in this file (Req 12.3) — every other
+    The only literal-*value* check in this file — every other
     class here checks names, fields, or discriminator values, never an exact
     payload. Hermetic because `health_check()` takes no arguments and touches
     no external state, so awaiting it directly carries no network risk.
@@ -211,9 +211,9 @@ class TestErrorEnvelopeContractDrift:
     """README's error-response table vs. `app.api.errors._DEFAULT_CODE_BY_STATUS`.
 
     Sourced from that live dict rather than a status list transcribed into
-    this guard, per Task 17.4's own boundary: a transcribed enumeration is
+    this guard, own boundary: a transcribed enumeration is
     exactly the blind spot that let the 404/405 gap slip past review
-    (Requirement 8.7 enumerated eight statuses, mistaken for the whole
+    (enumerated eight statuses, mistaken for the whole
     surface).
     """
 

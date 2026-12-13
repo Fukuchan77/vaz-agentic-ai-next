@@ -37,7 +37,7 @@ const JOB_ID = "11111111-1111-4111-8111-111111111111";
 const STEP_ID = "22222222-2222-4222-8222-222222222222";
 const STEP_ID_2 = "33333333-3333-4333-8333-333333333333";
 
-/** Deterministic deps: pinned clock, silent logger (ADR-3). */
+/** Deterministic deps: pinned clock, silent logger. */
 function testDeps(): AgentDeps {
 	const fixed = new Date("2026-07-07T00:00:00.000Z");
 	return {
@@ -107,7 +107,7 @@ function recordingTracer(): {
 	return { tracer, spans };
 }
 
-describe("runJob — step execution through the durable port (R3.1/3.2)", () => {
+describe("runJob — step execution through the durable port", () => {
 	test("dispatches the plan through the injected step runner and returns typed results", async () => {
 		const seen: string[] = [];
 		const results = await runJob(testDeps(), request(), {
@@ -146,7 +146,7 @@ describe("runJob — step execution through the durable port (R3.1/3.2)", () => 
 	});
 });
 
-describe("runJob — job ownership persistence (R5.1)", () => {
+describe("runJob — job ownership persistence", () => {
 	test("inserts the job's id/userId/workflow via jobStore before dispatch", async () => {
 		const inserted: Array<{ id: string; userId: string | null; workflow: string }> = [];
 		await runJob(testDeps(), request(), {
@@ -197,7 +197,7 @@ describe("runJob — job ownership persistence (R5.1)", () => {
 	});
 });
 
-describe("runJob — OTel span attribution (R4.2)", () => {
+describe("runJob — OTel span attribution", () => {
 	test("opens a job span carrying jobId + userId, and a step span carrying the agent name", async () => {
 		const { tracer, spans } = recordingTracer();
 		await runJob(testDeps(), request(), {
@@ -266,7 +266,7 @@ describe("runJob — OTel span attribution (R4.2)", () => {
 	});
 });
 
-describe("web↔worker decoupling (R3.2)", () => {
+describe("web↔worker decoupling", () => {
 	test("submitJob sends a job/requested event, idempotent on the job's id", async () => {
 		const sent: Array<{ name: string; data: JobRequest; id?: string }> = [];
 		const engine: DurableEngine = {
@@ -332,7 +332,7 @@ describe("web↔worker decoupling (R3.2)", () => {
 	});
 });
 
-describe("buildWorkerDeps — composition-root deps (ADR-3)", () => {
+describe("buildWorkerDeps — composition-root deps", () => {
 	test("provides a real wall clock and a privacy-respecting logger by default", () => {
 		const deps = buildWorkerDeps();
 		expect(deps.now()).toBeInstanceOf(Date);
@@ -374,7 +374,7 @@ describe("buildWorkerDeps — composition-root deps (ADR-3)", () => {
 	});
 });
 
-describe("WorkerApprovalMirror — pending set + usage mirroring (C-11 / R6.1 R7.1 R7.6)", () => {
+describe("WorkerApprovalMirror — pending set + usage mirroring (C-11)", () => {
 	// -----------------------------------------------------------------------
 	// Helper: a no-op JobStepStore (all methods succeed, nothing recorded).
 	// -----------------------------------------------------------------------
@@ -528,7 +528,7 @@ describe("WorkerApprovalMirror — pending set + usage mirroring (C-11 / R6.1 R7
 
 	// -----------------------------------------------------------------------
 	// recordStepUsage: called with specialistResult.usage absolute value on
-	// a completion event that carries a result with usage (R7.1, R7.6).
+	// a completion event that carries a result with usage.
 	// Only document-generation results carry usage in the current schema.
 	// -----------------------------------------------------------------------
 	test("recordStepUsage is called with totalTokens from the specialist's completion event", async () => {
@@ -551,7 +551,7 @@ describe("WorkerApprovalMirror — pending set + usage mirroring (C-11 / R6.1 R7
 			],
 		};
 
-		// Specialist returns a result with usage (server-observed value, R7.6).
+		// Specialist returns a result with usage (server-observed value).
 		await runJob(
 			testDeps(),
 			{ jobId: JOB_ID, userId: "user-1", plan: docPlan },
@@ -596,7 +596,7 @@ describe("WorkerApprovalMirror — pending set + usage mirroring (C-11 / R6.1 R7
 	});
 
 	// -----------------------------------------------------------------------
-	// No-op: omitting jobStepStore must not break existing callers (R6.6 path).
+	// No-op: omitting jobStepStore must not break existing callers (path).
 	// Approval flow works fine without a store — no error, step completes.
 	// -----------------------------------------------------------------------
 	test("omitting jobStepStore is a no-op — approval flow still works", async () => {
@@ -612,7 +612,7 @@ describe("WorkerApprovalMirror — pending set + usage mirroring (C-11 / R6.1 R7
 	});
 });
 
-describe("submitApproval — idempotency (C-11 / R6.1)", () => {
+describe("submitApproval — idempotency (C-11)", () => {
 	test("sends an APPROVAL_EVENT with id '<jobId>:<stepId>' for idempotency", async () => {
 		const sent: Array<{ name: string; data: unknown; id?: string }> = [];
 		const engine: DurableEngine = {

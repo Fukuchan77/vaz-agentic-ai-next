@@ -11,7 +11,7 @@ import {
 } from "../src/stores";
 
 /**
- * Postgres-backed JobEventStore + AuditLogStore (R3.6 / R5.5).
+ * Postgres-backed JobEventStore + AuditLogStore.
  *
  * The Drizzle adapters are thin: pure row mappers (`toJobEventRow` /
  * `toAuditLogRow`) + a single `db.insert(table).values(row)`. A fake db captures
@@ -56,7 +56,7 @@ function fakeDb(): {
 	return { db, inserts };
 }
 
-describe("toJobEventRow — JobEvent → job_event row (R3.6)", () => {
+describe("toJobEventRow — JobEvent → job_event row", () => {
 	test("splits base fields into columns and variant fields into jsonb payload", () => {
 		const event: JobEvent = {
 			jobId: JOB_ID,
@@ -93,7 +93,7 @@ describe("toJobEventRow — JobEvent → job_event row (R3.6)", () => {
 	});
 });
 
-describe("createJobEventStore — Drizzle append (R3.6)", () => {
+describe("createJobEventStore — Drizzle append", () => {
 	test("appends the mapped row into the job_event table", async () => {
 		const { db, inserts } = fakeDb();
 		await createJobEventStore(db).append({
@@ -109,7 +109,7 @@ describe("createJobEventStore — Drizzle append (R3.6)", () => {
 	});
 });
 
-describe("toAuditLogRow / createAuditLogStore — audit persistence (R5.5)", () => {
+describe("toAuditLogRow / createAuditLogStore — audit persistence", () => {
 	const entry: AuditEntry = {
 		userId: "user-1",
 		jobId: JOB_ID,
@@ -143,7 +143,7 @@ describe("toAuditLogRow / createAuditLogStore — audit persistence (R5.5)", () 
 	});
 });
 
-describe("createJobStore — job ownership persistence + lookup (R5.1)", () => {
+describe("createJobStore — job ownership persistence + lookup", () => {
 	test("insert writes id/userId/workflow into the job table", async () => {
 		const { db, inserts } = fakeDb();
 		await createJobStore(db).insert({ id: JOB_ID, userId: "user-1", workflow: "supervisor-plan" });

@@ -97,7 +97,7 @@ async def test_get_history_uses_json_deserialization_not_pickle(session_store, m
 async def test_get_history_deserializes_v1_shaped_payload(session_store, mock_redis):
     """Verify get_history deserializes history written by pydantic-ai v1.
 
-    Req 5.7: the v2-adapter migration's Redis key-prefix cutover (Req 7.1)
+    The v2-adapter migration's Redis key-prefix cutover
     means a v2 store never again reads a key a pre-cutover ("v1") instance
     wrote, so no production read path can exercise this once the cutover
     lands — a fixture is the only way left to demonstrate the claim.

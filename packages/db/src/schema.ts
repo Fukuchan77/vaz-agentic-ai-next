@@ -26,9 +26,9 @@ import { createInsertSchema, createSelectSchema } from "drizzle-zod";
  * hand-written SQL kept in sync with this file by a drift test, ADR-0002).
  *
  * Entities:
- *   - RAG (R2.2/2.3): Document (ingest unit) → Chunk (split) → Embedding (1:1 vector).
- *   - Workflow (Phase 3): Job (durable run) → JobEvent (progress union, R3.6);
- *     AuditLog (every tool execution, R5.5). This is the DB home for the
+ *   - RAG: Document (ingest unit) → Chunk (split) → Embedding (1:1 vector).
+ *   - Workflow (Phase 3): Job (durable run) → JobEvent (progress union);
+ *     AuditLog (every tool execution). This is the DB home for the
  *     worker's event store (13.3/13.8) and audit sink (13.4/13.8).
  */
 
@@ -41,7 +41,7 @@ import { createInsertSchema, createSelectSchema } from "drizzle-zod";
  */
 export const EMBEDDING_DIM = 768;
 
-/** A single ingested source document (R2.1 ingest unit). */
+/** A single ingested source document (ingest unit). */
 export const document = pgTable(
 	"document",
 	{
@@ -59,7 +59,7 @@ export const document = pgTable(
 	],
 );
 
-/** A contiguous slice of a document produced by the chunking strategy (R2.1). */
+/** A contiguous slice of a document produced by the chunking strategy. */
 export const chunk = pgTable(
 	"chunk",
 	{
@@ -69,7 +69,7 @@ export const chunk = pgTable(
 			.references(() => document.id, { onDelete: "cascade" }),
 		ordinal: integer("ordinal").notNull(),
 		content: text("content").notNull(),
-		// Optional page→section→char position anchor (Req 4.3), populated only
+		// Optional page→section→char position anchor, populated only
 		// by the Docling `--via-parser` ingest path (`services/agent/app/parse/
 		// docling.py#build_locator`). Nullable so existing text-file ingest never
 		// writes a value — byte-compatible with pre-Phase-D rows.
@@ -88,7 +88,7 @@ export const chunk = pgTable(
 /**
  * The embedding vector for a chunk (1:1). `provider`/`model`/`dim` record which
  * embedding model produced the vector so the ingest guard (9.2) can reject a
- * corpus that mixes providers, models, or dimensions (R2.2/2.3). The CHECK pins
+ * corpus that mixes providers, models, or dimensions. The CHECK pins
  * `dim` to the DDL-fixed {@link EMBEDDING_DIM}, so a dimension mismatch fails at
  * the database boundary; a same-dimension provider/model swap passes the CHECK
  * and is caught at ingest time by `assertNoProviderMixing` using `model`.
@@ -118,7 +118,7 @@ export const embedding = pgTable(
 	],
 );
 
-// drizzle-zod contracts (R2.2 `drizzle-zod`) — single-sourced from the tables.
+// drizzle-zod contracts (`drizzle-zod`) — single-sourced from the tables.
 export const documentInsertSchema = createInsertSchema(document);
 export const documentSelectSchema = createSelectSchema(document);
 export const chunkInsertSchema = createInsertSchema(chunk);
@@ -132,7 +132,7 @@ export const embeddingSelectSchema = createSelectSchema(embedding);
 
 /**
  * Durable job lifecycle states. `suspended` is the HITL approval-wait state
- * (R3.5) — a job parked on `step.waitForEvent` until an approval event resumes
+ * — a job parked on `step.waitForEvent` until an approval event resumes
  * it; `failed` covers both step errors and a rejected/expired approval.
  */
 export const jobStatusEnum = pgEnum("job_status", [
@@ -144,7 +144,7 @@ export const jobStatusEnum = pgEnum("job_status", [
 ]);
 
 /**
- * JobEvent discriminants (R3.6). Kept in lockstep with the engine-agnostic
+ * JobEvent discriminants. Kept in lockstep with the engine-agnostic
  * `jobEventTypeSchema` in `@vaz/schemas/workflows` (11.2) — the enum values MUST
  * equal `jobEventTypeSchema.options`, enforced by a drift-guard test so the DB
  * column and the wire contract never diverge. Not imported here to keep this
@@ -158,7 +158,7 @@ export const jobEventTypeEnum = pgEnum("job_event_type", [
 	"error",
 ]);
 
-/** A durable workflow run (R3.2). `userId` is null when unauthenticated (auth
+/** A durable workflow run. `userId` is null when unauthenticated (auth
  * lands in Phase 5); `workflow` names the dispatched workflow kind. */
 export const job = pgTable("job", {
 	id: uuid("id").primaryKey().defaultRandom(),
@@ -169,7 +169,7 @@ export const job = pgTable("job", {
 });
 
 /**
- * One persisted progress event of a job (R3.6). `type` is the discriminant;
+ * One persisted progress event of a job. `type` is the discriminant;
  * `payload` (jsonb) carries the variant-specific fields (stepId / kind / result
  * / toolName / delta / message …) so the full {@link jobEventSchema} union
  * round-trips. Deleting a job cascades its events (ephemeral progress data).
@@ -193,10 +193,10 @@ export const jobEvent = pgTable(
 );
 
 /**
- * Audit record for every tool execution (R5.5): who (`userId`), which job
+ * Audit record for every tool execution: who (`userId`), which job
  * (`jobId`, null on the synchronous chat path), the `tool`, and its raw `args`
  * (jsonb — the audit log is the sanctioned place to retain arguments; INFO logs
- * never carry them, R4.7). `jobId` FK is `set null` on delete so a compliance
+ * never carry them). `jobId` FK is `set null` on delete so a compliance
  * record survives its job's deletion.
  */
 export const auditLog = pgTable(
@@ -213,14 +213,14 @@ export const auditLog = pgTable(
 );
 
 /**
- * Step approval states (R7.1). Nullable in `job_step` — a null value denotes
+ * Step approval states. Nullable in `job_step` — a null value denotes
  * a step that does not require HITL approval. Transitions from pending to consumed
  * only; never transitioned back to pending.
  */
 export const approvalStateEnum = pgEnum("approval_state", ["pending", "consumed"]);
 
 /**
- * Per-step state and observed usage persistence (R7.1 / R7.5).
+ * Per-step state and observed usage persistence.
  * Composite PK (job_id, step_id) backs single-transaction usage aggregation
  * and conditional pending→consumed updates without extra indexes.
  */

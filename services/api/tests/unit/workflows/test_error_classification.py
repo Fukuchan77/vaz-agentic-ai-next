@@ -2,7 +2,7 @@
 
 Drives `RAGWorkflowError.is_error_transient()`'s rewrite from a message-keyword
 classifier to a status-code-table classifier keyed on `ModelHTTPError.status_code`
-(Req 7.1, 7.2, 7.3). The classes above `TestNamedCategoriesStopRetryImmediately`
+The classes above `TestNamedCategoriesStopRetryImmediately`
 are the subset that drove task 7.1's implementation; that class and
 `TestExhaustiveStatusBucketTableIsMessageInvariant` are task 7.2's formal
 widening to the full 7.7 acceptance criteria: the three named non-retryable

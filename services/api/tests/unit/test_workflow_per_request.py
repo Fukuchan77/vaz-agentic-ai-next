@@ -22,7 +22,7 @@ from tests.conftest import build_test_settings
 def mock_app() -> FastAPI:
     """Create a mock FastAPI app with vector_store, settings, and llm_model in state.
 
-    `get_rag_workflow` reads all three from `app.state` (Req 3.3).
+    `get_rag_workflow` reads all three from `app.state`.
     """
     app = FastAPI()
     app.state.vector_store = InMemoryVectorStore()

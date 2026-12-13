@@ -7,16 +7,16 @@ import { z } from "zod";
 import { guardCostRoute } from "@/lib/access-guard";
 
 /**
- * `POST /api/jobs` — submit a supervisor workflow for durable execution (R3.2).
+ * `POST /api/jobs` — submit a supervisor workflow for durable execution.
  *
  * The route validates the body against the shared `SupervisorPlan` contract
  * (`@vaz/schemas/workflows`), generates the job's correlation id, and hands it
  * to the durable engine via `submitJob` — submission returns as soon as the
  * engine has durably enqueued the event, decoupled from execution in
- * `apps/worker` (R3.2). The returned `jobId` is what `GET /api/jobs/:id/stream`
+ * `apps/worker`. The returned `jobId` is what `GET /api/jobs/:id/stream`
  * and `POST /api/jobs/:id/approve` correlate against.
  *
- * `JobRequest.userId` (R5.1) is the Auth.js session's user id.
+ * `JobRequest.userId` is the Auth.js session's user id.
  *
  * ACCESS (ADR-0013): `guardCostRoute` runs first — session required
  * (`401`, unless `AUTH_REQUIRED=false`), per-user + per-IP rate limit (`429`),
@@ -69,7 +69,7 @@ export async function POST(req: Request) {
 		return Response.json({ error: "Failed to submit job" }, { status: 500 });
 	}
 
-	// 202: the job is durably enqueued, not yet executed — mirrors the R3.2
+	// 202: the job is durably enqueued, not yet executed — mirrors the
 	// web↔worker decoupling (execution progress arrives over the SSE stream).
 	return Response.json({ jobId: request.jobId }, { status: 202 });
 }

@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { useJobStream } from "@/features/jobs/useJobStream";
 
 /**
- * Unit coverage for `useJobStream` (R3.6): consumes
+ * Unit coverage for `useJobStream`: consumes
  * `GET /api/jobs/:id/stream` and accumulates the typed `JobEvent`
  * discriminated union. `fetch` is mocked to return a controlled SSE byte
  * stream so this exercises only the client-side consume⇔accumulate contract —

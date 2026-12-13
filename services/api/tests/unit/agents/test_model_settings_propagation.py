@@ -4,7 +4,7 @@
 (`agent.model_settings`); this file proves the value survives all the way to
 the post-merge `AgentInfo.model_settings` a `FunctionModel` actually receives
 - once for the primary model, and once for a fallback member selected after
-the primary fails (Req 9.7).
+the primary fails.
 """
 
 from unittest.mock import Mock
@@ -43,7 +43,7 @@ def _build_deps() -> AgentDeps:
 
 
 class TestModelSettingsReachThePrimaryModel:
-    """Req 9.1/9.2: the ceiling and temperature reach the primary model's request."""
+    """The ceiling and temperature reach the primary model's request."""
 
     @pytest.mark.asyncio
     async def test_reaches_agent_info_for_a_lone_primary_model(self) -> None:
@@ -66,7 +66,7 @@ class TestModelSettingsReachThePrimaryModel:
 
 
 class TestModelSettingsReachASelectedFallbackModel:
-    """Req 9.3/9.7: the same values reach a fallback member chosen after the primary fails."""
+    """The same values reach a fallback member chosen after the primary fails."""
 
     @pytest.mark.asyncio
     async def test_reaches_agent_info_for_both_the_failed_primary_and_the_fallback(

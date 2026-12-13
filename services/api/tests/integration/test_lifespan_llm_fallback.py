@@ -1,6 +1,6 @@
 """Integration tests: create_app()'s lifespan builds the FallbackModel chain eagerly.
 
-Task 7.2, Req 10.1. A test-injected `model` override bypasses it entirely
+A test-injected `model` override bypasses it entirely
 (existing test-isolation contract, unchanged).
 """
 

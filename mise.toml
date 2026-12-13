@@ -19,7 +19,7 @@ uv = "0.13.14"
 gitleaks = "8.30.1"
 
 [hooks]
-# git clone → (mise trust &) pnpm install to resolve dependencies (NFR-2 reproducibility).
+# git clone → (mise trust &) pnpm install to resolve dependencies (reproducibility).
 postinstall = "pnpm install"
 
 # --- Web app (apps/web) tasks: scoped with --filter @vaz/web ---
@@ -38,7 +38,7 @@ description = "Build web app for production (apps/web)"
 run = "pnpm --filter @vaz/web exec next start --port ${PORT:-3000}"
 description = "Serve web production build (apps/web)"
 
-# --- One-command local start (spec 017 R2): compose infra + db:migrate + dev server ---
+# --- One-command local start: compose infra + db:migrate + dev server ---
 [tasks.up]
 run = "bash scripts/up.sh"
 description = "Start local infra (compose), apply DB migrations, then the web dev server"
@@ -72,7 +72,7 @@ description = "Run unit tests with coverage"
 run = "pnpm exec size-limit"
 description = "Check apps/web client bundle size against .size-limit.json (requires build)"
 
-# Builds apps/worker/Dockerfile and imports every worker module inside the image (spec 012).
+# Builds apps/worker/Dockerfile and imports every worker module inside the image.
 # Needs a running Docker daemon; not part of `check` (which never builds images). CI runs
 # it as tests.yml's `worker-image` job.
 [tasks."worker:image"]
@@ -97,10 +97,10 @@ description = "Lint and format check (whole workspace)"
 run = "pnpm exec biome check --write ."
 description = "Auto-fix lint and format issues"
 
-# Hardcoded-model-ID detection gate (R1.8).
+# Hardcoded-model-ID detection gate.
 [tasks."lint:model-ids"]
 run = "bash scripts/forbid-model-ids.sh"
-description = "Fail if an LLM model ID is hardcoded outside @vaz/config (R1.8)"
+description = "Fail if an LLM model ID is hardcoded outside @vaz/config"
 
 # --- Type check: each workspace member runs its own tsc via pnpm -r ---
 [tasks.typecheck]
@@ -114,9 +114,9 @@ description = "Dependency vulnerability audit (moderate+)"
 # --- DB baseline provisioning: apply packages/db/drizzle/*.sql to DATABASE_URL ---
 [tasks."db:migrate"]
 run = "pnpm --filter @vaz/db run migrate"
-description = "Apply packages/db/drizzle/*.sql to DATABASE_URL in lexical order (idempotent, R2.3)"
+description = "Apply packages/db/drizzle/*.sql to DATABASE_URL in lexical order (idempotent)"
 
-# --- Aggregate gate: git clone → pnpm install → mise run check stays green (NFR-2) ---
+# --- Aggregate gate: git clone → pnpm install → mise run check stays green ---
 # Pre-commit equivalent (biome + tsc + vitest + audit) plus the model-id gate.
 [tasks.check]
 depends = ["lint", "typecheck", "test:run", "audit", "lint:model-ids"]
@@ -124,22 +124,22 @@ description = "Aggregate quality gate (clone → install → mise run check)"
 
 # --- Python sidecar (services/agent) quality gate ---
 # Deliberately NOT a dependency of `check`: the TS gate must stay green with no
-# Python toolchain installed (NFR-1, Phase B independently landable).
+# Python toolchain installed (Phase B independently landable).
 [tasks."py:check"]
 run = [
 	"uv sync",
 	"uv run ruff check .",
 	"uv run pyright",
 	"uv run pytest",
-	# Supply-chain leg (spec 002 NFR-5). Delegated to `py:audit` rather than
+	# Supply-chain leg. Delegated to `py:audit` rather than
 	# inlined so the ignore list below has exactly one home. Last in the list so
 	# a dependency advisory never masks a real ruff/pyright/pytest failure.
 	"mise run py:audit",
 ]
 dir = "services/agent"
-description = "Python sidecar quality gate (uv sync + ruff + pyright + pytest + pip-audit); independent of `check` (NFR-1)"
+description = "Python sidecar quality gate (uv sync + ruff + pyright + pytest + pip-audit); independent of `check`"
 
-# Python counterpart to `mise run audit`'s `pnpm audit` (spec 002 NFR-5).
+# Python counterpart to `mise run audit`'s `pnpm audit`.
 # pip-audit was declared in [dependency-groups] dev from the start but never
 # wired into a run path, so Python advisories went undetected everywhere. It is
 # a task of its own — not an inline step of `py:check` — because two callers
@@ -167,9 +167,9 @@ description = "Python sidecar quality gate (uv sync + ruff + pyright + pytest + 
 [tasks."py:audit"]
 run = "uv run --frozen pip-audit"
 dir = "services/agent"
-description = "Python dependency vulnerability audit (pip-audit; NFR-5 counterpart of `audit`)"
+description = "Python dependency vulnerability audit (pip-audit; counterpart of `audit`)"
 
-# --- Secret scanning (constitution §フック負荷配分; closes spec 006 Task 6's gap) ---
+# --- Secret scanning (constitution §フック負荷配分; closes 's gap) ---
 # Always `gitleaks git`, never `gitleaks dir`: `dir` walks the filesystem and so reads
 # node_modules/, .venv/ and apps/web/.next/ (456 MB, and third-party findings this repo
 # cannot act on), while `git` reads tracked git content only (9.93 MB). Confirmed by
@@ -201,7 +201,7 @@ description = "Write a full gitleaks JSON report to /tmp for .gitleaksignore reg
 
 # --- Python API lane (services/api) — second independent Python lane ---
 # fastapi-pydantic-ai-agent imported whole via `git subtree add --prefix=services/api`
-# (spec 006-repo-consolidation Task 6, ADR-0003). Mirrors services/agent's pattern:
+# (ADR-0003). Mirrors services/agent's pattern:
 # own pyproject.toml/uv.lock, no root uv workspace, `dir`-scoped tasks here rather than
 # a nested mise.toml (the source repo's own mise.toml defined bare task names — `lint`,
 # `test`, `dev`, `build`, `audit` — that collide with this repo's TS-side tasks of the
@@ -336,11 +336,11 @@ run = "uv run --frozen pip-audit --ignore-vuln CVE-2026-45830 --ignore-vuln CVE-
 
 # No `api:hooks:install`: this lane's checks run as legs of the hub's own `.githooks/`
 # (activated by the root `prepare` script), via services/api/scripts/hooks/*.sh
-# (spec 008). `pre-commit install` would also refuse to run under core.hooksPath.
+# `pre-commit install` would also refuse to run under core.hooksPath.
 
 [tasks."api:evals"]
 dir = "services/api"
-description = "Run the offline evals suite against the golden dataset (Req 6.5); pre-push only, never on GitHub Actions"
+description = "Run the offline evals suite against the golden dataset; pre-push only, never on GitHub Actions"
 run = "uv run python -m evals.runner"
 
 [tasks."api:evals:pr-gate"]
@@ -365,7 +365,7 @@ run = "docker build -t fastapi-pydantic-ai-agent:latest ."
 
 # --- Python sidecar (services/api) aggregate quality gate ---
 # Deliberately NOT a dependency of `check`: the TS gate must stay green with no
-# Python toolchain installed (NFR-1, mirrors `py:check`'s independence).
+# Python toolchain installed (mirrors `py:check`'s independence).
 # Mirrors what `services/api`'s own CI runs (see its CLAUDE.md "Gating: what
 # runs where"): lint -> test:ci (unit+integration+e2e+coverage) -> audit. The
 # `test:redis` lane is deliberately excluded from this aggregate — it needs a
@@ -385,11 +385,11 @@ run = [
 	"mise run api:audit",
 ]
 dir = "services/api"
-description = "Python API lane quality gate (uv sync + ruff + ty + pytest[unit+integration+e2e] + pip-audit); independent of `check` (NFR-1)"
+description = "Python API lane quality gate (uv sync + ruff + ty + pytest[unit+integration+e2e] + pip-audit); independent of `check`"
 
-# --- Boundary contract codegen (Req 3.5): FastAPI OpenAPI -> openapi-typescript ---
+# --- Boundary contract codegen: FastAPI OpenAPI -> openapi-typescript ---
 # Regenerates the committed snapshots + generated TS types from services/agent's and
-# services/api's live Pydantic models (each the source of truth for its HTTP boundary, ADR-B). Not build-ified
+# services/api's live Pydantic models (each the source of truth for its HTTP boundary). Not build-ified
 # (source-only package rule, no build step) — rerun manually/in CI when the boundary changes.
 [tasks."openapi:gen"]
 run = """
@@ -397,7 +397,7 @@ set -e
 mkdir -p packages/schemas/src/generated
 cd services/agent && uv run python -c "import json; from app.main import app; print(json.dumps(app.openapi(), indent=2))" > ../../packages/schemas/src/generated/openapi.snapshot.json
 cd ../.. && pnpm --filter @vaz/schemas exec openapi-typescript src/generated/openapi.snapshot.json -o src/generated/agent-service.ts
-# services/api (spec 008 R3). Its Settings fail fast without a valid key pair and
+# services/api. Its Settings fail fast without a valid key pair and
 # model id, none of which the exported contract depends on, so throwaway values are
 # minted per run (random, never committed — a literal here would be a gitleaks hit)
 # and the model id is a non-existent placeholder (it never reaches a provider).

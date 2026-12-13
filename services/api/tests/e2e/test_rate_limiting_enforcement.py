@@ -6,7 +6,7 @@ rate limit applied globally via SlowAPIMiddleware. This effectively exempts heal
 checks (they'll never hit 1000/min) while still providing protection on protected routes.
 The `X-RateLimit-*` response headers always reflect this global default, regardless
 of endpoint - LLM-invoking endpoints (chat, stream, RAG query) additionally carry
-a stricter, configurable per-route limit (`settings.llm_rate_limit`, Req 11.3) enforced
+a stricter, configurable per-route limit (`settings.llm_rate_limit`) enforced
 via `enforce_llm_rate_limit` (app/middleware/rate_limit.py), which reuses the same
 per-app `Limiter`/storage rather than a second, independently-headered one - so its
 enforcement (a 429 once exceeded) is verified directly rather than via headers.
@@ -15,7 +15,7 @@ Tests verify:
 1. Rate limiting headers are present and decrement correctly
 2. Rate limiting is enforced (would return 429 after 1000 requests)
 3. Health checks also have rate limiting but at same high threshold
-4. LLM-invoking endpoints additionally enforce the stricter per-route limit (Req 11.3)
+4. LLM-invoking endpoints additionally enforce the stricter per-route limit
 """
 
 import pytest
@@ -147,7 +147,7 @@ async def test_rate_limit_applied_to_health_endpoint_with_high_limit(
 async def test_llm_rate_limit_triggers_429_before_global_default(
     client: AsyncClient, auth_headers: dict[str, str]
 ) -> None:
-    """The stricter, configurable LLM rate limit (Req 11.3) triggers a 429 on its own.
+    """The stricter, configurable LLM rate limit triggers a 429 on its own.
 
     `settings.llm_rate_limit` defaults to a value far below the global
     1000/minute default, so making one more request than that budget allows

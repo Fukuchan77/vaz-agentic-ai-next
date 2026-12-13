@@ -10,18 +10,18 @@ import {
 } from "@vaz/evals/pr-gate";
 
 /**
- * PR-gate 3-metric computation (Req 5.3/5.4): `computePrGateMetrics` is a pure
+ * PR-gate 3-metric computation: `computePrGateMetrics` is a pure
  * function over already-produced `runNightlyEval` results (`NightlyCaseResult[]`,
  * `@vaz/evals/nightly`) — it never drives the chat agent or the judge itself,
  * it only aggregates/diffs what `runNightlyEval` already computed per case
- * (plan.md Task 10.2: "既存 per-case baseline を PR 用に流用"). `totalDurationMs`
+ *. `totalDurationMs`
  * is the one piece `runNightlyEval` does not track; the PR-gate CLI entrypoint
- * (Task 10.2's `main()`) wraps the whole `runNightlyEval()` call in wall-clock
+ * (`main()`) wraps the whole `runNightlyEval()` call in wall-clock
  * timing and passes it in here — so "per-case average latency" is a run-level
  * aggregate divided by graded-case count, exactly like "per-case average cost"
  * (`totalTokens` summed then divided), not a true per-case timestamp.
  *
- * Metric semantics locked by this spec (Req 5.3):
+ * Metric semantics locked by this spec:
  *  - **pass-rate delta vs. previous**: `passRate.current` is
  *    `(graded && !regressed) / results.length` — the full golden-set size is
  *    the denominator, so a skipped case (either `cost-cap-exceeded` or
@@ -44,11 +44,11 @@ import {
  *    case's `totalTokens` is 0 by construction (it never ran), and including
  *    it in the denominator would understate the real per-run cost/latency.
  *
- * Report-only half-gate (Req 5.4): `reportOnly` is `true` whenever
+ * Report-only half-gate: `reportOnly` is `true` whenever
  * `results.length < PR_GATE_MIN_CASES_FOR_BLOCKING` (20, matching the golden
- * set's Req 5.1 floor) — in that mode `shouldBlock` is always `false`
- * regardless of regressions/failures, mirroring the spec's explicit
- * "threshold-based merge blocking SHALL be enabled only after 5.1 is met".
+ * set's floor) — in that mode `shouldBlock` is always `false`
+ * regardless of regressions/failures, mirroring the rule that
+ * threshold-based merge blocking is enabled only once the golden set reaches that floor.
  * Once at/above the floor, `shouldBlock` is `true` iff the current run has
  * either a regressed case (a graded case scoring below its own baseline) or a
  * *new* case failure (`hasNewCaseFailure`: a case graded in the baseline that
@@ -95,7 +95,7 @@ function sample(results: readonly NightlyCaseResult[], totalDurationMs = 1000): 
 
 /**
  * Builds a golden-set-sized run (`count` graded, all passing) so blocking
- * tests can cross the Req 5.1 floor without hand-writing 20 fixtures per test.
+ * tests can cross the floor without hand-writing 20 fixtures per test.
  */
 function passingRunOfSize(count: number, totalDurationMs = 1000): PrGateRunSample {
 	return sample(
@@ -104,7 +104,7 @@ function passingRunOfSize(count: number, totalDurationMs = 1000): PrGateRunSampl
 	);
 }
 
-describe("computePrGateMetrics — pass rate (Req 5.3)", () => {
+describe("computePrGateMetrics — pass rate", () => {
 	test("computes the current pass rate as (graded && !regressed) / full golden-set size", () => {
 		const current = sample([
 			gradedCase("a"),
@@ -148,7 +148,7 @@ describe("computePrGateMetrics — pass rate (Req 5.3)", () => {
 	});
 });
 
-describe("computePrGateMetrics — over/under-trigger balance (Req 5.3)", () => {
+describe("computePrGateMetrics — over/under-trigger balance", () => {
 	test("flags a case regressed now but not in the baseline as an over-trigger", () => {
 		const current = sample([gradedCase("a", { regressed: true })]);
 		const previous = sample([gradedCase("a", { regressed: false })]);
@@ -200,7 +200,7 @@ describe("computePrGateMetrics — over/under-trigger balance (Req 5.3)", () => 
 	});
 });
 
-describe("computePrGateMetrics — per-case average cost/latency (Req 5.3)", () => {
+describe("computePrGateMetrics — per-case average cost/latency", () => {
 	test("averages current totalTokens and totalDurationMs over graded cases only", () => {
 		const current = sample(
 			[
@@ -240,7 +240,7 @@ describe("computePrGateMetrics — per-case average cost/latency (Req 5.3)", () 
 	});
 });
 
-describe("computePrGateMetrics — report-only half-gate (Req 5.4)", () => {
+describe("computePrGateMetrics — report-only half-gate", () => {
 	test(`is report-only (non-blocking) below ${PR_GATE_MIN_CASES_FOR_BLOCKING} cases regardless of regressions`, () => {
 		const belowFloor = sample([
 			gradedCase("a", { regressed: true }),
@@ -378,7 +378,7 @@ describe("computePrGateMetrics — report-only half-gate (Req 5.4)", () => {
 });
 
 /**
- * `readBaselineSample` (Req 5.3): distinguishes "no baseline yet" (missing
+ * `readBaselineSample`: distinguishes "no baseline yet" (missing
  * file — silent, expected on the first PR-gate run or after a cache eviction)
  * from "baseline exists but is unreadable/corrupt" (a real problem that must
  * not silently disable regression blocking without a trace).

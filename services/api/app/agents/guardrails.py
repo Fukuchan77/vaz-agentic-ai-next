@@ -1,13 +1,12 @@
 """Agent execution guardrails: usage limits, tool allow-list, approval, and audit.
 
 `run_guarded()` wraps a single `agent.run()` call with:
-- native `UsageLimits` (token/request budgets, Req 4.1),
-- a tool allow-list check (Req 4.4),
-- an optional approval hook invoked before a guarded tool executes (Req 4.5),
-- a token-budget check before executing any tool (Req 4.6, "side effects" per
-  the spec clarification means every registered tool - Req 15's read-only flag
-  is deferred),
-- and an audit trail of every refused/denied/budget-blocked attempt (Req 4.7).
+- native `UsageLimits` (token/request budgets),
+- a tool allow-list check,
+- an optional approval hook invoked before a guarded tool executes,
+- a token-budget check before executing any tool ("side effects" means every registered
+  tool - read-only flag is deferred),
+- and an audit trail of every refused/denied/budget-blocked attempt.
 
 All three checks are enforced by wrapping the agent's own toolsets in
 `_GuardedToolset.call_tool()` for the duration of the run, via
@@ -38,7 +37,7 @@ from pydantic_ai.toolsets.wrapper import WrapperToolset
 
 
 StopReason = Literal["completed", "max_iterations", "budget_exceeded", "denied", "disallowed_tool"]
-"""Closed vocabulary for why a guarded agent run stopped (Req 4.3)."""
+"""Closed vocabulary for why a guarded agent run stopped."""
 
 ApprovalHook = Callable[[str, dict[str, Any]], Awaitable[bool]]
 """Invoked as `approval_hook(tool_name, tool_args)` before a guarded tool call executes."""
@@ -47,9 +46,9 @@ _ARGS_SUMMARY_MAX_LEN = 200
 
 
 class AuditRecord(BaseModel):
-    """A single refused, denied, or budget-blocked attempt (Req 4.7).
+    """A single refused, denied, or budget-blocked attempt.
 
-    `tool_name` is empty for a native `UsageLimitExceeded` stop (Req 9.6):
+    `tool_name` is empty for a native `UsageLimitExceeded` stop:
     the request-count/tool-call-count/token-count check that raised fires
     before any specific tool call is attempted, so there is no tool name to
     record.
@@ -128,7 +127,7 @@ def _summarize_tool_args(tool_args: dict[str, Any]) -> str:
 
 
 def _principal_of(deps: object) -> str | None:
-    """Best-effort read of `deps.principal` for audit attribution (Req 4.7).
+    """Best-effort read of `deps.principal` for audit attribution.
 
     This module is deliberately generic over `DepsT` and knows nothing about
     its shape; `AgentDeps.principal` (`app/agents/deps.py`) is an attribute
@@ -231,7 +230,7 @@ def build_guarded_toolset[DepsT](
     Args:
         agent: The agent whose registered toolsets should be wrapped.
         limits: Native `UsageLimits`; `total_tokens_limit` gates the
-            pre-tool-call budget check (Req 4.6).
+            pre-tool-call budget check.
         audit: Sink audit records are appended to.
         allowed_tools: Tool names permitted to execute. `None` disables the
             allow-list check entirely.
@@ -257,7 +256,7 @@ def classify_usage_limit_exceeded(exc: UsageLimitExceeded) -> StopReason:
     no structured attribute distinguishing which limit fired - only a message
     string built by `pydantic_ai.usage.UsageLimits.check_before_request` /
     `.check_before_tool_call` / `.check_tokens` / `.check_cost` /
-    `.check_per_request_input_tokens` (the latter two added in v2, Req 5.4).
+    `.check_per_request_input_tokens` (the latter two added in v2).
     Request-count and tool-call-count limits describe the agentic loop running
     too many iterations; token and cost limits describe exhausting the run's
     budget.
@@ -267,26 +266,26 @@ def classify_usage_limit_exceeded(exc: UsageLimitExceeded) -> StopReason:
 
     Returns:
         `"max_iterations"` when the message names `request_limit` or
-        `tool_calls_limit`. Otherwise, Req 7.5's documented default:
+        `tool_calls_limit`. Otherwise, documented default:
         `"budget_exceeded"`, the more general budget-exhaustion vocabulary
         member, so a message this classifier does not recognise (e.g. an
         upstream reword, guarded by a test pinning every current template -
-        Req 7.7) is never asserted to be an iteration-count breach it may not
+        ) is never asserted to be an iteration-count breach it may not
         have been.
     """
     message = str(exc)
     if "request_limit" in message or "tool_calls_limit" in message:
         return "max_iterations"
-    return "budget_exceeded"  # Req 7.5 documented default
+    return "budget_exceeded"  # documented default
 
 
 def _usage_limit_detail(limits: UsageLimits, usage: RunUsage) -> str:
     """Describe which configured limit(s) the observed usage snapshot crossed.
 
     Derived from *our own* `limits` crossed with the caller-owned `usage`
-    snapshot the library mutated in place (ADR-1) - never from the raised
+    snapshot the library mutated in place - never from the raised
     exception's message, so an upstream reword of that message can never
-    corrupt the audit trail's own detail (Req 7.5).
+    corrupt the audit trail's own detail.
 
     Args:
         limits: The `UsageLimits` configured for the run.
@@ -335,8 +334,8 @@ async def run_guarded[DepsT, OutputT](
         user_prompt: The user's message.
         deps: Agent dependencies to inject.
         message_history: Prior conversation history to seed the run with.
-        limits: Native `UsageLimits` applied to the run (Req 4.1); its
-            `total_tokens_limit` also gates the pre-tool-call budget check (Req 4.6).
+        limits: Native `UsageLimits` applied to the run; its
+            `total_tokens_limit` also gates the pre-tool-call budget check.
         allowed_tools: Tool names permitted to execute. `None` disables the
             allow-list check entirely (no tool-name restriction).
         approval_hook: Awaited with `(tool_name, tool_args)` before a tool
@@ -347,7 +346,7 @@ async def run_guarded[DepsT, OutputT](
     Returns:
         GuardedResult carrying the final output and every exchanged message
         on `stop_reason="completed"`; `output`/`messages` stay empty for any
-        stopped run (Req 4.7's audit trail - not session history - is the
+        stopped run (audit trail - not session history - is the
         record of a refused/denied/budget-blocked turn).
     """
     audit = audit if audit is not None else AuditTrail()
@@ -358,7 +357,7 @@ async def run_guarded[DepsT, OutputT](
         allowed_tools=allowed_tools,
         approval_hook=approval_hook,
     )
-    # Caller-owned RunUsage (per ADR-1): pydantic-ai mutates this exact
+    # Caller-owned RunUsage (): pydantic-ai mutates this exact
     # object in place as the run progresses, so the counters below stay
     # readable after a UsageLimitExceeded raise even though the exception
     # itself carries none.
@@ -383,10 +382,10 @@ async def run_guarded[DepsT, OutputT](
     except GuardrailStopError as exc:
         return GuardedResult(output=None, stop_reason=exc.stop_reason, audit=list(audit.entries))
     except UsageLimitExceeded as exc:
-        # Req 9.6/14.2: the native check raises before `_GuardedToolset`
+        # The native check raises before `_GuardedToolset`
         # ever runs, so nothing above has recorded this stop yet - without
         # this record `ChatResponse.audit` is empty for essentially every
-        # real budget stop (the measured defect ADR-1/Req 7.5 close).
+        # real budget stop (the measured defect close).
         stop_reason = classify_usage_limit_exceeded(exc)
         audit.record(
             AuditRecord(

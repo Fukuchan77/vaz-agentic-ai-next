@@ -1,24 +1,24 @@
-"""`POST /parse` — structure-preserving document parsing (Req 4.1/4.2).
+"""`POST /parse` — structure-preserving document parsing.
 
 Accepts a multipart upload: `file` is the document itself (a raw file
 part), `use_llamaparse` the accompanying opt-in flag. Both travel as
 separate multipart parts (`python-multipart` backs FastAPI's form/file
 parsing here); `use_llamaparse` is bound as a plain scalar `Form()` field
-rather than the `ParseOptions` model (`app.schemas`, Task 7.1) directly,
+rather than the `ParseOptions` model (`app.schemas`) directly,
 because FastAPI embeds a Pydantic Form-model parameter under its own key
 (`{"options": {...}}`) once another body-like parameter — here, `File` —
 is present on the same route, which would require callers to send an
-`options` part as JSON instead of the flat field plan.md's HTTP boundary
-table describes.
+`options` part as JSON instead of the flat field the HTTP boundary
+describes.
 
 The route always converts through Docling
-(`app.parse.docling.convert_document`/`chunk_document`, Req 4.1's default)
+(`app.parse.docling.convert_document`/`chunk_document`, default)
 unless `should_use_llamaparse` resolves `True` (flag set + API key
 configured). Actual LlamaParse invocation has no implementation in this
 phase (`app.parse.docling`'s module docstring), so that branch fails loudly
 with `501 Not Implemented` rather than silently falling back to Docling —
 a silent fallback there would contradict the caller's explicit opt-in and
-configured key. Req 4.2's SHALL ("fall back to Docling with no error") only
+configured key. SHALL ("fall back to Docling with no error") only
 covers the *unconfigured* case (flag absent, or no key): that path is
 unaffected and still converts through Docling with no error, as before.
 

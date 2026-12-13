@@ -1,4 +1,4 @@
-"""Repo-guard test demonstrating the pytest deprecation-warning filter actually fires (Req 7.4).
+"""Repo-guard test demonstrating the pytest deprecation-warning filter actually fires.
 
 Criterion 7.2 requires `pyproject.toml` to convert a `pydantic_ai` deprecation
 warning into a test failure, but pytest's warning-filter `module` field
@@ -9,7 +9,7 @@ therefore never fire for a deprecated call attributed to first-party code
 (the exact shape of a real `pydantic_ai` deprecation, which warns from deep
 inside the library but attributes the warning to its caller). This test
 proves the filter fires for that attribution rather than assuming it from
-the filter's mere presence in `pyproject.toml` (Principle 5, Req 13.5).
+the filter's mere presence in `pyproject.toml` (Principle 5).
 
 The scenario runs a nested pytest session against a throwaway test module
 (outside this repository's test tree, so none of this repo's fixtures or
@@ -79,7 +79,7 @@ def test_deprecation_warning_attributed_to_first_party_code_fails_the_session(
 
     Before criterion 7.2's filter is declared, this fails (the nested run
     exits 0): that RED observation is what makes the later GREEN a
-    demonstration rather than an assumption (Req 7.4).
+    demonstration rather than an assumption.
     """
     result = _run_scenario(tmp_path)
 

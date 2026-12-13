@@ -23,7 +23,7 @@ class AgentDeps:
         settings: Application configuration settings.
         session_store: Session history persistence backend.
         principal: Stable identifier of the calling principal, for audit
-            attribution (Req 4.7). Populated by `bind_principal()` at each
+            attribution. Populated by `bind_principal()` at each
             agent route's entry point, not by `get_agent_deps()`: resolving
             it inside the dependency would require importing
             `app.deps.auth`, and that import closes a cycle
@@ -31,7 +31,7 @@ class AgentDeps:
             -> `app.agents.chat_agent` -> `app.agents.deps`). Stays `None`
             for any non-agent caller that builds deps directly.
         audit: Sink refused/denied/budget-blocked tool attempts are recorded
-            to by `run_guarded()` (Req 4.7).
+            to by `run_guarded()`.
     """
 
     http_client: httpx.AsyncClient
@@ -63,7 +63,7 @@ async def get_agent_deps(request: Request) -> AgentDeps:
 def bind_principal(deps: AgentDeps, principal_id: str) -> AgentDeps:
     """Attach the authenticated caller's id to a per-request `AgentDeps`.
 
-    Every `AuditRecord` a guarded run produces (Req 4.7) is attributed through
+    Every `AuditRecord` a guarded run produces is attributed through
     this field, so an agent route must bind it before running the agent -
     otherwise the audit trail records *what* was refused but never *for whom*,
     which is most of its value once more than one API key exists.

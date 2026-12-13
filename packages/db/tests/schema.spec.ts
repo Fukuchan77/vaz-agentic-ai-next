@@ -22,7 +22,7 @@ import { getTableColumns } from "drizzle-orm";
 import { getTableConfig } from "drizzle-orm/pg-core";
 
 /**
- * Job / JobEvent / AuditLog persistence schema (R3.6 / R5.5).
+ * Job / JobEvent / AuditLog persistence schema.
  *
  * These Drizzle tables back the worker's progress-event store and audit
  * sink. The schema is validated at the
@@ -30,14 +30,14 @@ import { getTableConfig } from "drizzle-orm/pg-core";
  * a live Postgres.
  */
 
-describe("job table (R3.2 durable job record)", () => {
+describe("job table (durable job record)", () => {
 	test("has the plan's columns: id / userId / status / workflow / createdAt", () => {
 		expect(Object.keys(getTableColumns(job)).sort()).toEqual(
 			["createdAt", "id", "status", "userId", "workflow"].sort(),
 		);
 	});
 
-	test("jobStatusEnum includes 'suspended' for HITL approval waits (R3.5)", () => {
+	test("jobStatusEnum includes 'suspended' for HITL approval waits", () => {
 		expect(jobStatusEnum.enumValues).toEqual([
 			"pending",
 			"running",
@@ -54,7 +54,7 @@ describe("job table (R3.2 durable job record)", () => {
 	});
 });
 
-describe("job_event table (R3.6 progress event persistence)", () => {
+describe("job_event table (progress event persistence)", () => {
 	test("has the plan's columns: id / jobId / type / payload / ts", () => {
 		expect(Object.keys(getTableColumns(jobEvent)).sort()).toEqual(
 			["id", "jobId", "payload", "ts", "type"].sort(),
@@ -72,14 +72,14 @@ describe("job_event table (R3.6 progress event persistence)", () => {
 	});
 });
 
-describe("audit_log table (R5.5 record every tool execution)", () => {
+describe("audit_log table (record every tool execution)", () => {
 	test("has the plan's columns: id / jobId / userId / tool / args / ts", () => {
 		expect(Object.keys(getTableColumns(auditLog)).sort()).toEqual(
 			["args", "id", "jobId", "tool", "ts", "userId"].sort(),
 		);
 	});
 
-	test("requires tool and accepts null jobId + null userId (sync chat path, R5.5)", () => {
+	test("requires tool and accepts null jobId + null userId (sync chat path)", () => {
 		expect(
 			auditLogInsertSchema.safeParse({
 				tool: "sendEmail",
@@ -92,7 +92,7 @@ describe("audit_log table (R5.5 record every tool execution)", () => {
 	});
 });
 
-describe("job_step table (R7.1/R7.5 step state & usage persistence)", () => {
+describe("job_step table (step state & usage persistence)", () => {
 	const jobId = "11111111-1111-4111-8111-111111111111";
 	const stepId = "22222222-2222-4222-8222-222222222222";
 
@@ -141,7 +141,7 @@ describe("job_step table (R7.1/R7.5 step state & usage persistence)", () => {
 	});
 });
 
-describe("chunk table (Req 4.3 locator, byte-compatible)", () => {
+describe("chunk table (locator, byte-compatible)", () => {
 	const documentId = "11111111-1111-4111-8111-111111111111";
 
 	test("gains an optional locator column alongside the existing ones", () => {
@@ -176,7 +176,7 @@ describe("chunk table (Req 4.3 locator, byte-compatible)", () => {
  * pins the constraints the runtime paths rely on: the retrieval query's HNSW
  * cosine index (9.3), the re-ingest ordinal uniqueness (9.2), the DDL-fixed
  * embedding dimension CHECK, and the delete semantics (cascade vs `set null` —
- * an audit record must survive its job's deletion, R5.5).
+ * an audit record must survive its job's deletion).
  */
 describe("DDL drift guard (indexes / FKs / CHECK)", () => {
 	test("document: source is unique (idempotent re-ingest is a DB constraint)", () => {
@@ -244,7 +244,7 @@ describe("DDL drift guard (indexes / FKs / CHECK)", () => {
 		expect(pkColumns?.sort()).toEqual(["job_id", "step_id"].sort());
 	});
 
-	test("audit_log: FK is `set null` so the compliance record survives job deletion (R5.5)", () => {
+	test("audit_log: FK is `set null` so the compliance record survives job deletion", () => {
 		const config = getTableConfig(auditLog);
 		expect(config.foreignKeys[0]?.onDelete).toBe("set null");
 		expect(getTableConfig(config.foreignKeys[0]?.reference().foreignTable ?? document).name).toBe(

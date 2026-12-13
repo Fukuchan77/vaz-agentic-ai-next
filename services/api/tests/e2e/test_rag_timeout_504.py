@@ -32,7 +32,7 @@ async def test_rag_query_timeout_returns_504(auth_headers: dict[str, str]) -> No
     Builds the app through `create_app(settings=..., model=...)` rather than
     importing the module-level singleton, so `app.state` is populated by a
     real lifespan (the singleton's state is otherwise never initialized when
-    mutated directly - see plan.md L1.4).
+    mutated directly).
     """
     # Configure very short workflow timeout (5 seconds minimum per Settings validation)
     settings = build_test_settings(
@@ -88,7 +88,7 @@ async def test_rag_query_timeout_returns_504(auth_headers: dict[str, str]) -> No
     )
 
     # Verify error message indicates timeout (unified flat error envelope,
-    # Req 8.1, 8.4 - no nested 'detail' key)
+    # - no nested 'detail' key)
     response_data = response.json()
     assert "detail" not in response_data
     assert response_data["code"] == "WORKFLOW_TIMEOUT"

@@ -23,7 +23,7 @@ WORKDIR /app
 COPY pyproject.toml uv.lock ./
 
 # Install dependencies (frozen lockfile, no dev dependencies)
-# Requirement 9.1: Multi-stage build with uv sync --frozen --no-dev
+# Multi-stage build with uv sync --frozen --no-dev
 # Build venv at /app/.venv so shebang paths match the runtime stage
 RUN uv sync --frozen --no-dev
 
@@ -31,7 +31,7 @@ RUN uv sync --frozen --no-dev
 # Minimal runtime image with application code
 FROM python:3.14-slim AS runtime
 
-# Requirement 9.3: Create non-root group and user for security (principle of least privilege)
+# Create non-root group and user for security (principle of least privilege)
 RUN addgroup --system app && adduser --system --no-create-home --ingroup app app
 
 # Set working directory
@@ -43,7 +43,7 @@ COPY --from=builder /app/.venv ./.venv
 # Copy application code
 COPY app/ ./app/
 
-# Requirement 9.3: Switch to non-root user
+# Switch to non-root user
 USER app
 
 # Add virtual environment to PATH; disable output buffering for reliable container logs
@@ -51,7 +51,7 @@ ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
 
-# Requirement 11.4: explicit uvicorn proxy-trust list. Uvicorn's Config reads
+# Explicit uvicorn proxy-trust list. Uvicorn's Config reads
 # this env var as the default for forwarded_allow_ips - the address(es) its
 # ProxyHeadersMiddleware trusts to rewrite scope["scheme"] from
 # X-Forwarded-Proto. This pins uvicorn's own implicit default (127.0.0.1)
@@ -70,6 +70,6 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"
 
-# Requirement 9.4: Use exec form for proper SIGTERM handling
-# Requirement 9.5: No secrets in image - all via environment variables at runtime
+# Use exec form for proper SIGTERM handling
+# No secrets in image - all via environment variables at runtime
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

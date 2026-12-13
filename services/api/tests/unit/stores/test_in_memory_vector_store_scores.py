@@ -1,4 +1,4 @@
-"""Unit tests for InMemoryVectorStore.query_with_scores() (citation substrate, Req 3.3/3.8).
+"""Unit tests for InMemoryVectorStore.query_with_scores() (citation substrate).
 
 Split out of test_vector_store.py per `.sdd/steering/file-size-policy.md`.
 """
@@ -11,7 +11,7 @@ from app.stores.vector_store import VectorStore
 
 
 class TestQueryWithScores:
-    """Test query_with_scores() operation (citation substrate, Req 3.3/3.8)."""
+    """Test query_with_scores() operation (citation substrate)."""
 
     def test_protocol_has_query_with_scores_method(self) -> None:
         """VectorStore Protocol defines query_with_scores method."""

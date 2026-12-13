@@ -34,7 +34,7 @@ from tests.conftest import build_test_settings
 def _make_mock_request() -> Request:
     """Build a real `Request` with `app.state.settings`/`llm_model` populated.
 
-    `get_rag_workflow` reads both from `app.state` (Req 3.3) - a bare
+    `get_rag_workflow` reads both from `app.state` - a bare
     `Mock()` request would auto-vivify both as `Mock` objects instead of
     raising the 503 this dependency now raises for a genuinely absent
     singleton, and passing a `Mock` through as `llm_model` breaks

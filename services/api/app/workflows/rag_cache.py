@@ -38,10 +38,10 @@ class ResultCacheMixin:
     def _generate_cache_key(self, query: str, max_retries: int) -> str:
         """Generate cache key from query, max_retries, and the store's content version.
 
-        The store's `generation` (Req 2.1/2.2) is included so an ingest - which
+        The store's `generation` is included so an ingest - which
         advances it - makes every pre-ingest entry miss on the next identical
         query, without disturbing a request already in flight under the
-        pre-ingest key (Req 2.3): `run()` derives one key and reuses it for
+        pre-ingest key: `run()` derives one key and reuses it for
         both `_cache` and `_pending_futures`, so a generation bump separates
         the two generations' keys automatically.
 

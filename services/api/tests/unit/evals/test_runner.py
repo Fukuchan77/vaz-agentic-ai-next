@@ -1,4 +1,4 @@
-"""Tests for the offline golden-set runner (Task 13.2, Req 6.5).
+"""Tests for the offline golden-set runner.
 
 Hermetic: the agent-under-test and judge are both injected fakes, so these
 tests never reach a real model or the network (the unit tier's autouse
@@ -37,7 +37,7 @@ def _write_golden_file(directory: Path, name: str, cases: list[dict[str, str]]) 
 
 
 class TestLoadGoldenCases:
-    """Req 6.5: golden cases are loaded from `evals/golden/*.json`."""
+    """Golden cases are loaded from `evals/golden/*.json`."""
 
     def test_loads_all_cases_from_all_files(self, tmp_path: Path) -> None:
         """Every case across every JSON file in the directory is loaded."""
@@ -62,12 +62,12 @@ class TestLoadGoldenCases:
         assert load_golden_cases(tmp_path) == []
 
     def test_default_golden_directory_has_at_least_one_case(self) -> None:
-        """The shipped `evals/golden/` dataset is non-empty (Req 6.5)."""
+        """The shipped `evals/golden/` dataset is non-empty."""
         assert len(load_golden_cases()) > 0
 
 
 class TestRunEvals:
-    """Req 6.1/6.4/6.5: run every case through the agent under test and grade it."""
+    """Run every case through the agent under test and grade it."""
 
     @pytest.mark.asyncio
     async def test_runs_every_case_and_aggregates_scores(self) -> None:
@@ -114,7 +114,7 @@ class TestRunEvals:
 
 
 class TestEvalReportPassed:
-    """Req 6.5 (pre-push gate): the report's pass/fail verdict."""
+    """(pre-push gate): the report's pass/fail verdict."""
 
     def test_passes_when_both_aggregates_meet_the_threshold(self) -> None:
         """Aggregates at or above the minimum passing score pass."""
@@ -133,7 +133,7 @@ class TestEvalReportPassed:
 
 
 class TestBuildJudgeModel:
-    """Req 6.4: the judge model must be independent of the agent-under-test's model.
+    """The judge model must be independent of the agent-under-test's model.
 
     Otherwise the judge grades with itself, defeating self-evaluation-bias mitigation.
     """

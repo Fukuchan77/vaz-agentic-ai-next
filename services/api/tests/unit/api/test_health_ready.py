@@ -1,11 +1,11 @@
-"""Unit tests for the readiness health check endpoint (Req 13.1, 13.2).
+"""Unit tests for the readiness health check endpoint.
 
 `/health/ready` performs live connectivity probes against every store or
 provider currently selected by configuration: the Redis session store (only
 when enabled), the active vector store backend, and the LLM provider.
 In-memory backends have no external dependency to probe and are reported as
 "skipped" rather than "healthy" (mirrors the startup dry-run's own
-skip-in-memory convention, Task 3). Any "unreachable" probe returns 503.
+skip-in-memory convention). Any "unreachable" probe returns 503.
 
 Redis/Ollama connectivity is mocked at their client boundaries (matching
 `tests/unit/stores/test_factory.py`'s conventions) so these tests remain
@@ -102,7 +102,7 @@ async def test_readiness_check_response_structure() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Redis session store probe (Req 13.1: "Redis only when the Redis session
+# Redis session store probe (: "Redis only when the Redis session
 # store is enabled")
 # ---------------------------------------------------------------------------
 
@@ -152,7 +152,7 @@ async def test_readiness_check_redis_session_store_unreachable_returns_503() -> 
 
 
 # ---------------------------------------------------------------------------
-# Vector store probe (Req 13.1: "the active vector store backend")
+# Vector store probe (: "the active vector store backend")
 # ---------------------------------------------------------------------------
 
 
@@ -205,7 +205,7 @@ async def test_readiness_check_ollama_vector_store_unreachable_returns_503() -> 
 
 
 # ---------------------------------------------------------------------------
-# LLM provider probe (Req 13.1: "the LLM provider")
+# LLM provider probe (: "the LLM provider")
 # ---------------------------------------------------------------------------
 
 
@@ -241,7 +241,7 @@ async def test_readiness_check_llm_provider_unreachable_returns_503() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Multiple simultaneous failures (Req 13.2: identify the failed dependency)
+# Multiple simultaneous failures (: identify the failed dependency)
 # ---------------------------------------------------------------------------
 
 

@@ -86,7 +86,7 @@ class TestRAGEndpoints:
         assert len(data["answer"]) > 0, "Answer should be non-empty"
         assert data["search_count"] >= 1, "Should have performed at least one search"
 
-        # Assert: Citations should be surfaced (Req 3.3/6.4) referencing retrieved hits
+        # Assert: Citations should be surfaced referencing retrieved hits
         assert "citations" in data, "Response should have 'citations' field"
         assert len(data["citations"]) >= 1, "Should cite at least one retrieved hit"
         for citation in data["citations"]:

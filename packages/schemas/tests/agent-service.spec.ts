@@ -9,14 +9,14 @@ import {
 
 /**
  * Thin hand-written Zod wrapping `services/agent`'s OpenAPI-generated types
- * (Req 3.3, ADR-B). Pydantic (`services/agent/app/schemas.py`) is the
+ * Pydantic (`services/agent/app/schemas.py`) is the
  * boundary's source of truth; the constraints asserted here (min-length,
  * score range, non-negative token counts) mirror that model 1:1 so a TS
  * consumer (e.g. nightly parsing an eval response) gets the same runtime
  * guarantees. Structural conformance to the generated type is enforced at
  * compile time in `packages/schemas/src/agent-service.ts`; drift between the
  * OpenAPI snapshot, the generated type, and this Zod is caught by the
- * contract-drift test (Task 6.5), not here.
+ * contract-drift test, not here.
  */
 
 describe("tokenUsageSchema", () => {

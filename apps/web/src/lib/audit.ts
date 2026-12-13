@@ -4,7 +4,7 @@ import { createAuditLogStore } from "@vaz/worker/src/stores";
 import { getWebDb } from "./db";
 
 /**
- * `apps/web` audit DB sink (R5.5).
+ * `apps/web` audit DB sink.
  *
  * Supplies the web-path implementation of the `AuditSink` contract
  * (`@vaz/schemas/deps`), against which the worker-path sink
@@ -13,7 +13,7 @@ import { getWebDb } from "./db";
  * this module only persists. Rather than duplicate the row-mapping/insert
  * logic, this reuses `@vaz/worker`'s already-tested `AuditLogStore` port
  * (`createAuditLogStore`) and `createAuditSink` (fail-loud
- * persistence + R4.7-safe failure logging). `apps/web` already
+ * persistence + privacy-safe failure logging). `apps/web` already
  * treats `@vaz/worker` as a reusable engine-side library for exactly this kind
  * of cross-runtime code — `apps/web/src/app/api/jobs/route.ts` and
  * `.../[id]/stream/route.ts` do the same for the durable
@@ -29,7 +29,7 @@ import { getWebDb } from "./db";
 
 /**
  * Build the web-path `AuditSink`. Delegates persistence to `@vaz/worker`'s
- * `createAuditLogStore`/`createAuditSink` (fail-loud; R4.7-safe failure
+ * `createAuditLogStore`/`createAuditSink` (fail-loud; privacy-safe failure
  * logging) over the shared, lazily-built, process-cached Postgres client.
  * Recomposed on every call (cheap, no I/O) so a per-request `deps` (e.g. its
  * `logger`) is always honored, while the expensive Postgres client is built

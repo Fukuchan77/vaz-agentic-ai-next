@@ -43,7 +43,7 @@ def test_create_app_returns_fastapi_instance() -> None:
 def test_create_app_builds_without_environment_variables(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """create_app() with explicit settings must not require env vars (Req 8.1, 8.3).
+    """create_app() with explicit settings must not require env vars.
 
     Tests construct the app via the factory with an explicit Settings instance
     and injected model, so no API_KEY/LLM_MODEL/LLM_API_KEY need to be set.
@@ -60,7 +60,7 @@ def test_create_app_builds_without_environment_variables(
 def test_create_app_does_not_call_get_settings_when_settings_provided(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """create_app() must not call get_settings() when settings is explicitly provided (Req 8.1)."""
+    """create_app() must not call get_settings() when settings is explicitly provided."""
     import app.main as main_module
 
     def _fail_if_called() -> Settings:
@@ -73,7 +73,7 @@ def test_create_app_does_not_call_get_settings_when_settings_provided(
 
 
 def test_create_app_wires_injected_model_into_chat_agent() -> None:
-    """create_app(model=...) must build the chat agent with the injected model (Req 8.2)."""
+    """create_app(model=...) must build the chat agent with the injected model."""
     test_model = TestModel()
     app = create_app(settings=_build_settings(), model=test_model)
 

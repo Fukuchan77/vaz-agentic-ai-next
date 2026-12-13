@@ -3,15 +3,15 @@ import { parseAiEnv } from "@vaz/schemas/env";
 import type { EmbeddingModel } from "ai";
 
 /**
- * Default embedding model ID — Ollama `nomic-embed-text` (768-dim, R2.3).
+ * Default embedding model ID — Ollama `nomic-embed-text` (768-dim).
  *
- * A legitimate hardcoded model literal: `@vaz/config` is the ADR-5 carve-out
+ * A legitimate hardcoded model literal: `@vaz/config` is the carve-out
  * for model IDs (mirrors `DEFAULT_MODEL_ID` in `model-allowlist.ts`). The 768
  * dimension it implies is fixed at DDL time in `@vaz/rag` (`EMBEDDING_DIM`).
  */
 export const DEFAULT_EMBEDDING_MODEL_ID = "nomic-embed-text";
 
-/** Default embedding provider when `AI_EMBEDDING_PROVIDER` is unset (R2.3). */
+/** Default embedding provider when `AI_EMBEDDING_PROVIDER` is unset. */
 export const DEFAULT_EMBEDDING_PROVIDER = "ollama";
 
 /** Treat an empty string as unset so blank env values fall back to defaults. */
@@ -20,17 +20,17 @@ function readEnv(value: string | undefined): string | undefined {
 }
 
 /**
- * Resolve the text-embedding model from environment variables (R2.3).
+ * Resolve the text-embedding model from environment variables.
  *
  * Embeddings default to local Ollama (`nomic-embed-text`) so corpus text never
  * leaves the host unless explicitly reconfigured. Selection is env-driven
- * (NFR-3) and shares the provider layer with `resolveModel` (the same
+ * and shares the provider layer with `resolveModel` (the same
  * `@ai-sdk/openai-compatible` Ollama endpoint). The returned model is consumed
  * via AI SDK `embedMany` at ingest/retrieve time (`@vaz/rag`); construction is
  * lazy (no network here).
  *
  * The formal Zod validation of the embedding env vars lives in `@vaz/schemas`
- * (`aiEnvSchema`, R2.3) and runs here via `parseAiEnv` below: an
+ * (`aiEnvSchema`) and runs here via `parseAiEnv` below: an
  * out-of-enum `AI_EMBEDDING_PROVIDER` fails there with a ZodError before the
  * `switch`'s own guard is reached, so that `default` branch is a defensive
  * backstop rather than the primary check. `OLLAMA_BASE_URL` is validated too.

@@ -3,11 +3,11 @@ import { citationSchema } from "./rag";
 import { runMetricsSchema, runUsageSchema } from "./run-metrics";
 
 /**
- * Engine-agnostic workflow contracts (R3.3 typed handoff / R3.6 event union).
+ * Engine-agnostic workflow contracts (typed handoff / event union).
  *
  * Phase 3 expresses multi-agent work as a supervisor that PLANS and DISPATCHES
  * to specialist agents (RAG research / document generation / data processing)
- * rather than free-form agent-to-agent chat (R3.3). Each step's input and
+ * rather than free-form agent-to-agent chat. Each step's input and
  * result is fixed here by a Zod schema so the handoff is typed, not prose.
  *
  * This module lives in `@vaz/schemas`, the dependency-graph leaf, and is
@@ -21,7 +21,7 @@ import { runMetricsSchema, runUsageSchema } from "./run-metrics";
  */
 
 /**
- * The specialist agents a supervisor may dispatch to (R3.3). A closed enum —
+ * The specialist agents a supervisor may dispatch to. A closed enum —
  * the composition is a fixed set of typed steps, not open-ended chat.
  */
 export const specialistKindSchema = z.enum([
@@ -51,7 +51,7 @@ export const MAX_OPERATION_CHARS = 200;
 export const MAX_STEP_CITATIONS = 50;
 
 /**
- * Typed INPUT handed from the supervisor to a specialist (R3.3). Discriminated
+ * Typed INPUT handed from the supervisor to a specialist. Discriminated
  * by `kind` so each specialist's payload is fixed and mutually exclusive.
  *
  * `document-generation.citations` is the cross-step handoff artifact: a prior
@@ -92,12 +92,12 @@ export const generatedDocumentSchema = z.object({
 export type GeneratedDocument = z.infer<typeof generatedDocumentSchema>;
 
 /**
- * Typed RESULT handed back from a specialist to the supervisor (R3.3).
+ * Typed RESULT handed back from a specialist to the supervisor.
  * Discriminated by `kind`, mirroring {@link specialistInputSchema}. A
  * rag-research result carries {@link citationSchema} evidence that a later
  * document-generation step can consume as its `citations` handoff. A
  * document-generation result carries an optional {@link runUsageSchema}
- * `usage` (ADR-E, Req 1.5) — the token cost of its `generateText` call —
+ * `usage` — the token cost of its `generateText` call —
  * which the supervisor sums across steps into the job-level
  * `runMetricsSchema` it attaches to the final `JobEvent` completion. Optional
  * because a caller-supplied specialist override (`options.specialists`) has
@@ -160,7 +160,7 @@ export const jobIdSchema = z.uuid();
 export const MAX_PLAN_STEPS = 20;
 
 /**
- * The supervisor's plan (R3.3): a `goal` plus at least one ordered step. `min(1)`
+ * The supervisor's plan: a `goal` plus at least one ordered step. `min(1)`
  * enforces that a plan actually dispatches — an empty plan is not a plan.
  * `max(MAX_PLAN_STEPS)` bounds how much work one request can buy (T6 / LLM10).
  */
@@ -184,7 +184,7 @@ export type WorkflowStepResult = z.infer<typeof workflowStepResultSchema>;
  * string (not a `Date`): a `JobEvent` is produced in the worker, persisted, and
  * streamed to the browser over SSE as JSON — a serializable wire timestamp
  * round-trips where a `Date` would not, and maps cleanly onto the `timestamptz`
- * column. Producers stamp it from `deps.now().toISOString()` (ADR-3 clock).
+ * column. Producers stamp it from `deps.now().toISOString()` (clock).
  */
 const jobEventBase = {
 	jobId: z.uuid(),
@@ -193,7 +193,7 @@ const jobEventBase = {
 
 /**
  * The typed progress-event discriminated union streamed job → SSE → browser
- * (R3.6). Discriminated by `type`:
+ * Discriminated by `type`:
  *   - `step-start`  — a specialist step began (which step + which specialist).
  *   - `tool-call`   — a tool was invoked within a step.
  *   - `token`       — an incremental output token from a step.
@@ -202,7 +202,7 @@ const jobEventBase = {
  *
  * `completion.stepId`/`result` are optional so the same variant expresses both
  * a single-step completion (with result) and job-level completion.
- * `completion.metrics` (ADR-E, Req 1.5) carries the run's aggregate
+ * `completion.metrics` carries the run's aggregate
  * `runMetricsSchema` (stop reason + token counts + step count) on the
  * job-level completion event; it is optional so existing SSE consumers that
  * predate this field remain wire-backward-compatible.
@@ -246,7 +246,7 @@ export const jobEventSchema = z.discriminatedUnion("type", [
 
 export type JobEvent = z.infer<typeof jobEventSchema>;
 
-/** The event-type discriminants, for exhaustive DB enum / switch checks (R3.6). */
+/** The event-type discriminants, for exhaustive DB enum / switch checks. */
 export const jobEventTypeSchema = z.enum([
 	"step-start",
 	"tool-call",
@@ -258,7 +258,7 @@ export const jobEventTypeSchema = z.enum([
 export type JobEventType = z.infer<typeof jobEventTypeSchema>;
 
 /**
- * Single approval decision wire contract (C-7 / R5.1, R5.2, R9.1, R9.3, R9.4).
+ * Single approval decision wire contract (C-7).
  *
  * `strictObject` guarantees that extra fields (conversation history, usage,
  * model identifiers) are rejected at the edge (D1 proof).
@@ -272,7 +272,7 @@ export const approvalDecisionSchema = z.strictObject({
 export type ApprovalDecision = z.infer<typeof approvalDecisionSchema>;
 
 /**
- * Set form approval decision wire contract (C-7 / R9.3).
+ * Set form approval decision wire contract (C-7).
  *
  * `strictObject` guarantees that root-level extra fields are rejected.
  * `min(1)` guarantees at least one decision is submitted.

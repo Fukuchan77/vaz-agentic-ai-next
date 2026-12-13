@@ -26,13 +26,13 @@ _workflow_cache_lock: threading.Lock = threading.Lock()
 def get_rag_workflow(req: Request) -> CorrectiveRAGWorkflow:
     """Return a cached CorrectiveRAGWorkflow instance for the given request.
 
-    Reads `settings` and `llm_model` from `req.app.state` (Req 3.3) instead
+    Reads `settings` and `llm_model` from `req.app.state` instead
     of process-global `get_settings()` and a model cache keyed on model name
-    and base URL (removed - Req 3.7). `app.state.llm_model` is the single
+    and base URL (removed -). `app.state.llm_model` is the single
     model instance `app/lifespan.py` resolves once per application and
-    shares with the chat agent (Req 3.1, 3.2), so this dependency and the
+    shares with the chat agent, so this dependency and the
     chat agent share exactly one model. Neither singleton falls back to a
-    process-global default when absent (Req 3.4) - a fallback would hide the
+    process-global default when absent - a fallback would hide the
     exact bug this dependency used to have.
 
     Caches workflow instances using WeakKeyDictionary keyed by vector_store object.
@@ -57,7 +57,7 @@ def get_rag_workflow(req: Request) -> CorrectiveRAGWorkflow:
 
     Raises:
         HTTPException: 503 with `code="DEPENDENCY_NOT_INITIALIZED"` when
-            `app.state.settings` or `app.state.llm_model` is absent (Req 3.4).
+            `app.state.settings` or `app.state.llm_model` is absent.
     """
     vector_store = req.app.state.vector_store
 

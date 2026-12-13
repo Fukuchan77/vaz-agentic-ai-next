@@ -2,7 +2,7 @@ import { POST } from "@/app/api/chat/route";
 
 /**
  * Unit coverage for the `/api/chat` route's error handling and auth wiring
- * (R5.1). The agent core and `@/lib/auth` are mocked so we exercise
+ * The agent core and `@/lib/auth` are mocked so we exercise
  * the HTTP adapter in isolation (no model / no network / no real NextAuth):
  * a stream-construction failure must surface as a 500 JSON body rather than an
  * unhandled rejection, symmetric with the 400s the route already returns; and
@@ -70,7 +70,7 @@ test("returns 500 (not an unhandled throw) when the agent fails to start streami
 	errorSpy.mockRestore();
 });
 
-test("wires the authenticated session's runtimeContext into the agent's deps (R5.1)", async () => {
+test("wires the authenticated session's runtimeContext into the agent's deps", async () => {
 	const session = { user: { id: "user_123", role: "admin" } };
 	authMock.mockResolvedValue(session);
 	toRuntimeContextMock.mockReturnValue({ userId: "user_123", role: "admin" });
@@ -86,7 +86,7 @@ test("wires the authenticated session's runtimeContext into the agent's deps (R5
 	errorSpy.mockRestore();
 });
 
-test("wires a null userId/role into deps.runtimeContext when unauthenticated (R5.1)", async () => {
+test("wires a null userId/role into deps.runtimeContext when unauthenticated", async () => {
 	const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 	createChatAgent.mockReturnValue({ stream: () => Promise.reject(new Error("boom")) });
 

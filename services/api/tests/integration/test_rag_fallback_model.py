@@ -1,9 +1,9 @@
 """Integration test: RAG queries fail over across a `FallbackModel` chain.
 
-Task 5.12, Req 3.5, 3.10. Named after `test_lifespan_llm_fallback.py`'s
+Named after `test_lifespan_llm_fallback.py`'s
 lifespan-level fallback coverage; this test exercises the RAG path's own
 fallback behaviour, which required `app.state.llm_model` to reach
-`get_rag_workflow` at all (Req 3.1-3.3) - before that fix `/v1/rag/query`
+`get_rag_workflow` at all - before that fix `/v1/rag/query`
 always built a single model with no failover regardless of what chain
 `app.state.llm_model` held.
 """
@@ -26,10 +26,10 @@ from tests.conftest import build_test_settings
 async def test_rag_query_succeeds_when_primary_model_always_fails() -> None:
     """A RAG query must succeed via the fallback member when the primary always fails.
 
-    Always raises a failover-eligible `ModelHTTPError` (Req 3.5), and the
+    Always raises a failover-eligible `ModelHTTPError`, and the
     structured `RelevanceVerdict` output must validate under that fallback
-    member (Req 3.10) - confirming `FallbackModel.profile` is never touched
-    on the RAG path (Req 3.6), since that call would raise.
+    member - confirming `FallbackModel.profile` is never touched
+    on the RAG path, since that call would raise.
     """
     primary_call_count = 0
 

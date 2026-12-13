@@ -225,7 +225,7 @@ class TestSaveHistory:
 
     @pytest.mark.asyncio
     async def test_save_history_max_messages_limit(self) -> None:
-        """save_history() trims to max_messages instead of raising when exceeded (Req 3.3, 3.4)."""
+        """save_history() trims to max_messages instead of raising when exceeded."""
         store = InMemorySessionStore(max_messages=5)
         messages = [ModelRequest(parts=[UserPromptPart(content=f"Msg {i}")]) for i in range(6)]
         await store.save_history("session-1", messages)

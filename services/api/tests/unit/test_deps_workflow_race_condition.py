@@ -50,7 +50,7 @@ class MockVectorStore:
 async def test_mock_vector_store_exposes_real_generation_and_scored_query() -> None:
     """Guard against a hand-written double missing generation/query_with_scores.
 
-    Task 3.2: the generation-keyed RAG cache (task 3.4) reads store.generation
+    The generation-keyed RAG cache (task 3.4) reads store.generation
     and calls query_with_scores() on every store CorrectiveRAGWorkflow.run()
     receives. A hand-written double missing either would leak an
     AttributeError-shaped gap into that path instead of a real int.
@@ -64,7 +64,7 @@ async def test_mock_vector_store_exposes_real_generation_and_scored_query() -> N
 def mock_app() -> FastAPI:
     """Create a FastAPI app with a mock vector store, settings, and llm_model.
 
-    `get_rag_workflow` reads all three from `app.state` (Req 3.3).
+    `get_rag_workflow` reads all three from `app.state`.
     """
     app = FastAPI()
     app.state.vector_store = MockVectorStore()

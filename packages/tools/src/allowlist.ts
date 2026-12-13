@@ -1,7 +1,7 @@
 /**
- * Recipient allow-list enforcement for external-send tools (R5.4).
+ * Recipient allow-list enforcement for external-send tools.
  *
- * A prompt-injected or otherwise externally-driven turn (R5.2/5.3) may still
+ * A prompt-injected or otherwise externally-driven turn may still
  * reach a destructive tool's `execute` — HITL approval is a
  * parallel control, not a substitute (Rule of Two): an approver reviewing a
  * suspended run is not guaranteed to notice an unexpected destination. This
@@ -46,7 +46,7 @@ export function isAllowedRecipient(
 }
 
 /**
- * Enforces the allow-list (R5.4): throws {@link RecipientNotAllowedError} when
+ * Enforces the allow-list: throws {@link RecipientNotAllowedError} when
  * `recipient` is not on `allowlist`, otherwise returns without effect.
  * Callers must run this before the delivery transport so a disallowed
  * destination never sends.

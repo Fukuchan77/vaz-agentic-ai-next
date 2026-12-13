@@ -1,4 +1,4 @@
-"""Concurrency-safety regression tests for InMemoryVectorStore (Req 6, task 11.2).
+"""Concurrency-safety regression tests for InMemoryVectorStore (task 11.2).
 
 Boundary correction for task 11.1:
 11.1's own boundary is implementation-only (`app/stores/vector_store/in_memory.py`,
@@ -9,7 +9,7 @@ recorded for tasks 8.1/8.2 and 10.3/10.4. Both 11.1 and 11.2 close together.
 lands, nothing in this module's own coroutines ever suspends, so a real OS-level
 race between a query's scoring thread and a concurrent `add_documents()` mutation
 cannot occur at all pre-fix — the tearing window is only *reachable* once the
-offload exists (plan.md L4.4). Rather than relying on GIL-timing luck to
+offload exists. Rather than relying on GIL-timing luck to
 occasionally reproduce a race, `test_query_snapshot_isolated_from_concurrent_ingest`
 deterministically controls the interleaving by intercepting the process-wide
 `asyncio.to_thread` call: it pauses the query exactly after the point where an
@@ -18,7 +18,7 @@ ingest that evicts the snapshotted documents, then resumes scoring. This both
 proves the offload exists (`assert not query_task.done()` after a bare yield —
 false pre-fix, since unfixed `query()` has no await point and runs to
 completion synchronously) and proves the snapshot is isolated from the
-concurrent mutation (Req 6.2, 6.3, 6.5, 6.6).
+concurrent mutation.
 """
 
 import asyncio
@@ -60,7 +60,7 @@ async def test_query_snapshot_isolated_from_concurrent_ingest(monkeypatch) -> No
     # by the time control returns here it has already run to completion.
     assert not query_task.done(), (
         "query() completed without ever yielding to the event loop -- "
-        "scoring is not offloaded off the event loop (Req 6.1)"
+        "scoring is not offloaded off the event loop"
     )
 
     # Concurrent ingest: exceeds max_documents=3, evicting every document the
@@ -81,7 +81,7 @@ async def test_query_snapshot_isolated_from_concurrent_ingest(monkeypatch) -> No
 async def test_repeated_interleaved_queries_and_ingests_never_tear_or_error() -> None:
     """Many real-concurrency rounds of interleaved query + ingest stay consistent.
 
-    Covers Req 6.7's regression requirement directly: repeated queries
+    Covers regression requirement directly: repeated queries
     interleaved with concurrent ingests must never raise (6.5), must never
     report a torn document set (6.3), and must keep memory accounting
     consistent with what is actually stored (6.4).
@@ -118,7 +118,7 @@ async def test_repeated_interleaved_queries_and_ingests_never_tear_or_error() ->
 
 @pytest.mark.asyncio
 async def test_sequential_ranking_unchanged_after_concurrent_activity() -> None:
-    """Concurrency safety does not alter TF-IDF ranking for sequential use (Req 6.6)."""
+    """Concurrency safety does not alter TF-IDF ranking for sequential use."""
     store = InMemoryVectorStore()
 
     async def ingest(i: int) -> None:

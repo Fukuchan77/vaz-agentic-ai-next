@@ -1,7 +1,7 @@
-"""Offline golden-set runner for the evals harness (Req 6.5).
+"""Offline golden-set runner for the evals harness.
 
 Wired to `mise run evals`, invoked only from the availability-gated
-`pre-push` hook (Req 1.6/1.7) - never from GitHub Actions (Req 1.8), since
+`pre-push` hook - never from GitHub Actions, since
 it makes real LLM calls against both the agent under test and the judge.
 """
 
@@ -40,11 +40,11 @@ GOLDEN_DIR = Path(__file__).parent / "golden"
 """Default directory `load_golden_cases()` reads `*.json` files from."""
 
 _MIN_PASSING_SCORE = 3.0
-"""An axis aggregate below this fails the run (and blocks the push, Req 1.6)."""
+"""An axis aggregate below this fails the run (and blocks the push)."""
 
 
 class GoldenCase(BaseModel):
-    """One golden-set input and its expected outcome (Req 6.5).
+    """One golden-set input and its expected outcome.
 
     Attributes:
         id: Stable identifier for this case, used to report results.
@@ -82,7 +82,7 @@ class CaseResult(BaseModel):
 
 
 class EvalReport(BaseModel):
-    """The full result of one offline evals run (Req 6.5)."""
+    """The full result of one offline evals run."""
 
     results: list[CaseResult]
     outcome_aggregate: float | None
@@ -106,7 +106,7 @@ AgentRunner = Callable[[GoldenCase], Awaitable[str]]
 
 
 def load_golden_cases(golden_dir: Path = GOLDEN_DIR) -> list[GoldenCase]:
-    """Load every golden case from the `*.json` files under `golden_dir` (Req 6.5).
+    """Load every golden case from the `*.json` files under `golden_dir`.
 
     Args:
         golden_dir: Directory containing golden-set JSON files, each a JSON
@@ -127,12 +127,12 @@ async def run_evals(
     agent_runner: AgentRunner,
     judge: Judge[GoldenCase],
 ) -> EvalReport:
-    """Run every case through the agent under test and grade it (Req 6.1, 6.5).
+    """Run every case through the agent under test and grade it.
 
     Args:
         cases: The golden cases to run.
         agent_runner: Produces the agent-under-test's output for one case.
-        judge: The independent judge grading each case's output (Req 6.4).
+        judge: The independent judge grading each case's output.
 
     Returns:
         An eval report with per-case results and both axis aggregates.
@@ -160,7 +160,7 @@ async def run_evals(
 
 
 def _log_report(report: EvalReport) -> None:
-    """Log a per-case and aggregate summary of `report` (Req 6.5)."""
+    """Log a per-case and aggregate summary of `report`."""
     for result in report.results:
         logger.info(
             "[%s] outcome=%s behavior=%s",
@@ -192,7 +192,7 @@ def _build_judge_model(settings: Settings) -> Model:
     Args:
         settings: Application settings; `judge_model` selects the judge's
             model, mirroring how `build_fallback_model()` builds each
-            fallback via `model_copy()` (Req 6.4).
+            fallback via `model_copy()`.
 
     Returns:
         Model: The judge's model - a distinct one when `judge_model` is set,
@@ -252,7 +252,7 @@ async def _run_against_live_agent() -> EvalReport:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Entry point for `mise run evals` (Req 6.5).
+    """Entry point for `mise run evals`.
 
     Args:
         argv: Command-line arguments, or `None` to read `sys.argv` (the
@@ -263,7 +263,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     Returns:
         `0` when every graded axis meets the minimum passing score, `1`
         otherwise - the process exit code the pre-push hook blocks on
-        (Req 1.6).
+
     """
     parser = argparse.ArgumentParser(description="Offline golden-set evals runner.")
     parser.add_argument(

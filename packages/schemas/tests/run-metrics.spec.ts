@@ -6,7 +6,7 @@ import {
 } from "@vaz/schemas/run-metrics";
 
 /**
- * Closed stop-reason vocabulary + run-metrics aggregate (ADR-A/E, Req 1.4/1.5).
+ * Closed stop-reason vocabulary + run-metrics aggregate.
  * `deriveStopReason` (packages/agents) produces the enum; nightly/audit/JobEvent
  * consumers rely on this being closed and the token fields being non-negative.
  */

@@ -14,7 +14,7 @@ import {
 } from "../src/main";
 
 /**
- * checkpoint interrupt→resume (R3.5) + restart-crossing completion (R3.7).
+ * checkpoint interrupt→resume + restart-crossing completion.
  *
  * The durability itself is the engine's (Inngest `step.run` memoization +
  * `step.waitForEvent` suspend). What the worker OWNS — and what these tests
@@ -111,7 +111,7 @@ function req(plan: SupervisorPlan = oneStep()): JobRequest {
 	return { jobId: JOB_ID, userId: "user-1", plan };
 }
 
-describe("R3.7 — restart-crossing completion via checkpoint replay", () => {
+describe("restart-crossing completion via checkpoint replay", () => {
 	test("a completed step is not re-executed on restart; the job completes", async () => {
 		const { runner, execCount, cache } = memoizingRunner();
 		let step2Attempts = 0;
@@ -140,7 +140,7 @@ describe("R3.7 — restart-crossing completion via checkpoint replay", () => {
 	});
 });
 
-describe("R3.5 — approval suspend before a destructive step", () => {
+describe("approval suspend before a destructive step", () => {
 	test("approval is awaited before a flagged step; approve lets the step run", async () => {
 		const gate: ApprovalGate = vi.fn(async () => ({ approved: true }));
 		const specialist = vi.fn(async () => ({ kind: "data-processing" as const, result: "ok" }));
@@ -201,7 +201,7 @@ describe("R3.5 — approval suspend before a destructive step", () => {
 	});
 });
 
-describe("R3.4 — requiresApprovalForKind (kind-aware gating, resolved per-request against the plan)", () => {
+describe("requiresApprovalForKind (kind-aware gating, resolved per-request against the plan)", () => {
 	test("flags a step by its specialist kind, resolved from the request's own plan", async () => {
 		const gate: ApprovalGate = vi.fn(async () => ({ approved: true }));
 		const specialist = vi.fn(async () => ({ kind: "data-processing" as const, result: "ok" }));
@@ -240,7 +240,7 @@ describe("R3.4 — requiresApprovalForKind (kind-aware gating, resolved per-requ
 	});
 });
 
-describe("R3.5 + R3.7 — a granted approval is checkpointed; resume does not re-prompt", () => {
+describe("a granted approval is checkpointed; resume does not re-prompt", () => {
 	test("re-dispatch after a crash replays the approval decision (gate not re-invoked)", async () => {
 		const { runner } = memoizingRunner();
 		const { gate, calls } = memoizingGate(async () => ({ approved: true }));
@@ -277,7 +277,7 @@ describe("R3.5 + R3.7 — a granted approval is checkpointed; resume does not re
 	});
 });
 
-describe("R3.4 — an approval's edited arguments are applied to the step that runs", () => {
+describe("an approval's edited arguments are applied to the step that runs", () => {
 	test("approving with args merges them into the specialist's task before it runs", async () => {
 		const received: unknown[] = [];
 		const specialists = {
@@ -327,7 +327,7 @@ describe("R3.4 — an approval's edited arguments are applied to the step that r
 	});
 });
 
-describe("web → engine approval resume signal (R3.5)", () => {
+describe("web → engine approval resume signal", () => {
 	test("submitApproval fires the approval event with the decision signal", async () => {
 		const sent: Array<{ name: string; data: unknown; id?: string }> = [];
 		const engine: DurableEngine = {
@@ -341,7 +341,7 @@ describe("web → engine approval resume signal (R3.5)", () => {
 			{
 				name: APPROVAL_EVENT,
 				data: { jobId: JOB_ID, stepId: SID1, approved: true, args: { x: 1 } },
-				// Idempotency key: "<jobId>:<stepId>" (C-11 / R6.1 — symmetric with submitJob)
+				// Idempotency key: "<jobId>:<stepId>" (C-11 / — symmetric with submitJob)
 				id: `${JOB_ID}:${SID1}`,
 			},
 		]);

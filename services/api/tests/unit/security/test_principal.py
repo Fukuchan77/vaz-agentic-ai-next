@@ -1,4 +1,4 @@
-"""Unit tests for Principal derivation (Req 11.1)."""
+"""Unit tests for Principal derivation."""
 
 from app.security.principal import Principal
 from app.security.principal import derive_principal_id

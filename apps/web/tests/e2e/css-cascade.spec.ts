@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * UI-4 cascade layer contract (plan.md §Cascade layer contract):
+ * UI-4 cascade layer contract:
  *
  * After Carbon retirement (§4), there must be no `carbon` CSSLayerBlockRule.
  * Tailwind preflight must be active (base layer rules present), and the
@@ -109,7 +109,7 @@ test.describe("CSS cascade layer contract (UI-4) — Carbon retired, preflight a
 
 test.describe("CSS cascade layer contract (UI-1) — behaviour", () => {
 	/**
-	 * Non-vacuous behaviour assertion (plan.md §Cascade layer contract):
+	 * Non-vacuous behaviour assertion:
 	 * shadcn primitives use Tailwind utility classes (p-*, border, rounded-*).
 	 * These must produce non-zero computed values.
 	 *

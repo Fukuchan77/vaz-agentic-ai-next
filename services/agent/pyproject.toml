@@ -55,5 +55,5 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.flake8-bugbear]
 # FastAPI's DI pattern calls Depends()/Query()/etc. in argument defaults by
-# design; B008 would otherwise flag every route parameter (Req 2.2).
+# design; B008 would otherwise flag every route parameter.
 extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Path", "fastapi.Body"]

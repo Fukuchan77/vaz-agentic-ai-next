@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
  * Includes both legacy AI SDK v5/v6 states ("call", "partial-call", "result") and
  * AI SDK v7 states ("input-streaming", "input-available", "output-available",
  * "output-error", "output-denied", "approval-responded") for forwards compatibility
- * with the MessageItem adapter (task 3.2 / DES-1.6).
+ * with the MessageItem adapter (task 3.2).
  */
 export type ToolExecutionState =
 	| "call"
@@ -31,7 +31,7 @@ export interface ToolExecutionProps {
 	/** Current execution state from the AI SDK tool part. */
 	state: ToolExecutionState;
 	/** Stringified output (result). Rendered inside a `.toolOutput` element
-	 * for E2E locator compatibility (plan.md Agent UI component contract). */
+	 * for E2E locator compatibility. */
 	output?: string;
 	/** Error message to display. */
 	errorText?: string;
@@ -42,11 +42,11 @@ export interface ToolExecutionProps {
 }
 
 /**
- * ToolExecution — pure presentation component (DES-1.3).
+ * ToolExecution — pure presentation component.
  *
  * Renders AI SDK tool call/result/error/approval states without executing tools
  * or performing any transport. Maintains the `toolOutput` CSS class hook for E2E
- * locator compatibility (plan.md §Agent UI component contract).
+ * locator compatibility.
  *
  * Owns: tool state badge, result container, toolOutput compatibility hook,
  *       safe empty/error states.

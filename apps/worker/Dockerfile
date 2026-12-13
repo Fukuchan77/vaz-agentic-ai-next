@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-# apps/worker (@vaz/worker) — long-running Node 26 durable worker container (R3.1).
+# apps/worker (@vaz/worker) — long-running Node 26 durable worker container.
 #
 # Multi-stage: the `build` stage installs the whole pnpm workspace and uses
 # `pnpm deploy` to emit a self-contained, pruned deployment of just @vaz/worker
@@ -13,7 +13,7 @@
 # NOTE: `docker build` of this image was measured on Node 24 and Node 26. It is authored against the pnpm-deploy
 # and Inngest Connect self-hosting references (docs/adr/0005-durable-workflow-engine.md
 # §7/§9) and validated structurally via `docker compose config`. A live run that connects
-# to Inngest Connect and crosses a restart is not yet exercised (durable E2E, Task 15).
+# to Inngest Connect and crosses a restart is not yet exercised (durable E2E).
 
 ARG NODE_VERSION=26
 # Must equal the `packageManager` version in the root package.json: this stage runs
@@ -59,5 +59,5 @@ USER node
 # The worker connects OUTBOUND to the Inngest Connect gateway (engine:8289) and
 # exposes no inbound port. The loader permits source-only @vaz/* packages in
 # pnpm's deployed node_modules layout; start.ts then builds the Postgres/Redis
-# stores + Inngest engine and connects via the Connect gateway (Task 13.9).
+# stores + Inngest engine and connects via the Connect gateway.
 CMD ["node", "--import", "./register-typescript-loader.mjs", "src/start.ts"]

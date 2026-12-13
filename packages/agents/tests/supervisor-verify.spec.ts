@@ -11,13 +11,13 @@ import {
 
 /**
  * Unit tests for the supervisor's optional doc-gen verification step
- * (Doer-Verifier, RV-7 / Req 5.5-5.7). Pins the three behaviors task 11.1
+ * (Doer-Verifier, RV-7). Pins the three behaviors task 11.1
  * requires:
  *   (a) unset `verifyDocument` → existing behavior is byte-for-byte unchanged.
  *   (b) a configured `llmVerify` receives ONLY `{ document, acceptanceCriteria }`
  *       — never the doer's conversation history.
  *   (c) a verification failure emits a `JobEvent` using the closed vocabulary
- *       established by Req 1.4/1.5 (`RunStopReason`'s `"error"`), not a
+ *       established (`RunStopReason`'s `"error"`), not a
  *       bespoke ad-hoc string.
  */
 
@@ -55,7 +55,7 @@ const passingSpecialists = (
 	}),
 });
 
-describe("supervisor doc-gen verification — unset (Req 5.5 default unchanged)", () => {
+describe("supervisor doc-gen verification — unset (default unchanged)", () => {
 	test("does not call a would-be verifier or alter events when `verifyDocument` is omitted", async () => {
 		const events: JobEvent[] = [];
 		const plan: SupervisorPlan = {
@@ -79,7 +79,7 @@ describe("supervisor doc-gen verification — unset (Req 5.5 default unchanged)"
 	});
 });
 
-describe("supervisor doc-gen verification — llmVerify input shape (Req 5.6)", () => {
+describe("supervisor doc-gen verification — llmVerify input shape", () => {
 	test("receives only { document, acceptanceCriteria } — no citations, jobId, or other context", async () => {
 		let received: DocumentVerificationInput | undefined;
 		const plan: SupervisorPlan = {
@@ -146,7 +146,7 @@ describe("supervisor doc-gen verification — llmVerify input shape (Req 5.6)", 
 	});
 });
 
-describe("supervisor doc-gen verification — failure emits closed-vocabulary JobEvent (Req 5.7)", () => {
+describe("supervisor doc-gen verification — failure emits closed-vocabulary JobEvent", () => {
 	test('a rejected llmVerify verdict emits an `error` JobEvent whose code is RunStopReason\'s "error", and rejects', async () => {
 		const events: JobEvent[] = [];
 		const plan: SupervisorPlan = {
@@ -173,7 +173,7 @@ describe("supervisor doc-gen verification — failure emits closed-vocabulary Jo
 			type: "error",
 			stepId: S1,
 			jobId: JOB,
-			code: "error", // RunStopReason's closed vocabulary (Req 1.4), not an ad-hoc string
+			code: "error", // RunStopReason's closed vocabulary, not an ad-hoc string
 		});
 		expect(errEvent?.type === "error" && errEvent.message).toContain("hallucinated claim");
 		// A failed verification never publishes that step's completion.
@@ -203,7 +203,7 @@ describe("supervisor doc-gen verification — failure emits closed-vocabulary Jo
 	});
 });
 
-describe("checkDocumentMechanically (Req 5.5 — citation-reference existence + format conformance)", () => {
+describe("checkDocumentMechanically (citation-reference existence + format conformance)", () => {
 	test("fails on empty content", () => {
 		expect(
 			checkDocumentMechanically({ title: "t", format: "markdown", content: "  " }, []),

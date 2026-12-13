@@ -1,4 +1,4 @@
-"""Authenticated principal derivation (Req 11.1).
+"""Authenticated principal derivation.
 
 `Principal.id` is derived from the API key that authenticated the request,
 not stored or looked up, so introducing it requires no new store schema.

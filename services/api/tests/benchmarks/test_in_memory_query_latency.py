@@ -1,7 +1,7 @@
 """Benchmark: contiguous event-loop-blocking time of `InMemoryVectorStore.query()`.
 
 Task 11.1 offloaded TF-IDF scoring to a worker thread via `asyncio.to_thread`
-so the event loop stays responsive during scoring, per plan.md L4.4's NFR:
+so the event loop stays responsive during scoring:
 "no more than 50ms of contiguous synchronous work at the 1000-document
 limit". The offload satisfies that NFR by construction only if nothing else
 in `query()`'s path blocks for longer than the budget -- this measures that
@@ -33,7 +33,7 @@ import pytest
 from app.stores.vector_store import InMemoryVectorStore
 
 
-# NFR budget from plan.md L4.4: no more than 50ms of contiguous synchronous
+# Latency budget: no more than 50ms of contiguous synchronous
 # work at the 1000-document limit.
 MAX_CONTIGUOUS_BLOCK_SECONDS = 0.050
 
@@ -98,7 +98,7 @@ async def test_query_contiguous_sync_work_at_document_limit_under_budget() -> No
     assert max_gap < MAX_CONTIGUOUS_BLOCK_SECONDS, (
         f"query() blocked the event loop for {max_gap * 1000:.3f}ms at the "
         f"{DOCUMENT_LIMIT}-document limit, exceeding the "
-        f"{MAX_CONTIGUOUS_BLOCK_SECONDS * 1000:.0f}ms budget (plan.md L4.4, Req 6.1)"
+        f"{MAX_CONTIGUOUS_BLOCK_SECONDS * 1000:.0f}ms budget"
     )
 
 
@@ -127,5 +127,5 @@ async def test_query_contiguous_sync_work_with_warm_idf_cache_under_budget() -> 
     assert max_gap < MAX_CONTIGUOUS_BLOCK_SECONDS, (
         f"query() blocked the event loop for {max_gap * 1000:.3f}ms with a warm "
         f"IDF cache at the {DOCUMENT_LIMIT}-document limit, exceeding the "
-        f"{MAX_CONTIGUOUS_BLOCK_SECONDS * 1000:.0f}ms budget (plan.md L4.4, Req 6.1)"
+        f"{MAX_CONTIGUOUS_BLOCK_SECONDS * 1000:.0f}ms budget"
     )

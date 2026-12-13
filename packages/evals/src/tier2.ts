@@ -6,10 +6,10 @@ import {
 import { agentServiceAuthHeaders } from "@vaz/schemas/agent-service-env";
 
 /**
- * Tier2 faithfulness/relevancy client (Req 5.2): calls `services/agent`'s
+ * Tier2 faithfulness/relevancy client: calls `services/agent`'s
  * `POST /eval/faithfulness` and `POST /eval/relevancy` per golden case and
  * validates each response with the thin Zod wrapper (`@vaz/schemas/agent-service`,
- * Task 6.4) — the same runtime-validation role that wrapper plays for the
+ *) — the same runtime-validation role that wrapper plays for the
  * ingest `/parse` client (`@vaz/rag/ingest#createAgentServiceParser`).
  *
  * `contexts` grounds both axes: what the driven run's answer should be
@@ -23,7 +23,7 @@ import { agentServiceAuthHeaders } from "@vaz/schemas/agent-service-env";
  * nothing to check faithfulness/relevancy against, so it is skipped for
  * tier2 (not sent with an empty `contexts`, which `evalRequestSchema`
  * rejects via `min(1)`) — this is a per-case skip layered under the
- * service-level skip Req 5.2 requires when `services/agent` is unconfigured.
+ * service-level skip requires when `services/agent` is unconfigured.
  */
 
 /** One eval axis's per-case result: score/verdict plus its own token spend. */
@@ -114,7 +114,7 @@ function toAxisScore(response: EvalResponse): Tier2AxisScore {
 }
 
 /**
- * Runs both tier2 axes for one golden case (Req 5.2). Never throws — a
+ * Runs both tier2 axes for one golden case. Never throws — a
  * network error, a non-2xx response, or a schema-invalid response is caught
  * and reported as `{ skipped: true, reason: "request-failed" }` so a tier2
  * hiccup enriches a nightly case with less data rather than failing it
@@ -144,7 +144,7 @@ export async function runTier2Case(
 }
 
 /**
- * Derives `contexts` from a completed run's tool results (Req 5.2) — see the
+ * Derives `contexts` from a completed run's tool results — see the
  * module doc for why this is tool outputs in general, not RAG chunks
  * specifically. Returns `undefined` (not `[]`) when the run made no tool
  * calls, since `evalRequestSchema`'s `contexts` is `min(1)` — the caller
@@ -163,7 +163,7 @@ export function deriveTier2Contexts(
  * Resolves `AGENT_SERVICE_URL` for nightly tier2. Unlike the ingest CLI's
  * `resolveAgentServiceUrl` (`@vaz/rag/ingest`, fail-fast — `--via-parser` is
  * an explicit opt-in), this returns `undefined` on unset/blank rather than
- * throwing: Req 5.2 requires the whole tier2 stage to skip, not fail, when
+ * throwing: requires the whole tier2 stage to skip, not fail, when
  * `services/agent` is not configured.
  */
 export function resolveTier2BaseUrlFromEnv(

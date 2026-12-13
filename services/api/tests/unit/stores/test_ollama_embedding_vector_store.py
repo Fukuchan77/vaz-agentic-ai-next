@@ -320,7 +320,7 @@ async def test_legacy_query_contract_unchanged_after_query_with_scores_added():
     assert results == ["doc one"]
 
 
-# Generation content-version counter (Req 2.1, 2.2, 2.4). Boundary correction
+# Generation content-version counter. Boundary correction
 # for task 3.1: 3.1's
 # own boundary has no test file, so this section is the RED step ahead of
 # task 3.3's formal parametrized conformance widening.

@@ -5,7 +5,7 @@ must reach it) and its LLM check is a real, billable request to the configured
 provider. Uncached, one inbound HTTP request becomes one outbound provider
 request, bounded only by the global 1000/minute default that `create_app()` sets
 that high *specifically so health routes are effectively exempt* - an
-unauthenticated cost amplifier sitting outside `llm_rate_limit` (Req 11.3),
+unauthenticated cost amplifier sitting outside `llm_rate_limit`,
 which only guards authenticated LLM routes.
 
 `ReadinessProbeCache` is what bounds it: provider traffic becomes a constant

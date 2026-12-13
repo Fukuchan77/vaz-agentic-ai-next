@@ -1,6 +1,6 @@
 /**
  * Shared helpers for the leaf-level env schemas (`env.ts`/`auth-env.ts`/
- * `infra-env.ts`, R3.5). Single-defines what used to be two identical copies
+ * `infra-env.ts`). Single-defines what used to be two identical copies
  * of {@link emptyToUndefined} (`env.ts` and `auth-env.ts`).
  */
 

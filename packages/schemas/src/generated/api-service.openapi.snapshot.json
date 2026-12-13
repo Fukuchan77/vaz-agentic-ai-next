@@ -36,7 +36,7 @@
     "/health/ready": {
       "get": {
         "summary": "Readiness Check",
-        "description": "Deep readiness health check endpoint.\n\nPerforms live connectivity probes against every store or provider\ncurrently selected by configuration: the Redis session store (only when\nenabled), the active vector store backend, and the LLM provider\n(Req 13.1). Probes run concurrently to minimize added latency.\n\nThis endpoint is intended for Kubernetes readiness probes and load\nbalancer health checks. No authentication is required - which is why the\nresult is served through `ReadinessProbeCache` (see its docstring): the\nLLM probe is a billable provider request, and an unauthenticated route\nmust not turn inbound request volume into outbound provider volume.\n\nAn application whose lifespan did not run (a bare `FastAPI()` test\nharness) has no cache on `app.state` and probes live on every request.\n\nArgs:\n    request: FastAPI request object to access app.state\n\nReturns:\n    JSONResponse: 200 with `{\"status\": \"ready\", \"checks\": {...}}` when\n        every probe passes; 503 with `{\"status\": \"not_ready\", \"checks\":\n        {...}}` naming the failed dependency otherwise (Req 13.2).",
+        "description": "Deep readiness health check endpoint.\n\nPerforms live connectivity probes against every store or provider\ncurrently selected by configuration: the Redis session store (only when\nenabled), the active vector store backend, and the LLM provider\nProbes run concurrently to minimize added latency.\n\nThis endpoint is intended for Kubernetes readiness probes and load\nbalancer health checks. No authentication is required - which is why the\nresult is served through `ReadinessProbeCache` (see its docstring): the\nLLM probe is a billable provider request, and an unauthenticated route\nmust not turn inbound request volume into outbound provider volume.\n\nAn application whose lifespan did not run (a bare `FastAPI()` test\nharness) has no cache on `app.state` and probes live on every request.\n\nArgs:\n    request: FastAPI request object to access app.state\n\nReturns:\n    JSONResponse: 200 with `{\"status\": \"ready\", \"checks\": {...}}` when\n        every probe passes; 503 with `{\"status\": \"not_ready\", \"checks\":\n        {...}}` naming the failed dependency otherwise.",
         "operationId": "readiness_check_health_ready_get",
         "responses": {
           "200": {
@@ -56,7 +56,7 @@
           "agent"
         ],
         "summary": "Chat",
-        "description": "Handle chat requests with the Pydantic AI agent.\n\nIssues a server-side session_id bound to the caller when none is\npresented, or authorizes an existing one before loading history - a\nsession_id bound to a different principal is rejected with 403\n(Req 11.1/11.2). Runs the agent with the user's message under\n`run_guarded` (Req 4.1: native `UsageLimits`; Req 4.4-4.6: tool\nallow-list/approval/budget checks), saves the updated history on a\ncompleted run, and returns the agent's response. The whole request is\nbounded by `chat_request_timeout` (Req 4.2): a timeout aborts with a 504\nrather than hanging indefinitely.\n\nArgs:\n    chat_request: ChatRequest with message and optional session_id.\n    request: FastAPI Request object for accessing app.state.\n    deps: AgentDeps with session_store and other dependencies.\n    principal: Authenticated caller (validates X-API-Key header, Req 11.1/11.2).\n\nReturns:\n    ChatResponse with the agent's reply, session_id, tool call count,\n    stop reason, and audit trail.\n\nRaises:\n    HTTPException: 403 if session_id belongs to another principal; 504 if\n        the request exceeds `chat_request_timeout`.",
+        "description": "Handle chat requests with the Pydantic AI agent.\n\nIssues a server-side session_id bound to the caller when none is\npresented, or authorizes an existing one before loading history - a\nsession_id bound to a different principal is rejected with 403\nRuns the agent with the user's message under\n`run_guarded` (: native `UsageLimits`;: tool\nallow-list/approval/budget checks), saves the updated history on a\ncompleted run, and returns the agent's response. The whole request is\nbounded by `chat_request_timeout`: a timeout aborts with a 504\nrather than hanging indefinitely.\n\nArgs:\n    chat_request: ChatRequest with message and optional session_id.\n    request: FastAPI Request object for accessing app.state.\n    deps: AgentDeps with session_store and other dependencies.\n    principal: Authenticated caller (validates X-API-Key header).\n\nReturns:\n    ChatResponse with the agent's reply, session_id, tool call count,\n    stop reason, and audit trail.\n\nRaises:\n    HTTPException: 403 if session_id belongs to another principal; 504 if\n        the request exceeds `chat_request_timeout`.",
         "operationId": "chat_v1_agent_chat_post",
         "requestBody": {
           "content": {
@@ -103,7 +103,7 @@
           "agent"
         ],
         "summary": "Stream Agent",
-        "description": "Stream chat responses from the Pydantic AI agent via Server-Sent Events.\n\nEmits the typed 5-event union (`step_started`/`tool_called`/`token`/\n`completed`/`error`) defined in `app.patterns.sse`. Session history is\nloaded and saved by the event source in `app.api.v1._stream`; this route\nonly wires headers and the idle heartbeat. Unlike `/agent/chat`, this\nendpoint has no wire channel to mint and return a new session_id (the\nSSE contract carries no such field), so it only authorizes an existing\nsession_id (403 on cross-principal access, Req 11.2) and otherwise runs\nstatelessly, exactly as before.\n\nArgs:\n    chat_request: ChatRequest with message and optional session_id.\n    request: FastAPI Request object for accessing app.state.\n    deps: AgentDeps with session_store and other dependencies.\n    principal: Authenticated caller (validates X-API-Key header, Req 11.2).\n\nReturns:\n    StreamingResponse with text/event-stream media type.\n\nRaises:\n    HTTPException: 403 if session_id belongs to another principal.",
+        "description": "Stream chat responses from the Pydantic AI agent via Server-Sent Events.\n\nEmits the typed 5-event union (`step_started`/`tool_called`/`token`/\n`completed`/`error`) defined in `app.patterns.sse`. Session history is\nloaded and saved by the event source in `app.api.v1._stream`; this route\nonly wires headers and the idle heartbeat. Unlike `/agent/chat`, this\nendpoint has no wire channel to mint and return a new session_id (the\nSSE contract carries no such field), so it only authorizes an existing\nsession_id (403 on cross-principal access) and otherwise runs\nstatelessly, exactly as before.\n\nArgs:\n    chat_request: ChatRequest with message and optional session_id.\n    request: FastAPI Request object for accessing app.state.\n    deps: AgentDeps with session_store and other dependencies.\n    principal: Authenticated caller (validates X-API-Key header).\n\nReturns:\n    StreamingResponse with text/event-stream media type.\n\nRaises:\n    HTTPException: 403 if session_id belongs to another principal.",
         "operationId": "stream_agent_v1_agent_stream_post",
         "requestBody": {
           "content": {
@@ -195,7 +195,7 @@
           "rag"
         ],
         "summary": "Query",
-        "description": "Execute a RAG query using the Corrective RAG workflow.\n\nThis endpoint runs the Corrective RAG workflow which:\n1. Retrieves relevant documents from the vector store\n2. Evaluates relevance and retries if insufficient\n3. Synthesizes a final answer from relevant context\n\nRAG queries are session-less (Req 11's session ownership does not apply\nhere); only the stricter per-endpoint rate limit (Req 11.3) does.\n\nArgs:\n    rag_request: RAGQueryRequest with query string and optional max_retries.\n    workflow: CorrectiveRAGWorkflow instance (per-request).\n    _: Authentication dependency (validates X-API-Key header).\n\nReturns:\n    RAGQueryResponse with answer, context_found flag, and search_count.",
+        "description": "Execute a RAG query using the Corrective RAG workflow.\n\nThis endpoint runs the Corrective RAG workflow which:\n1. Retrieves relevant documents from the vector store\n2. Evaluates relevance and retries if insufficient\n3. Synthesizes a final answer from relevant context\n\nRAG queries are session-less (Req 11's session ownership does not apply\nhere); only the stricter per-endpoint rate limit does.\n\nArgs:\n    rag_request: RAGQueryRequest with query string and optional max_retries.\n    workflow: CorrectiveRAGWorkflow instance (per-request).\n    _: Authentication dependency (validates X-API-Key header).\n\nReturns:\n    RAGQueryResponse with answer, context_found flag, and search_count.",
         "operationId": "query_v1_rag_query_post",
         "requestBody": {
           "content": {
@@ -279,7 +279,7 @@
           "stop_reason"
         ],
         "title": "AuditRecord",
-        "description": "A single refused, denied, or budget-blocked attempt (Req 4.7).\n\n`tool_name` is empty for a native `UsageLimitExceeded` stop (Req 9.6):\nthe request-count/tool-call-count/token-count check that raised fires\nbefore any specific tool call is attempted, so there is no tool name to\nrecord.\n\n`principal` is best-effort attribution, not a guarantee: it is read off\n`deps.principal` by convention (see `_principal_of`), so it is `None` for\nany route that runs before `bind_principal()` (`app/agents/deps.py`) has\nset it, or for a `DepsT` shape that carries no such attribute at all."
+        "description": "A single refused, denied, or budget-blocked attempt.\n\n`tool_name` is empty for a native `UsageLimitExceeded` stop:\nthe request-count/tool-call-count/token-count check that raised fires\nbefore any specific tool call is attempted, so there is no tool name to\nrecord.\n\n`principal` is best-effort attribution, not a guarantee: it is read off\n`deps.principal` by convention (see `_principal_of`), so it is `None` for\nany route that runs before `bind_principal()` (`app/agents/deps.py`) has\nset it, or for a `DepsT` shape that carries no such attribute at all."
       },
       "ChatRequest": {
         "properties": {
@@ -309,7 +309,7 @@
           "message"
         ],
         "title": "ChatRequest",
-        "description": "Request model for chat endpoint.\n\nDeliberately defines no `message_history`, `usage`, or `model` field:\nconversation history is always server-loaded from `SessionStore` (never\nclient-supplied), so there is no field for a client to inject it\nthrough. `extra=\"forbid\"` makes that a *structural* guarantee rather\nthan an accident of the current field list \u2014 an unrecognized field\n(including a client attempting to smuggle in `message_history`) is a\n422, not a silently-dropped extra key. This closes the same class of\nattack surface as CVE-2026-25580 (untrusted history/URL injection) by\nconstruction. See `tests/unit/models/test_request_model_strictness.py`.\n\nAttributes:\n    message: User message to send to the agent (1-32000 chars).\n    session_id: Server-issued session ID from a previous response, for\n        conversation continuity. If omitted, the server mints a new one\n        (Req 11.1). Presenting a session_id bound to another principal\n        is rejected with 403 (Req 11.2)."
+        "description": "Request model for chat endpoint.\n\nDeliberately defines no `message_history`, `usage`, or `model` field:\nconversation history is always server-loaded from `SessionStore` (never\nclient-supplied), so there is no field for a client to inject it\nthrough. `extra=\"forbid\"` makes that a *structural* guarantee rather\nthan an accident of the current field list \u2014 an unrecognized field\n(including a client attempting to smuggle in `message_history`) is a\n422, not a silently-dropped extra key. This closes the same class of\nattack surface as CVE-2026-25580 (untrusted history/URL injection) by\nconstruction. See `tests/unit/models/test_request_model_strictness.py`.\n\nAttributes:\n    message: User message to send to the agent (1-32000 chars).\n    session_id: Server-issued session ID from a previous response, for\n        conversation continuity. If omitted, the server mints a new one\n        Presenting a session_id bound to another principal\n        is rejected with 403."
       },
       "ChatResponse": {
         "properties": {
@@ -328,7 +328,7 @@
               }
             ],
             "title": "Session Id",
-            "description": "Server-issued session ID for this conversation (Req 11.1)"
+            "description": "Server-issued session ID for this conversation"
           },
           "tool_calls_made": {
             "type": "integer",
@@ -345,7 +345,7 @@
               "disallowed_tool"
             ],
             "title": "Stop Reason",
-            "description": "Why the guarded agent run stopped (Req 4.3)",
+            "description": "Why the guarded agent run stopped",
             "default": "completed"
           },
           "audit": {
@@ -354,7 +354,7 @@
             },
             "type": "array",
             "title": "Audit",
-            "description": "Refused, denied, or budget-blocked tool attempts recorded during this turn (Req 4.7)"
+            "description": "Refused, denied, or budget-blocked tool attempts recorded during this turn"
           }
         },
         "type": "object",
@@ -364,7 +364,7 @@
           "tool_calls_made"
         ],
         "title": "ChatResponse",
-        "description": "Response model for chat endpoint.\n\nAttributes:\n    reply: Agent's response to the user message.\n    session_id: The server-issued session ID for this conversation - the\n        minted id for a new conversation, or the same id echoed back\n        when continuing one (Req 11.1).\n    tool_calls_made: Number of tool calls executed during this conversation turn."
+        "description": "Response model for chat endpoint.\n\nAttributes:\n    reply: Agent's response to the user message.\n    session_id: The server-issued session ID for this conversation - the\n        minted id for a new conversation, or the same id echoed back\n        when continuing one.\n    tool_calls_made: Number of tool calls executed during this conversation turn."
       },
       "HTTPValidationError": {
         "properties": {

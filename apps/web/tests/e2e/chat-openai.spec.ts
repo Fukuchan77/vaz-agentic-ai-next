@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
  * End-to-end chat round-trip against OpenAI — the sibling of
  * `chat-anthropic.spec.ts` and `chat-ollama.spec.ts`. Together they verify that the
  * env-driven provider switch (`@vaz/config#resolveModel`) is equivalent
- * end-to-end on every provider after the monorepo migration (R1.10 / NFR-5).
+ * end-to-end on every provider after the monorepo migration.
  *
  * Run conditions (auto-skipped when unmet, so default `mise run test:e2e`
  * without secrets stays green):

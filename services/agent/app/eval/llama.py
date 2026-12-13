@@ -1,12 +1,11 @@
-"""Judge-injected LlamaIndex evaluator wrappers (Req 2.2 / 2.6).
+"""Judge-injected LlamaIndex evaluator wrappers.
 
 LlamaIndex's low-level `evaluate`/`aevaluate` API (used instead of the
-high-level `evaluate_response`, which assumes a `QueryEngine`, per
-research.md ADR item 3) requires an injected `llama_index.core.llms.LLM` as
-the judge. This module resolves that judge from `app.config.Settings`
-(`judge_provider`/`judge_model`, itself allowlist-checked — NFR-2) and
+high-level `evaluate_response`, which assumes a `QueryEngine`) requires an injected
+`llama_index.core.llms.LLM` as the judge. This module resolves that judge from `app.config.Settings`
+(`judge_provider`/`judge_model`, itself allowlist-checked) and
 bridges it to LlamaIndex's `LLM` protocol via Pydantic AI's `Agent`, the
-project's typed foundation for judge calls (research.md tech-stack table).
+project's typed foundation for judge calls.
 
 `PydanticAIJudgeLLM` is async-only: `FaithfulnessEvaluator`/
 `RelevancyEvaluator.aevaluate` exclusively call `apredict` -> `achat` (their
@@ -49,7 +48,7 @@ class PydanticAIJudgeLLM(CustomLLM):
     """Adapts a Pydantic AI `Agent` as a judge `LLM` for LlamaIndex evaluators.
 
     `last_usage` records the most recent `achat` call's token cost so a
-    caller (the `/eval/*` route, Task 5.4) can build the boundary's
+    caller (the `/eval/*` route) can build the boundary's
     `TokenUsage` after `aevaluate()` returns — `EvaluationResult` itself
     carries no usage.
 
@@ -99,7 +98,7 @@ class PydanticAIJudgeLLM(CustomLLM):
 
 
 def resolve_judge_llm(settings: Settings) -> PydanticAIJudgeLLM:
-    """Build the judge adapter for `settings.judge_provider` (Req 2.6).
+    """Build the judge adapter for `settings.judge_provider`.
 
     Fails loud at construction (not at the first `aevaluate()` call) when a
     provider's required credential is missing, since surfacing that from
@@ -135,14 +134,14 @@ def resolve_judge_llm(settings: Settings) -> PydanticAIJudgeLLM:
 
 def build_faithfulness_evaluator(llm: LLM) -> FaithfulnessEvaluator:
     """Wrap `llm` in a `FaithfulnessEvaluator` that reports failure as a
-    verdict, not an exception (Req 2.2 — a `NO` judge answer is a normal
+    verdict, not an exception (a `NO` judge answer is a normal
     `{score, verdict}` response, not a 5xx)."""
     return FaithfulnessEvaluator(llm=llm, raise_error=False)
 
 
 def build_relevancy_evaluator(llm: LLM) -> RelevancyEvaluator:
     """Wrap `llm` in a `RelevancyEvaluator` with the same non-raising contract
-    as `build_faithfulness_evaluator` (Req 2.2)."""
+    as `build_faithfulness_evaluator`."""
     return RelevancyEvaluator(llm=llm, raise_error=False)
 
 

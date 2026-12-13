@@ -10,12 +10,12 @@ import { simulateReadableStream } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 
 /**
- * Tier3 nightly harness (R4.4/4.6): `runNightlyEval` drives the real chat
+ * Tier3 nightly harness: `runNightlyEval` drives the real chat
  * agent (`createChatAgent`, no override in production) against a golden set,
  * grades each completed run with the tier3 judge (`gradeRun`), and
  * enforces a token-based cost cap. These specs inject `MockLanguageModelV4`
  * for both the agent and the judge (the same `options.model` test seam as
- * `chat-agent.spec.ts` / `judge.spec.ts`, ADR-3/R1.6) — no network.
+ * `chat-agent.spec.ts` / `judge.spec.ts`) — no network.
  */
 
 const AGENT_USAGE = {
@@ -45,7 +45,7 @@ function agentModelWithText(text: string) {
 	});
 }
 
-/** A two-turn model: calls `getCurrentTime` first, then answers using the real result (Req 5.2 tier2). */
+/** A two-turn model: calls `getCurrentTime` first, then answers using the real result (tier2). */
 function agentModelWithToolCall(finalText: string) {
 	return new MockLanguageModelV4({
 		doStream: [
@@ -115,7 +115,7 @@ const LOW_REPORT: GradeReport = {
 	behavior: { score: 0.2, rationale: "Skipped a needed step." },
 };
 
-describe("runNightlyEval (tier3 nightly harness, R4.4/4.6)", () => {
+describe("runNightlyEval (tier3 nightly harness)", () => {
 	test("grades each golden case and reports no regression when scores meet the baseline", async () => {
 		const summary = await runNightlyEval({
 			deps: makeDeps(),
@@ -152,7 +152,7 @@ describe("runNightlyEval (tier3 nightly harness, R4.4/4.6)", () => {
 		expect(summary.hasRegression).toBe(true);
 	});
 
-	test("skips remaining cases once cumulative usage reaches the cost cap (R4.6)", async () => {
+	test("skips remaining cases once cumulative usage reaches the cost cap", async () => {
 		const secondCase: GoldenCase = {
 			id: "second",
 			request: "調子はどう？",
@@ -273,14 +273,14 @@ describe("runNightlyEval (tier3 nightly harness, R4.4/4.6)", () => {
 
 		// Exactly one result per case in the default GOLDEN_SET (whether graded or
 		// skipped) — `pr-gate.ts#runPrGate` relies on this contract to derive
-		// `goldenSetSize`/the report-only floor (Req 5.4) from `results.length`
+		// `goldenSetSize`/the report-only floor from `results.length`
 		// without threading `GOLDEN_SET` itself through `computePrGateMetrics`.
 		expect(summary.results).toHaveLength(GOLDEN_SET.length);
 		expect(summary.costCapTokens).toBeGreaterThan(0);
 	});
 });
 
-describe("runNightlyEval tier2 wiring (Req 5.2)", () => {
+describe("runNightlyEval tier2 wiring", () => {
 	let fetchMock: ReturnType<typeof vi.fn>;
 
 	beforeEach(() => {
@@ -360,7 +360,7 @@ describe("runNightlyEval tier2 wiring (Req 5.2)", () => {
 			});
 			// Agent (2 steps × 150 = 300) + judge (150) + tier2 (30 + 30) = 510 —
 			// tier2 spend must count toward the same cost cap, not be a free side
-			// effect (Req 5.2).
+			// effect.
 			expect(result.totalTokens).toBe(510);
 		}
 		expect(fetchMock).toHaveBeenCalledTimes(2);
@@ -388,7 +388,7 @@ describe("runNightlyEval tier2 wiring (Req 5.2)", () => {
 	});
 });
 
-describe("GOLDEN_SET (Req 5.1 — expanded to real-conversation-derived cases)", () => {
+describe("GOLDEN_SET (expanded to real-conversation-derived cases)", () => {
 	test("has at least 20 cases", () => {
 		expect(GOLDEN_SET.length).toBeGreaterThanOrEqual(20);
 	});
@@ -412,7 +412,7 @@ describe("GOLDEN_SET (Req 5.1 — expanded to real-conversation-derived cases)",
 	});
 });
 
-describe("resolveCostCapFromEnv (R4.6 — a misconfigured cap must not silently disable the run)", () => {
+describe("resolveCostCapFromEnv (a misconfigured cap must not silently disable the run)", () => {
 	test("returns undefined when the env var is unset or empty", () => {
 		expect(resolveCostCapFromEnv({})).toBeUndefined();
 		expect(resolveCostCapFromEnv({ EVAL_NIGHTLY_COST_CAP_TOKENS: "" })).toBeUndefined();

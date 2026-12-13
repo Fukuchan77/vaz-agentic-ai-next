@@ -27,9 +27,9 @@ def configure_logfire(settings: Settings) -> None:
     but not sent to Logfire cloud).
 
     Scrubbing of `prompt`/`tool_input`/`tool_output` payloads is enabled by
-    default (Req 7.1). Setting `log_sensitive_payloads=True` disables it and
-    emits an audit warning (Req 7.2). Any failure during initialization is
-    caught and logged so it never blocks application startup (Req 7.3).
+    default. Setting `log_sensitive_payloads=True` disables it and
+    emits an audit warning. Any failure during initialization is
+    caught and logged so it never blocks application startup.
 
     Requirements:
         - 7.1: Enable Logfire scrubbing for prompt/tool payloads by default

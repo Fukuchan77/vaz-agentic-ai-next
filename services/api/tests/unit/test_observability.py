@@ -95,7 +95,7 @@ class TestConfigureLogfire:
 
 
 class TestConfigureLogfireScrubbing:
-    """Tests for Req 7.1/7.2/7.3: scrubbing default, opt-out, and fail-soft init."""
+    """Tests for: scrubbing default, opt-out, and fail-soft init."""
 
     def _settings(self, **overrides: object) -> Settings:
         return Settings(
@@ -113,7 +113,7 @@ class TestConfigureLogfireScrubbing:
         mock_instrument_pydantic: MagicMock,
         mock_configure: MagicMock,
     ) -> None:
-        """Req 7.1: scrubbing is enabled by default with prompt/tool_input/tool_output."""
+        """Scrubbing is enabled by default with prompt/tool_input/tool_output."""
         settings = self._settings()
 
         configure_logfire(settings)
@@ -131,7 +131,7 @@ class TestConfigureLogfireScrubbing:
         mock_configure: MagicMock,
         caplog: pytest.LogCaptureFixture,
     ) -> None:
-        """Req 7.2: log_sensitive_payloads=True disables scrubbing and emits an audit warning."""
+        """Log_sensitive_payloads=True disables scrubbing and emits an audit warning."""
         settings = self._settings(log_sensitive_payloads=True)
 
         with caplog.at_level(logging.WARNING, logger="app.observability"):
@@ -150,7 +150,7 @@ class TestConfigureLogfireScrubbing:
         mock_configure: MagicMock,
         mock_instrument_pydantic: MagicMock,
     ) -> None:
-        """Req 7.3: an exception during observability init never blocks app startup."""
+        """An exception during observability init never blocks app startup."""
         settings = self._settings()
 
         configure_logfire(settings)  # must not raise
@@ -165,7 +165,7 @@ class TestConfigureLogfireScrubbing:
         mock_instrument_pydantic: MagicMock,
         mock_configure: MagicMock,
     ) -> None:
-        """Req 7.3: a failure in instrument_pydantic_ai() also must not raise."""
+        """A failure in instrument_pydantic_ai() also must not raise."""
         settings = self._settings()
 
         configure_logfire(settings)  # must not raise

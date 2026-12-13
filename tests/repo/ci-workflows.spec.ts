@@ -164,7 +164,7 @@ async function scanNodePins() {
 	return { scanned: workflows.length, miseActionSteps, findings };
 }
 
-describe("CI takes the Node version from mise.toml only (R2.4)", () => {
+describe("CI takes the Node version from mise.toml only", () => {
 	test("scans workflows and at least one jdx/mise-action step (anti-false-green)", async () => {
 		const { scanned, miseActionSteps } = await scanNodePins();
 

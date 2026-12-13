@@ -15,7 +15,7 @@ Boundary correction: Task 1.6's declared boundary is `.githooks/pre-push`
 only, but TDD requires a failing test before the implementation - the same
 "boundary correction" precedent used elsewhere in this spec. This file
 already behaviorally covers the hook, so the `EXPECT_LIVE_TESTS` wiring
-(Req 13.8) extends it rather than adding a new module.
+extends it rather than adding a new module.
 """
 
 import os
@@ -147,7 +147,7 @@ def _mise_call_line(calls: str, *, matching: str) -> str:
 
 
 def test_hook_sets_expect_live_tests_for_test_local(fake_bin: Path, call_log: Path) -> None:
-    """Req 13.8: `test:local` runs with `EXPECT_LIVE_TESTS` pinned to a real count.
+    """`test:local` runs with `EXPECT_LIVE_TESTS` pinned to a real count.
 
     Without this, a lane that silently collects zero live cases (e.g. the
     `ollama` marker matching nothing) would report success.
@@ -160,7 +160,7 @@ def test_hook_sets_expect_live_tests_for_test_local(fake_bin: Path, call_log: Pa
 
 
 def test_hook_does_not_set_expect_live_tests_for_evals(fake_bin: Path, call_log: Path) -> None:
-    """Req 13.8: `evals` invocation leaves `EXPECT_LIVE_TESTS` unset.
+    """`evals` invocation leaves `EXPECT_LIVE_TESTS` unset.
 
     `evals` runs `evals/runner.py` directly, not pytest, so the plugin has no
     session to attach to there - setting the variable would be inert.

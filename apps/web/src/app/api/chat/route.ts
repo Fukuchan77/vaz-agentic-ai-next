@@ -9,16 +9,16 @@ import { toRuntimeContext } from "@/lib/auth";
 import { getWebDb } from "@/lib/db";
 
 /**
- * `POST /api/chat` — thin HTTP⇔Agent adapter (R1.5/1.7).
+ * `POST /api/chat` — thin HTTP⇔Agent adapter.
  *
  * The route owns only HTTP concerns: validate the request body with the shared
  * Zod contract, construct the agent's runtime `deps`, then hand off to
  * `@vaz/agents`. Orchestration (model resolution, tools, stop condition) lives
  * in `createChatAgent`, not here. The returned agent stream is bridged through
  * `toUIMessageStream` → `createUIMessageStreamResponse` to keep the exact same
- * `useChat`-compatible response shape as before the monorepo split (R1.7).
+ * `useChat`-compatible response shape as before the monorepo split.
  *
- * `deps.runtimeContext` (R5.1) carries the caller's `{ userId,
+ * `deps.runtimeContext` carries the caller's `{ userId,
  * role }`, resolved from the Auth.js session (`auth()`/`toRuntimeContext()`,
  * `apps/web/src/lib/auth.ts`).
  *
@@ -41,17 +41,17 @@ export async function POST(req: Request) {
 		);
 	}
 
-	// Runtime deps injected into the agent (ADR-3). The logger is a console-backed
+	// Runtime deps injected into the agent. The logger is a console-backed
 	// sink that records only the message and any explicitly-passed fields (raw
-	// prompts / tool I/O are never forwarded here, honoring the R4.7 privacy
-	// contract; single implementation, R3.1). Real wall clock (composition root, ADR-3).
+	// prompts / tool I/O are never forwarded here, honoring the privacy
+	// contract; single implementation). Real wall clock (composition root).
 	const logger: AgentDeps["logger"] = createConsoleLogger();
 
 	// RAG + audit wiring (adversarial-review fix): when a DB is
 	// configured, `db` lets `isRagDatabase` register the `searchDocuments` tool
-	// (R2.4 citations, R5.2 delimited injection, R5.3 sticky taint) and `audit`
-	// lets the tool-execution audit hook (R5.5) actually persist. Fail-soft
-	// (NFR-4): a broken/unset `DATABASE_URL` must not break chat, which already
+	// (citations, delimited injection, sticky taint) and `audit`
+	// lets the tool-execution audit hook actually persist. Fail-soft
+	// A broken/unset `DATABASE_URL` must not break chat, which already
 	// works without RAG — fall back to the Phase 1 `db: null` scaffold and log a
 	// warning instead of throwing.
 	let db: AgentDeps["db"] = null;
@@ -81,7 +81,7 @@ export async function POST(req: Request) {
 	// e.g. `convertToModelMessages` on a malformed (but schema-loose) part, or
 	// `resolveModel()` rejecting an invalid provider env. Guard it so those surface
 	// as a 500 JSON body instead of an unhandled rejection (symmetric with the 400s
-	// above). Raw prompts / tool I/O are never logged (R4.7 privacy contract).
+	// above). Raw prompts / tool I/O are never logged (privacy contract).
 	try {
 		const result = await createChatAgent(deps).stream({
 			messages: parsed.data.messages as UIMessage[],

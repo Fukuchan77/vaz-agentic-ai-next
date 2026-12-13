@@ -352,9 +352,9 @@ class TestBuildChatAgent:
     ) -> None:
         """settings.llm_max_output_tokens/llm_temperature must reach Agent.model_settings.
 
-        Req 9.1/9.2: sourced from Settings (no literal in agent/factory code) and
+        Sourced from Settings (no literal in agent/factory code) and
         attached once at the Agent layer, so `FallbackModel` transparency carries
-        both values to every model member actually tried (Req 9.3) - proved
+        both values to every model member actually tried - proved
         end-to-end for primary and fallback by
         test_model_settings_propagation.py (task 5.3).
         """
@@ -392,7 +392,7 @@ class TestBuildChatAgent:
     def test_build_chat_agent_pins_end_strategy_to_early(self) -> None:
         """`end_strategy="early"` must be passed explicitly, not left to the default.
 
-        Req 6.1/6.2/9.1: v2 flips `Agent.__init__`'s `end_strategy` default from
+        V2 flips `Agent.__init__`'s `end_strategy` default from
         `"early"` to `"graceful"`. On the pinned 1.x lock, `"early"` is already
         the default, so asserting only the resulting `agent.end_strategy` value
         would pass whether or not the keyword is present in the constructor call -
@@ -448,7 +448,7 @@ class TestAgentIntegration:
 
 
 class TestNativeOutputGating:
-    """Task 7 (Req 10.2/10.3): conditional NativeOutput via the model profile gate."""
+    """Conditional NativeOutput via the model profile gate."""
 
     def test_plain_output_when_model_does_not_support_json_schema(self) -> None:
         """TestModel's default profile reports False, so output stays plain str."""

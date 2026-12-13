@@ -14,14 +14,14 @@ import {
 } from "../bin/migrate";
 
 /**
- * `db:migrate` CLI logic (R2.3). File enumeration/ordering, the unapplied-file
+ * `db:migrate` CLI logic. File enumeration/ordering, the unapplied-file
  * diff, env parsing, and the untracked-existing-DB message are unit-tested
  * without opening a database connection. `applyMigrations`'s SQL-execution
  * behavior (advisory lock, transaction-per-file, error-code dispatch) is also
  * unit-tested below against a duck-typed mock `Pool`/client — real Postgres
  * SQL syntax/DDL correctness stays verified against a reachable PostgreSQL
  * (see `packages/db/tests/schema-ddl.spec.ts`'s sibling DB-required
- * verification in tasks.md 2.10; adversarial-review fix, 005). Importing this
+ * verification). Importing this
  * module must NOT run `main()` — the entry is guarded by `import.meta.main`.
  */
 

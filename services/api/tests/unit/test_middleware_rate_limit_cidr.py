@@ -8,7 +8,7 @@ ranges). Configured as documented, the membership test never matched,
 a single rate-limit bucket keyed on the proxy's own address.
 
 That takes out two controls at once: the global 1000/minute default and the
-stricter `llm_rate_limit` (Req 11.3) that bounds LLM spend on
+stricter `llm_rate_limit` that bounds LLM spend on
 chat/stream/query. Both fail open and silently - the service keeps serving.
 """
 

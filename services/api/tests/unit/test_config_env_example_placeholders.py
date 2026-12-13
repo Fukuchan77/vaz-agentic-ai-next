@@ -8,7 +8,7 @@ copied `.env.example` and fixed only `API_KEY` (whose placeholder *is*
 enumerated, so it fails loudly) would therefore run on a signing key published
 in this repository - and `session_signing_key` is the only secret binding a
 session id to its principal, so a known value makes every session id forgeable
-and defeats Req 11.1/11.2 entirely.
+and defeats entirely.
 
 This module tests the class of defect, not just that one string: it reads the
 committed `.env.example` and asserts each secret value there is rejected.

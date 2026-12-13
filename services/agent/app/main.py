@@ -1,10 +1,10 @@
-"""FastAPI application entrypoint for the agent service (Req 2.1 / 2.3).
+"""FastAPI application entrypoint for the agent service.
 
 Stateless: this module and its startup path never touch a database, Redis,
-or the filesystem (Req 2.3) — every input a future route needs arrives in
+or the filesystem — every input a future route needs arrives in
 the request itself. Route modules (`/eval/*` in Task 5, `/parse` in Task 7)
 are registered here via `include_router` as they land; this module owns app
-construction, `/healthz`, and the fail-soft telemetry startup hook (Req 2.7).
+construction, `/healthz`, and the fail-soft telemetry startup hook.
 """
 
 from __future__ import annotations
@@ -42,5 +42,5 @@ app.include_router(parse_router)
 
 @app.get("/healthz")
 def healthz() -> dict[str, str]:
-    """Liveness probe; touches no external dependency (Req 2.3)."""
+    """Liveness probe; touches no external dependency."""
     return {"status": "ok"}

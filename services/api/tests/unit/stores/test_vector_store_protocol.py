@@ -12,7 +12,7 @@ correction for task 3.1:
 conformance check exercising `InMemoryVectorStore`, `ChromaVectorStore`, and
 `OllamaEmbeddingVectorStore` identically, covering the `generation`
 content-version counter and the `query_with_scores` scored-query method
-(Req 2.1, 2.4). It is additive to, not a replacement for, the per-implementor
+It is additive to, not a replacement for, the per-implementor
 generation/query_with_scores tests already living in
 `test_in_memory_vector_store.py`, `test_chroma_vector_store.py`, and
 `test_ollama_embedding_vector_store.py`.
@@ -52,7 +52,7 @@ class TestVectorStoreProtocol:
         assert hasattr(VectorStore, "close")
 
     def test_protocol_has_generation_member(self) -> None:
-        """VectorStore Protocol defines a read-only generation member (Req 2.1, 2.2)."""
+        """VectorStore Protocol defines a read-only generation member."""
         assert hasattr(VectorStore, "generation")
 
     def test_in_memory_vector_store_implements_protocol(self) -> None:
@@ -64,7 +64,7 @@ class TestVectorStoreProtocol:
         assert hasattr(store, "close")
 
     def test_in_memory_vector_store_remains_identity_hashable(self) -> None:
-        """Adding `generation` must not break identity hashing (Req 2.1).
+        """Adding `generation` must not break identity hashing.
 
         `app/deps/workflow.py`'s `_workflow_cache` is a `WeakKeyDictionary`
         keyed on the store object itself, so any store must stay usable as a
@@ -156,7 +156,7 @@ class TestVectorStoreConformance:
     Widens `test_protocol_has_generation_member` and the per-implementor
     generation/query_with_scores tests into a single check that runs
     identically against `InMemoryVectorStore`, `ChromaVectorStore`, and
-    `OllamaEmbeddingVectorStore` (task 3.3; Req 2.1, 2.4).
+    `OllamaEmbeddingVectorStore` (task 3.3).
     """
 
     @pytest.mark.parametrize("make_store", ALL_STORE_FACTORIES)
@@ -179,7 +179,7 @@ class TestVectorStoreConformance:
     @pytest.mark.asyncio
     @pytest.mark.parametrize("make_store", ALL_STORE_FACTORIES)
     async def test_generation_increments_after_successful_add(self, make_store) -> None:
-        """Req 2.1: a successful add advances generation, identically across implementors."""
+        """A successful add advances generation, identically across implementors."""
         store = make_store()
         await store.add_documents(["doc one"])
         assert store.generation == 1
@@ -198,7 +198,7 @@ class TestVectorStoreConformance:
     @pytest.mark.asyncio
     @pytest.mark.parametrize("make_store", FAILING_STORE_FACTORIES)
     async def test_generation_unchanged_on_failed_add(self, make_store) -> None:
-        """Req 2.4: a failed add leaves generation unchanged, identically across implementors."""
+        """A failed add leaves generation unchanged, identically across implementors."""
         store = make_store()
         with pytest.raises((ValueError, RuntimeError)):
             await store.add_documents(["doc"])
