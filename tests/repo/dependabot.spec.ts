@@ -333,4 +333,26 @@ describe(".github/dependabot.yml (X-15)", () => {
 		// against undefined.
 		expect(locked("opentelemetry-instrumentation-fastapi")).toMatch(/^0\.(6[6-9]|[7-9]\d)b/);
 	});
+
+	test("npm, services/agent uv and github-actions group minor/patch last (named groups match first)", async () => {
+		const doc = await loadDependabotConfig();
+		const targets = [
+			(u: DependabotUpdate) => u["package-ecosystem"] === "npm" && u.directory === "/",
+			(u: DependabotUpdate) => u["package-ecosystem"] === "uv" && u.directory === "/services/agent",
+			(u: DependabotUpdate) => u["package-ecosystem"] === "github-actions",
+		];
+		for (const match of targets) {
+			const block = (doc.updates ?? []).find(match);
+			expect(block, "ecosystem block must exist").toBeDefined();
+			const names = Object.keys(block?.groups ?? {});
+			// Dependabot assigns a dependency to the first matching group, so a catch-all that is
+			// not last would swallow the named sets (ai-sdk, shadcn-ui, tailwind, codeql-action).
+			expect(names.at(-1), `${block?.["package-ecosystem"]} ${block?.directory}`).toBe(
+				"minor-and-patch",
+			);
+			const group = block?.groups?.["minor-and-patch"];
+			expect(group?.patterns).toEqual(["*"]);
+			expect(group?.["update-types"]).toEqual(["minor", "patch"]);
+		}
+	});
 });
