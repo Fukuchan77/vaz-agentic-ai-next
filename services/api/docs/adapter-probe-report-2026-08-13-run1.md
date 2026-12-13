@@ -1,26 +1,26 @@
 # Adapter-compatibility gate report — run 1 (`004-pydantic-ai-v2-unblock`, task 6)
 
-Execution begun: 2026-08-13. This is the gate-evidence artifact Requirement 4.14 requires for
-this execution of `004-pydantic-ai-v2-unblock`'s Requirement 4 gate — the re-run of the same
+Execution begun: 2026-08-13. This is the gate-evidence artifact requires for
+this execution of `004-pydantic-ai-v2-unblock`'s gate — the re-run of the same
 branch point `docs/adapter-probe-report.md` recorded as **FAILED** on 2026-08-11, now attempted
-again after Requirements 1–3 and the run-end-strategy pin (tasks 2–5) landed on the 1.x lock.
+again after and the run-end-strategy pin (tasks 2–5) landed on the 1.x lock.
 
-**Status: tasks 6.1–6.4 complete.** Task 6.3 executed and graded the run; this write-up (task
-6.4) restates that verdict in the fixed section order Requirement 4.14 and task 6.4's own text
+**Status: tasks 6.1–6.4 complete.** executed and graded the run; this write-up (task
+6.4) restates that verdict in the fixed section order and task 6.4's own text
 require: complete resolved version set → interpreter version → lock-scope proof → per-stage
 result for all six stages → the Ollama expected-live-test count in force at this execution,
 stated explicitly → any documented stage-6 exception → failure classification (not applicable
-here, since this execution is recorded PASSED). Task 6.2's ungraded pre-flight surfaced no
+here, since this execution is recorded PASSED). ungraded pre-flight surfaced no
 remediation, so the graded run in task 6.3 reused the same worktree §3 built rather than rebuilding
 a fresh one, per this unit's own precondition ("only if 6.2 is clean"). Cross-reference:
-`docs/adapter-probe-report.md` (the 2026-08-11 FAILED run this gate re-attempts; Requirement 4.15
+`docs/adapter-probe-report.md` (the 2026-08-11 FAILED run this gate re-attempts;
 forbids amending it — see the final section below for the pointer this write-up owes it). No
-execution of `004`'s own Requirement 4 gate precedes this one: this is run 1.
+execution of `004`'s own gate precedes this one: this is run 1.
 
 **Verdict: PASSED.** Zero failures and zero errors across all six stages — a reversal of the
 2026-08-11 report's 111-of-119 failures.
 
-## 1. Complete resolved version set (Requirements 4.4, 4.14)
+## 1. Complete resolved version set
 
 Captured via `uv run --project .worktrees/adapter-probe-004 python -m pip list --format=freeze`
 inside the worktree's own venv (not `uv pip list`, which resolves against the ambient/default
@@ -230,7 +230,7 @@ yarl==1.24.5
 zipp==4.1.0
 ```
 
-## 2. Interpreter version (Requirements 4.3, 4.14)
+## 2. Interpreter version
 
 - **Repository's own environment**: `.venv/bin/python --version` → `Python 3.13.7`.
 - **Gate's disposable environment**: pinned explicitly rather than left to the resolver's
@@ -243,7 +243,7 @@ zipp==4.1.0
   independently) rather than `uv pip list`, which resolves against the ambient/default project
   and would not distinguish the two.
 
-## 3. Lock-scope proof (Requirements 4.1, 4.2, 4.4, 4.18)
+## 3. Lock-scope proof
 
 - **Mechanism**: a separate `git worktree`, added from the repository root while on
   `003-pydantic-ai-v2-migration` at commit `1c938aa`:
@@ -256,13 +256,13 @@ zipp==4.1.0
   `.worktrees/adapter-probe-004/.venv`, created and used exclusively via `uv`'s `--project
   .worktrees/adapter-probe-004` flag (so every `uv`/`python` invocation ran against that
   environment, never the repository's own `.venv`).
-- **Constraint edit, worktree-only (Requirement 4.1, 4.18)**: `pyproject.toml`'s
+- **Constraint edit, worktree-only**: `pyproject.toml`'s
   `pydantic-ai-slim[logfire,openai]` bound was changed from `>=1.99.0,<2.0` to `>=2.27.0,<3.0`
   **inside the worktree only**, with a comment naming the task/run and recording that the
   repository's own bound stays on the 1.x line until task 7. `pydantic-ai-litellm`'s bound
   (`>=0.2.3,<1.0`) was left untouched — its current release (0.2.8) already satisfies it and
   resolves unchanged (§1).
-- **Lock refresh, scope-preserving (Requirement 4.4)**: `uv lock --project
+- **Lock refresh, scope-preserving**: `uv lock --project
   .worktrees/adapter-probe-004 --upgrade-package pydantic-ai-slim --upgrade-package
   pydantic-ai-litellm` — deliberately *not* a bare `uv lock`, which would admit unrelated
   collateral version drift into the signal. `uv` reported:
@@ -271,7 +271,7 @@ zipp==4.1.0
   Updated pydantic-ai-slim v1.107.2 -> v2.29.0
   Updated pydantic-graph v1.107.2 -> v2.29.0
   ```
-- **Byte-identical claim, proved not asserted (Requirement 4.4)**: `git diff -- uv.lock` from
+- **Byte-identical claim, proved not asserted**: `git diff -- uv.lock` from
   inside the worktree touches **only** the `pydantic-ai-slim` and `pydantic-graph` (its forced
   companion) version/hash fields, the `pyproject.toml` requires-dist line for `pydantic-ai-slim`,
   and the new `anyio` dependency edge those two packages now declare. No other package's entry
@@ -291,7 +291,7 @@ zipp==4.1.0
   No tracked file changed. The repository's `.venv` was never invoked by any command in this
   gate — every `uv`/`python` call was explicit about `--project .worktrees/adapter-probe-004`.
 
-## 4. Per-stage result — all six stages (Requirements 4.5–4.10, 4.17, 4.19)
+## 4. Per-stage result — all six stages
 
 Executed from the repository root against the §3 worktree's own environment, via
 `uv run --project .worktrees/adapter-probe-004 ...` throughout — never `mise run`, so the
@@ -303,7 +303,7 @@ No file inside the worktree changed beyond the §3 baseline (`pyproject.toml`, `
 confirmed by `git status --short` immediately after this run. The repository root's own tracked
 files are unmodified by this run (§3's confirmation still holds; this run only reads app/test
 code and writes this evidence file). This gate is not, and has never been, wired into pull-request
-CI (Requirement 4.17) — `.github/workflows/pr.yml` and `.github/workflows/security.yml` carry no
+CI — `.github/workflows/pr.yml` and `.github/workflows/security.yml` carry no
 reference to `adapter`, `2.27`/`2.29`, or `pydantic-ai-slim`, since it needs a reachable Ollama
 instance and live LLM credentials, neither of which PR CI has.
 
@@ -311,7 +311,7 @@ instance and live LLM credentials, neither of which PR CI has.
 |---|---|---|---|
 | 1. API lock test | `pytest tests/unit/test_pydantic_ai_api_lock.py -v` | **29 passed** | 0 failures, 0 errors |
 | 2. Unit | `pytest tests/unit/ -q` | **1327 passed, 1 skipped** | Skip is `test_ollama_base_url_consistency.py::test_ollama_litellm_actual_request_url`, self-skipped under this hermetic tier's own constraint — identical to task 6.2's pre-flight, not a failure |
-| 3. Integration | `pytest tests/integration/ -q` | **47 passed, 18 skipped** | Skips are the 6 Chroma + 7 Docker + 5 Redis opt-in/reachability-gated lanes, self-skipping identically to the 1.x resolution (Requirement 4.7) — identical counts to task 6.2's pre-flight |
+| 3. Integration | `pytest tests/integration/ -q` | **47 passed, 18 skipped** | Skips are the 6 Chroma + 7 Docker + 5 Redis opt-in/reachability-gated lanes, self-skipping identically to the 1.x resolution — identical counts to task 6.2's pre-flight |
 | 4. E2E | `pytest tests/e2e/ -q` | **45 passed** | 0 failures, 0 errors; includes the rate-limiting enforcement canary; identical count to task 6.2's pre-flight |
 | 5. Ollama-gated local lane | `EXPECT_LIVE_TESTS=5 pytest tests/local/ -v -m ollama` | **5 passed** | Collected exactly the pinned expected-live-test count against a **reachable** Ollama instance (see §5 for the count itself) — `test_llm_granite41.py` (3 cases) and `test_llm_llama32.py` (2 cases) all completed live inference successfully |
 | 6. Evals | `python -m evals.runner` | **PASSED** | See detail below and §6 for the stage-6 exception check |
@@ -322,14 +322,14 @@ correctly emitted, confirming self-grading is *survivable* here, not claimed to 
 All 3 golden cases (`capital-of-france`, `arithmetic-addition`, `largest-planet`) received numeric
 ratings on both axes (no `"Unknown"`): `outcome aggregate: 5.0`, `behavior aggregate: 5.0`, both
 `≥ 3.0`. The run terminated normally with at least one numeric rating on each axis, satisfying
-Requirement 4.19.1 and closing the graded-nothing false-green case it exists to prevent.
+and closing the graded-nothing false-green case it exists to prevent.
 
 Operational note: `evals/runner.py`'s `_log_report()` uses `logger.info()`, and neither
 `evals/runner.py` nor this ad-hoc invocation calls `configure_logging()` (that is wired only into
 `app.lifespan`'s startup path), so the per-case ratings and aggregates are invisible at the
 default root-logger level (`WARNING`). Only the `AUDIT:` line (`logger.warning`) surfaces without
 extra configuration; the exit code (`0`/`1` from `report.passed`) is still correct either way, but
-confirming Requirement 4.19.1's "at least one numeric rating per axis" clause required re-running
+confirming "at least one numeric rating per axis" clause required re-running
 with `logging.basicConfig(level=logging.INFO)` to surface the aggregates. This is a pre-existing
 property of the pre-push-only tooling on both the 1.x and 2.x lines, not a v2-specific finding.
 
@@ -342,31 +342,31 @@ unrelated to the pydantic-ai v2 bump. The operator (not this implementer) correc
 in `.env`. Recorded here only because it shows the corrective steps a reader would otherwise
 wonder about; it is not a gate finding and does not affect this run's verdict.
 
-## 5. Ollama expected-live-test count in force at this execution (Requirements 4.8, 4.9, 4.14)
+## 5. Ollama expected-live-test count in force at this execution
 
 **5** — matching the literal `.githooks/pre-push` pin (`EXPECT_LIVE_TESTS=5 mise run test:local`)
 and `.github/workflows/pr.yml`'s `EXPECT_LIVE_TESTS: "5"` for the Redis lane, unchanged as of this
 execution. Stage 5 (§4) collected and passed exactly this pinned count against a reachable Ollama
-instance, so this stage was not recorded green by collecting nothing (Requirement 4.8). No
+instance, so this stage was not recorded green by collecting nothing. No
 stage-5 drift-guard constant exists on this lane yet (unlike `tests/support/redis.py`'s
 `REDIS_LIVE_TEST_COUNT` or `tests/support/chroma.py`'s `CHROMA_LIVE_TEST_COUNT`) — that is task
-8.3/8.4's still-pending deliverable, later in this spec's own sequencing (Requirement 9.1 places
+8.3/8.4's still-pending deliverable, later in this spec's own sequencing (places
 it strictly after this gate's PASS).
 
-This statement exists because task 8 raises this count afterwards, and per Requirement 4.9 the
+This statement exists because task 8 raises this count afterwards, and the
 gate's meaning must not drift silently once it does: any reader of this artifact, at any later
 date, can confirm this execution's stage 5 was graded against **5**, not against whatever count is
 in force when they read it.
 
-## 6. Documented stage-6 exception (Requirement 4.19.2)
+## 6. Documented stage-6 exception
 
-**None.** Requirement 4.19.2 requires a documented exception only where a run completes but an
+**None.** requires a documented exception only where a run completes but an
 axis aggregate falls below the harness's 3.0 threshold. Both axes cleared that threshold outright
 in this execution — `outcome aggregate: 5.0`, `behavior aggregate: 5.0` (§4) — so no exception is
 invoked, and none is recorded here. This section is retained in the fixed order regardless of
 outcome, so a future run that *does* need one has a stable place to record it.
 
-## 7. Failure classification (Requirement 4.14)
+## 7. Failure classification
 
 **Not applicable to this execution.** The verdict is PASSED (§4): zero failures and zero errors
 across all six stages, so there is no failing assertion to classify to a root cause. This section
@@ -376,20 +376,20 @@ lands in the same place a reader would already know to look.
 ## Cross-references
 
 - **Original report**: `docs/adapter-probe-report.md`, executed 2026-08-11, recorded **FAILED**
-  under `003-pydantic-ai-v2-migration`'s Requirement 8 — three failure signatures (the
+  under `003-pydantic-ai-v2-migration`'s — three failure signatures (the
   `ModelProfile` shape change, the native-output capability read, and the `UsageLimitExceeded`
-  message-template wording). Requirements 1–3 and the run-end-strategy pin (tasks 2–5 of this
+  message-template wording). and the run-end-strategy pin (tasks 2–5 of this
   spec) each close one of those three before this re-run, which is why this execution's stages 1–4
   (§4) reproduce zero of the original 111 blocked-construction failures and zero of the original
-  7 template-wording failures. Requirement 4.15 forbids amending that report; task 6.5 added the
+  7 template-wording failures. forbids amending that report; task 6.5 added the
   dated forward-pointer line there and repointed the tracked citation slots in
   `CLAUDE.md`/`AGENTS.md` at this run.
-- **Preceding runs of this spec's own Requirement 4 gate**: none. This is run 1 — the first
+- **Preceding runs of this spec's own gate**: none. This is run 1 — the first
   execution of `004-pydantic-ai-v2-unblock`'s own gate.
 
 ## Next steps
 
-- Task 6.5 is done: `docs/adapter-probe-report.md` carries the dated forward-pointer line, and
-  `CLAUDE.md`/`AGENTS.md` cite this run (Requirement 4.16).
-- Given the PASSED verdict, tasks 7 and 8 are now unblocked (Requirement 9.1): task 7 may begin the
+- is done: `docs/adapter-probe-report.md` carries the dated forward-pointer line, and
+  `CLAUDE.md`/`AGENTS.md` cite this run.
+- Given the PASSED verdict, tasks 7 and 8 are now unblocked: task 7 may begin the
   constraint bump, v2 migration, and Redis key-prefix cutover.

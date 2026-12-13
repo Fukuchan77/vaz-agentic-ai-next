@@ -8,11 +8,11 @@
 1 か所に集約した。
 
 チャットエージェント（`@vaz/agents` の `createChatAgent`）が 1 リクエストで LLM へ送る
-**コンテキスト量**と、エージェントループを**いつ止めるか**の方針を記述する。仕様上の根拠は
-Req 1.7（本文書）／Req 1.3・1.4（ループ予算・停止理由）と research.md の ADR-A。
+**コンテキスト量**と、エージェントループを**いつ止めるか**の方針を記述する。根拠は
+本文書と [`loop-engineering.md`](./loop-engineering.md)（ループ予算・停止理由）に置く。
 
 対象は `POST /api/chat` 経由のチャット本線のみ。durable job（supervisor workflow）のコスト方針は
-別建て（`packages/agents/src/supervisor.ts`、Req 1.5 の run-metrics）で、本文書の窓化シームは適用しない。
+別建て（`packages/agents/src/supervisor.ts` の run-metrics）で、本文書の窓化シームは適用しない。
 
 ---
 
@@ -28,17 +28,17 @@ Req 1.7（本文書）／Req 1.3・1.4（ループ予算・停止理由）と re
 要約・古いメッセージの間引き・トークン上限での truncation は現状**行っていない**。
 
 ステップ間では [`buildPrepareStep`](../../packages/agents/src/chat-agent.ts) が働くが、その役割は
-RAG の `searchDocuments` 結果を区切り付きコンテキストブロックとして**追記**すること（R5.2）だけで、
+RAG の `searchDocuments` 結果を区切り付きコンテキストブロックとして**追記**することだけで、
 既存メッセージの窓化はしない。窓化シーム未指定時、`prepareStep` の戻り値は
 
 - RAG 結果注入なしのステップ: `{}`（＝基底メッセージ集合を変更しない）
 - RAG 結果注入ありのステップ: `{ messages: [...messages, contextMessage] }`（追記のみ）
 
-であり、この seam 追加前の挙動と **byte 等価**（Req 1.7）。
+であり、この seam 追加前の挙動と **byte 等価**。
 
 #### ループ制御: step-count cap ＋ 累積トークン予算（OR）
 
-エージェントループの停止条件は `stopWhen` の**配列**で表現する（OR 意味論、ADR-A）:
+エージェントループの停止条件は `stopWhen` の**配列**で表現する（OR 意味論）:
 
 ```ts
 stopWhen: [isStepCount(MAX_STEPS), buildBudgetStopCondition(budget)]
@@ -51,11 +51,11 @@ stopWhen: [isStepCount(MAX_STEPS), buildBudgetStopCondition(budget)]
 
 トークン予算述語は、v7 の `StopCondition` に累積 usage が渡されない制約に対応して
 `steps[].usage` の `inputTokens + outputTokens` を**自前で合算**する
-（`totalTokens` は reasoning トークンを含みうるため使わない。ADR-A）。
+（`totalTokens` は reasoning トークンを含みうるため使わない。）。
 
 **予算はハード上限ではなく「次ステップ抑止」閾値**である。停止判定はステップ完了粒度でしか
 起きないため、あるステップの途中で予算を超過しても、そのステップは走り切り、超過は次の述語評価で
-捕捉される（近似。ADR-A の Consequences）。`MAX_STEPS` はこの近似に対する安全網として併存する。
+捕捉される（近似。ADR の Consequences 参照）。`MAX_STEPS` はこの近似に対する安全網として併存する。
 
 #### 停止理由の監査（stop_reason）
 
@@ -63,12 +63,12 @@ stopWhen: [isStepCount(MAX_STEPS), buildBudgetStopCondition(budget)]
 純粋関数 [`deriveStopReason`](../../packages/agents/src/stop-reason.ts) で
 `{ finishReason, totalUsage, steps }` を閉じた語彙
 `runStopReasonSchema = z.enum(["natural","step-cap","budget-exceeded","error"])`
-（`@vaz/schemas/run-metrics`）へ写像し、2 か所に記録する（Req 1.4、ADR-A/D）:
+（`@vaz/schemas/run-metrics`）へ写像し、2 か所に記録する（ADR-A/D）:
 
 - OTel span 属性 `vaz.stop_reason` / `vaz.raw_finish_reason`
-- `deps.audit.recordRun`（token 数・stepCount・stopReason のみ。raw プロンプト／tool 引数は出さない。R4.7）
+- `deps.audit.recordRun`（token 数・stepCount・stopReason のみ。raw プロンプト／tool 引数は出さない。）
 
-いずれも fail-soft（トレーサ欠如や sink 未実装でランを壊さない。NFR-4）。現行の Web/worker DB
+いずれも fail-soft（トレーサ欠如や sink 未実装でランを壊さない。）。現行の Web/worker DB
 sink はツール実行用の `record` だけを持ち、optional な `recordRun` は実装していないため、標準構成で
 run metrics を観測できるのは OTel span 側だけである。DB 永続化を観測基盤に使うには、別途
 `recordRun` sink と保存先を実装する必要がある。
@@ -106,15 +106,15 @@ step-cap と `CHAT_TOKEN_BUDGET` で画定される。OTel の run-metrics 属�
 #### Stage 2 — 自動 compaction（将来）
 
 到達頻度が定常化したら、`prepareStep` 内で会話を**自動要約**して 1 メッセージに畳む
-（running summary）等の常時 compaction を検討する。導入時は Req 1.8 と同じく、tier1/tier3 eval の
-verdict 変化を before/after で記録してからマージする（Req 5 の還流ループ）。Stage 1 のシームが
+（running summary）等の常時 compaction を検討する。導入時は、tier1/tier3 eval の
+verdict 変化を before/after で記録してからマージする（評価の還流ループ）。Stage 1 のシームが
 そのまま挿し込み口になるため、`buildStreamTextOptions` のシグネチャ追加は不要。
 
 ---
 
 ### `prepareStep` 履歴窓化シーム（実装詳細）
 
-Req 1.7 の「opt-in history-windowing seam that is byte-equivalent to current behavior when unset」は
+「opt-in history-windowing seam that is byte-equivalent to current behavior when unset」は
 以下で実装される。
 
 #### API
@@ -143,18 +143,18 @@ createChatAgent(deps, {
 限らず成長し続ける履歴全体に効く必要があるため）。
 
 - `windowMessages` **未指定**（既定）: 現行の追記結果（`{}` または `{ messages: [...messages, contextMessage] }`）を
-  そのまま返す ＝ シーム追加前と **byte 等価**（Req 1.7）。
+  そのまま返す ＝ シーム追加前と **byte 等価**。
 - `windowMessages` **指定時**: `windowMessages(appended)` の結果を `{ messages }` として返し、
   そのステップ以降の基底メッセージ集合を置換する（以降の応答は SDK が追記）。
 
 `prepareStep` の `PrepareStepResult.messages` を返すと「そのステップ以降の基底メッセージ集合を
 置換」できる、という v7 の挙動に基づく（research.md 調査 2）。
 
-#### RAG 区切りブロック（R5.2）との関係
+#### RAG 区切りブロックとの関係
 
-窓化は R5.2 の untrusted デリミタ注入とは独立に働く。ただし窓化で
+窓化は untrusted デリミタ注入とは独立に働く。ただし窓化で
 `RETRIEVED_CONTEXT_BEGIN`/`END` のブロックがコンテキストからスクロールアウトしても、
-承認ポリシー側の sticky taint（`externallyDriven`、R5.3）は一度立つとラン終了まで latch されるため、
+承認ポリシー側の sticky taint（`externallyDriven`）は一度立つとラン終了まで latch されるため、
 窓化によって承認ゲートが**緩むことはない**（`buildStreamTextOptions` の該当コメント参照）。
 
 ---

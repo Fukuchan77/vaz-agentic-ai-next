@@ -1,6 +1,6 @@
 # Pydantic AI v2 behaviour notes: instrumentation attribute rename
 
-Req 6.11. Documentation-only: no test or other document in this repository asserts on
+. Documentation-only: no test or other document in this repository asserts on
 usage-instrumentation attribute names today (verified — zero matches for
 `InstrumentationSettings`, `use_aggregated_usage_attribute_names`, or `aggregated_usage`
 outside this file), so this note is the only place recording the rename and the setting

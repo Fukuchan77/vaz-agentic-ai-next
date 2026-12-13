@@ -3,10 +3,8 @@
 - **Status**: 承認済み（2026-11-15）
 - **承認**: 2026-11-15、Fukuchan77 がプロジェクトスレッドで ADR-0010 そのものを承認した。
 - **Date**: 2026-11-15
-- **仕様根拠**: [`specs/011-node-26-runtime-upgrade/spec.md`](../../specs/011-node-26-runtime-upgrade/spec.md) R1.1, R1.2, R1.3, R1.4, R1.5, R1.6, R2.6, R8.2
-- **関連レビュー**: [`specs/011-node-26-runtime-upgrade/research.md`](../../specs/011-node-26-runtime-upgrade/research.md) D-1, D-2, I-2, I-4, I-6
 
-散文は日本語、識別子・型・パス・コードは英語（`spec.json` `language: ja`）。
+散文は日本語、識別子・型・パス・コードは英語。
 
 ## Context
 
@@ -14,12 +12,12 @@
 Node の組み込みローダーは `node_modules` 配下の `.ts` の型除去を拒むため、`pnpm deploy` 後の `@vaz/*` を読むには
 `apps/worker/typescript-loader.mjs` が `stripTypeScriptTypes` を明示的に呼ぶ必要がある。
 
-Node 24 と Node 26 の間で、このローダーに 2 つの破壊的変更がある（`research.md` I-2）。
+Node 24 と Node 26 の間で、このローダーに 2 つの破壊的変更がある（検証済み）。
 
 1. `stripTypeScriptTypes` の `mode: "transform"` と `sourceMap` は Node 26 で削除され、`ERR_INVALID_ARG_VALUE` で失敗する。
 2. `module.register()` は Node 26 で実行時非推奨（DEP0205）になった。
 
-さらに、Node 25 以降の公式イメージは corepack を同梱しない（`research.md` I-6）。`node:26-slim` では Dockerfile の
+さらに、Node 25 以降の公式イメージは corepack を同梱しない（検証済み）。`node:26-slim` では Dockerfile の
 `corepack enable && corepack prepare` が `not found` で失敗する。
 
 ## Decision
@@ -52,12 +50,12 @@ Node 24 と Node 26 の間で、このローダーに 2 つの破壊的変更が
 ## Consequences
 
 - Node 24 と Node 26 の両方で動く。そのため、版コミットを revert しても worker はビルドでき、起動できる。
-- スタックの位置が元のソースと一致する（`research.md` I-4）。
+- スタックの位置が元のソースと一致する（検証済み）。
 - `module.registerHooks()` と `stripTypeScriptTypes` は Node の release candidate の API で、実行時に `ExperimentalWarning` が出る。
 - **保証の位置が変わった。** corepack は `packageManager` の `+sha512` を、取得した tarball に対してビルドのたびに照合していた。
   npm 経由では、その照合がビルドの中からなくなり、npm がレジストリのメタデータ（`dist.integrity`）と照合するだけになった。
   これはレジストリ自身が返す値で、独立して固定したハッシュではない。2026-11-15 の実測（pnpm 12.8.2）では、`npm view` の
-  `dist.integrity` を hex に直した値が root `package.json` の `packageManager` の `+sha512.` と全桁一致した（`research.md` D-2）。
+  `dist.integrity` を hex に直した値が root `package.json` の `packageManager` の `+sha512.` と全桁一致した（検証済み）。
   ただし、これは「今そうである」ことの確認で、ビルドが毎回強制するものではない。検証手順 V-5 に、この一致の再確認を入れている。
 - 非 erasable な構文は typecheck で止まる。実行時の失敗は最後の砦で、通常は起きない。
 

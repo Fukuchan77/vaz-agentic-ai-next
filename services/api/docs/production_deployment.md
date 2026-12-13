@@ -77,7 +77,7 @@ The application enforces its own rate limits independently of any reverse-proxy
 configuration below: a global `1000/minute` default (`app/middleware/rate_limit.py`),
 and a stricter, configurable per-route limit on LLM-invoking endpoints (`POST
 /v1/agent/chat`, `/v1/agent/stream`, `/v1/rag/query`) via the `LLM_RATE_LIMIT`
-setting (default `30/minute`, Req 11.3). When `REDIS_URL` is configured, the
+setting (default `30/minute`). When `REDIS_URL` is configured, the
 global limit's storage is Redis-backed so it is shared across replicas (Req
 11.4); the stricter per-route limit currently stays in-memory per process (a
 documented trade-off, see `app/middleware/rate_limit.py`'s `enforce_llm_rate_limit`
@@ -135,7 +135,7 @@ TRUSTED_PROXIES=["127.0.0.1", "10.0.0.0/8"]  # Adjust to your Nginx server IPs
 This ensures the application correctly extracts the real client IP from `X-Forwarded-For` headers for rate limiting.
 
 **This is a separate trust list from uvicorn's own proxy trust**, which controls
-whether `Strict-Transport-Security` (Req 11.4) is ever emitted. `SecurityHeadersMiddleware`
+whether `Strict-Transport-Security` is ever emitted. `SecurityHeadersMiddleware`
 emits HSTS only when `request.url.scheme == "https"` and never reads
 `X-Forwarded-Proto` itself - that header is trusted (or not) entirely at the
 ASGI-server layer, via uvicorn's `ProxyHeadersMiddleware`. The container image
@@ -364,7 +364,7 @@ rewrite it.
 
 ### Session Ownership
 
-`session_id` is server-issued, not client-supplied (Req 11.1/11.2): `POST
+`session_id` is server-issued, not client-supplied: `POST
 /v1/agent/chat` mints one (signed `{principal}.{token}.{signature}`, HMAC'd
 with `SESSION_SIGNING_KEY`) when the request omits `session_id`, and rejects
 a request presenting a `session_id` bound to a different API key with `403`.
@@ -527,8 +527,8 @@ Set up uptime monitoring on the `/health` and `/health/ready` endpoints:
 ### Redis Key-Prefix Cutover Alerting
 
 The pydantic-ai v2 migration bumped `RedisSessionStore.DEFAULT_KEY_PREFIX` from
-`session:` to `session:v2:` (Req 7.1) so a v2 instance can never read history a
-pre-cutover ("v1") instance wrote, and vice versa (Req 7.2). Pre-cutover keys are
+`session:` to `session:v2:` so a v2 instance can never read history a
+pre-cutover ("v1") instance wrote, and vice versa. Pre-cutover keys are
 not deleted — they are left to expire through their existing write-time TTL (Req
 7.4), so the accepted cost of the cutover is that in-flight pre-cutover sessions
 are dropped rather than migrated.
@@ -537,7 +537,7 @@ Because the two prefixes are mechanically isolated, a wire-format mismatch (a
 pre-cutover payload read by v2 code, or vice versa, e.g. during a rolling
 deploy or a rollback) cannot surface as one session reading another session's
 history. Instead, `RedisSessionStore.get_history` treats it exactly like any
-other corrupt payload (Req 7.6): it returns an empty history and logs
+other corrupt payload: it returns an empty history and logs
 
 ```
 WARNING: Failed to deserialize session %s
@@ -546,7 +546,7 @@ WARNING: Failed to deserialize session %s
 rather than an error response, so the caller only ever sees an empty
 conversation. That warning is silent to API clients and to the `/health/ready`
 probe — **the log line's rate is the only signal a wire-format mismatch is
-occurring at all** (Req 7.7). Alert on a rate increase, not on mere presence
+occurring at all**. Alert on a rate increase, not on mere presence
 (isolated deserialization failures from unrelated data corruption are
 expected), for the duration of the cutover — i.e. until the pre-cutover
 `session:` keys have fully expired via `session_ttl` (default 3600s) after the

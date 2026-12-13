@@ -27,7 +27,7 @@ By eliminating boilerplate optimization via the React Compiler and leveraging a 
 | Lint / Format            | [Biome 2.5+](https://biomejs.dev)                                                                                                              |
 | Unit testing             | [Vitest 5](https://vitest.dev) + [Testing Library](https://testing-library.com)                                                                |
 | E2E testing              | [Playwright](https://playwright.dev) (Chromium / WebKit)                                                                                        |
-| UI components            | [shadcn/ui](https://ui.shadcn.com) + [Tailwind CSS v4](https://tailwindcss.com) (Carbon retired in spec 009, [ADR-0008](docs/adr/0008-ui-component-standard.md)) |
+| UI components            | [shadcn/ui](https://ui.shadcn.com) + [Tailwind CSS v4](https://tailwindcss.com) (Carbon retired, [ADR-0008](docs/adr/0008-ui-component-standard.md)) |
 | Database                 | [PostgreSQL](https://www.postgresql.org) + [pgvector](https://github.com/pgvector/pgvector) via [Drizzle ORM](https://orm.drizzle.team)        |
 | Durable workflow engine  | [Inngest](https://www.inngest.com) (self-hosted, drives `apps/worker`)                                                                          |
 | Auth                     | [Auth.js](https://authjs.dev) (`next-auth@5`; Entra ID / Google Workspace)                                                                      |
@@ -67,7 +67,7 @@ applies the idempotent DB migration, then runs the Next.js dev server in the for
 the migration are required for anything beyond a bare chat round-trip (RAG ingest, durable jobs, approval flows all need Postgres/Redis/Inngest
 running). Plain chat only needs an `AI_PROVIDER` + provider credential in `.env.local`;
 OIDC login needs the `AUTH_*` variables documented in `.env.example`. `POST /api/chat` and
-`POST /api/jobs` require a signed-in session by default (spec 016, ADR-0013): without an IdP
+`POST /api/jobs` require a signed-in session by default (ADR-0013): without an IdP
 tenant, add `AUTH_REQUIRED=false` to `.env.local` for local development. Rate limits
 (`RATE_LIMIT_*`) apply either way. The Python sidecar
 (`services/agent`, needed for `--via-parser` ingest and tier2 evals) is opt-in behind a
@@ -134,8 +134,8 @@ equivalents also work.
 | Bundle size budget              | `mise run size`              | `.size-limit.json` (JS 420 kB / CSS 4.0 kB, brotli); needs `mise run build` |
 | Apply DB baseline DDL           | `mise run db:migrate`        | `packages/db/drizzle/*.sql` → `DATABASE_URL`, idempotent   |
 | **Aggregate quality gate**      | `mise run check`             | lint + typecheck + test:run + audit + lint:model-ids       |
-| Python sidecar quality gate     | `mise run py:check`          | `services/agent`; NOT a dependency of `check` (NFR-1)      |
-| Python API quality gate         | `mise run api:check`         | `services/api`; NOT a dependency of `check` (NFR-1)        |
+| Python sidecar quality gate     | `mise run py:check`          | `services/agent`; NOT a dependency of `check`      |
+| Python API quality gate         | `mise run api:check`         | `services/api`; NOT a dependency of `check`        |
 | Regenerate agent-service types  | `mise run openapi:gen`       | FastAPI OpenAPI → `packages/schemas/src/generated/*`       |
 
 ### Project Structure
@@ -223,7 +223,7 @@ role (learning guide, ADRs, cross-cutting reviews) — see [docs/README.md](docs
 the map and the single-source-of-truth rules.
 
 The pre-001 root `src/`/`tests/` layout was migrated into `apps/web`; see
-[`specs/001-vaz-ai-update/`](specs/001-vaz-ai-update/) for that decision record.
+ for that decision record.
 
 ## ⚖️ License
 

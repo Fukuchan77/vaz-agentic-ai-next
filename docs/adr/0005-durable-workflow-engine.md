@@ -2,9 +2,8 @@
 
 - **Status**: Accepted（Inngest TS SDK / self-hosted）
 - **Date**: 2026-07-06
-- **仕様根拠**: ADR-2 / Clarification Q2（`specs/001-vaz-ai-update/spec.md`）/ Task 11.1; R3.2, R3.4–R3.8
 
-散文は日本語、識別子・型・パス・コードは英語（`spec.json` `language: ja`）。
+散文は日本語、識別子・型・パス・コードは英語。
 
 ## 文書の位置づけ
 
@@ -18,11 +17,10 @@
 ## 1. 目的とスコープ
 
 Phase 3 は「HTTP タイムアウトに縛られない長時間ジョブを `apps/worker` で耐久実行し、
-破壊的ツールを承認待ちで中断→（翌日でも）再開する」を成立させる（R3）。設計（`plan.md`
-ADR-2）は責務を次のように分割済み:
+破壊的ツールを承認待ちで中断→（翌日でも）再開する」を成立させる（R3）。設計は責務を次のように分割済み:
 
 - **AI SDK 7** = 型付き合成（supervisor→specialist の handoff）＋承認 *契約*（`needsApproval` /
-  `tool-approval-request`）。**in-process** であり、プロセス再起動・多日中断は跨げない（`research.md`
+  `tool-approval-request`）。**in-process** であり、プロセス再起動・多日中断は跨げない（
   L91–103 で検証済み）。
 - **外部耐久エンジン** = 制御フローの耐久実行、チェックポイント、承認待ち中断→再開、再起動跨ぎ完走。
 
@@ -31,12 +29,12 @@ ADR-2）は責務を次のように分割済み:
 
 ### 手法（honest scope）
 
-本環境は Task 8.1 から継続の FLAG（Docker image-pull 不可・外部到達不可）により、2 エンジンを
+本環境は FLAG（Docker image-pull 不可・外部到達不可）により、2 エンジンを
 **同時に本番構成で立ち上げた running PoC** は取れない。したがって本比較は
-**「現行公式ドキュメント + SDK ソース + `research.md` を根拠にした実装マッピング比較」** として実施する
+**「現行公式ドキュメント + SDK ソースを根拠にした実装マッピング比較」** として実施する
 （各軸を両エンジンの一次プリミティブへ写像し、コードスケッチと運用フットプリントで判定）。
-根拠は §9 に列挙。この粒度は Task 11.1 の要求（「実装比較（中断/再開・HITL・再起動跨ぎ）と
-エンジン確定結論を記録する」）を満たす。実 PoC 実測は 8.1 FLAG 解消後の Task 12〜14 実装で兼ねる。
+根拠は §9 に列挙。この粒度は、要求（「実装比較（中断/再開・HITL・再起動跨ぎ）と
+エンジン確定結論を記録する」）を満たす。実 PoC 実測は FLAG 解消後の実装で兼ねる。
 
 ---
 
@@ -44,16 +42,16 @@ ADR-2）は責務を次のように分割済み:
 
 | AC | 要求 | 判定軸 |
 | --- | --- | --- |
-| R3.2 | 耐久エンジンが制御フローを駆動 / web(投入) ↔ worker(実行) を分離 | 軸 C（分離モデル） |
-| R3.4 | 破壊的ツールで中断し承認 UI（approve/reject/edit）を提示 | 軸 A（中断/再開・HITL） |
-| R3.5 | 承認イベント受信でチェックポイントから再開 | 軸 A |
-| R3.6 | 進捗イベント（step-start/tool-call/token/completion/error）を永続化し SSE 配信 | 軸 D（イベント/可観測性） |
-| R3.7 | 10 分超のジョブが **worker 再起動を跨いで完走** | 軸 B（再起動跨ぎ耐久） |
-| R3.8 | 承認待ち中断→**翌日承認→再開完走** の E2E が通る | 軸 A + 軸 B |
+| | 耐久エンジンが制御フローを駆動 / web(投入) ↔ worker(実行) を分離 | 軸 C（分離モデル） |
+| | 破壊的ツールで中断し承認 UI（approve/reject/edit）を提示 | 軸 A（中断/再開・HITL） |
+| | 承認イベント受信でチェックポイントから再開 | 軸 A |
+| | 進捗イベント（step-start/tool-call/token/completion/error）を永続化し SSE 配信 | 軸 D（イベント/可観測性） |
+| | 10 分超のジョブが **worker 再起動を跨いで完走** | 軸 B（再起動跨ぎ耐久） |
+| | 承認待ち中断→**翌日承認→再開完走** の E2E が通る | 軸 A + 軸 B |
 
 ---
 
-## 3. 軸 A — 中断/再開・HITL（R3.4 / R3.5 / R3.8）
+## 3. 軸 A — 中断/再開・HITL
 
 VAZ の中核要件。「破壊的ツール実行前に中断し、外部の承認イベント（数分〜数日後）で再開する」を、
 どれだけ薄く・確実に表現できるか。
@@ -75,21 +73,20 @@ export const runJob = inngest.createFunction(
     const approval = await step.waitForEvent("await-approval", {
       event: "job/approval.granted",
       match: "data.jobId",     // job/requested の jobId と相関
-      timeout: "7d",           // 翌日承認でも OK（R3.8）
+      timeout: "7d",           // 翌日承認でも OK
     });
     if (!approval) return { status: "expired" }; // timeout → null
 
     return step.run("send-email", () => emailTool.execute(plan.args)); // 破壊的
-  },
-);
+  });
 
 // apps/web: 承認 UI から
 await inngest.send({ name: "job/approval.granted", data: { jobId } });
 ```
 
-- **R3.5**（checkpoint 再開）: `waitForEvent` の前に完了した `step.run` は memoize 済み。再開時に
+- **checkpoint 再開**: `waitForEvent` の前に完了した `step.run` は memoize 済み。再開時に
   再実行されない（副作用の二重発火なし）。
-- **R3.8**（翌日承認）: `timeout` の範囲内なら中断は日跨ぎで持続。承認イベント到着で即再開。
+- **翌日承認**: `timeout` の範囲内なら中断は日跨ぎで持続。承認イベント到着で即再開。
 - **HITL 実例**: `examples/realtime/realtime-human-in-the-loop`（`step.waitForEvent` + Realtime
   publish/subscribe）が公式に存在（§9）。
 
@@ -125,14 +122,14 @@ await client.workflow.getHandle(workflowId).signal(approveSignal, true);
   副作用は Activity へ隔離）を厳守する必要がある。
 
 **軸 A 判定**: **Inngest 優位**。`waitForEvent` が「相関付き・期限付き・日跨ぎ中断→イベント再開」を
-1 プリミティブで表現し、R3.4/3.5/3.8 に最短で写像する。Temporal も充足するが記述量と規約負荷が高い。
+1 プリミティブで表現し、 に最短で写像する。Temporal も充足するが記述量と規約負荷が高い。
 
 ---
 
-## 4. 軸 B — 再起動跨ぎ耐久（R3.7）
+## 4. 軸 B — 再起動跨ぎ耐久
 
 「10 分超ジョブが worker 再起動を跨いで完走する」。**両エンジンとも構造的に充足**する（これが両者を
-BullMQ 単体より優先する理由 — `research.md` L152–155）。
+BullMQ 単体より優先する理由 — L152–155）。
 
 | | 耐久メカニズム | 再起動後の挙動 |
 | --- | --- | --- |
@@ -140,11 +137,11 @@ BullMQ 単体より優先する理由 — `research.md` L152–155）。
 | **Temporal** | Event-sourced history。workflow は決定論的 replay で再構築、Activity 結果は history から復元。 | 履歴を replay して中断点から継続。極めて強い保証（金融級実績）。 |
 
 **軸 B 判定**: **引き分け（両者充足）**。保証の *強度* は Temporal がやや上（厳密な event-sourcing +
-replay）。ただし R3.7 の要求（10 分超・再起動跨ぎ完走）は Inngest の永続 step モデルで十分に満たす。
+replay）。ただし要求（10 分超・再起動跨ぎ完走）は Inngest の永続 step モデルで十分に満たす。
 
 ---
 
-## 5. 軸 C — web↔worker 分離（R3.2）
+## 5. 軸 C — web↔worker 分離
 
 「投入（`apps/web`）と実行（`apps/worker`）を decouple する」。
 
@@ -155,22 +152,22 @@ replay）。ただし R3.7 の要求（10 分超・再起動跨ぎ完走）は I
   worker は task queue を **poll** して実行。これも自然に分離するが、Client 接続（gRPC）と workflowId 採番の
   取り回しが要る。
 
-**軸 C 判定**: **Inngest 優位（僅差）**。イベント投入モデルが VAZ の「型付きイベント union」設計（11.2/R3.6）と
+**軸 C 判定**: **Inngest 優位（僅差）**。イベント投入モデルが VAZ の「型付きイベント union」設計（11.2）と
 同型で、`@vaz/schemas/workflows.ts` の契約が投入・進捗・承認の全経路で一貫する。
 
 ---
 
-## 6. 軸 D — 進捗イベントと可観測性（R3.6 / R4）
+## 6. 軸 D — 進捗イベントと可観測性
 
 - **Inngest**: `Realtime`（`inngest.realtime.publish` / `subscribe`）が typed message stream を提供し、
-  SSE Route Handler + `useJobStream` に直結（R3.6）。`/metrics`（Prometheus）も server が公開。step 単位の
+  SSE Route Handler + `useJobStream` に直結。`/metrics`（Prometheus）も server が公開。step 単位の
   自動リトライ/可観測性がダッシュボードに出る。
 - **Temporal**: 進捗は Query か外部 side-channel（DB/Redis pub-sub）で表現するのが定石。設計は元々
-  「DB または Redis pub/sub に永続化して SSE」を想定（R3.6）しており **どちらでも実装可**。Temporal Web UI は
+  「DB または Redis pub/sub に永続化して SSE」を想定しており **どちらでも実装可**。Temporal Web UI は
   workflow/activity の履歴可視化が強力。
 
 **軸 D 判定**: **Inngest 僅差優位**（Realtime が SSE 要件に直結）。ただし決定的差ではない
-（VAZ は OTel→Langfuse を別途持つ、R4.1）。
+（VAZ は OTel→Langfuse を別途持つ）。
 
 ---
 
@@ -189,21 +186,21 @@ replay）。ただし R3.7 の要求（10 分超・再起動跨ぎ完走）は I
 
 **要点**: VAZ は **Phase 2 で既に Postgres（pgvector）を運用**している。Inngest はその Postgres + Redis を
 足すだけで本番自己ホストが成立し、Connect により `apps/worker` を「inbound HTTP を持たない純常駐プロセス」
-（R3.1 の像）として動かせる。Temporal は multi-service クラスタ + 専用永続 DB + （実用上）ES/OpenSearch を
+として動かせる。Temporal は multi-service クラスタ + 専用永続 DB + （実用上）ES/OpenSearch を
 別立てで運用し、workflow コードに determinism 規約を課す — **内部ツール規模には過剰**。
 
 ---
 
 ## 8. VAZ アーキ整合と 11.2 への写像
 
-- **「薄くラップ」原則（ADR-2）**: Inngest の event/step モデルは AI SDK の型付き合成の *外側* に
+- **「薄くラップ」原則**: Inngest の event/step モデルは AI SDK の型付き合成の *外側* に
   最小限で乗り、AI SDK が持たない「耐久・中断/再開」だけを補う。責務分割が綺麗に閉じる。
-- **`JobEvent` 判別共用体（11.2 / R3.6）**: Inngest の event 名前空間へ直接写像できる
+- **`JobEvent` 判別共用体（11.2）**: Inngest の event 名前空間へ直接写像できる
   （`job/requested` → `step-start`/`tool-call`/`token`/`completion`/`error` を Realtime topic として publish）。
-  Task 11.2 の `packages/schemas/src/workflows.ts` は **エンジン非依存の Zod 契約**として定義し、Inngest の
+ `packages/schemas/src/workflows.ts` は **エンジン非依存の Zod 契約**として定義し、Inngest の
   `EventSchemas.fromZod(...)` で型注入する想定（11.2 はエンジン API を import しない — leaf 規律を維持）。
-- **determinism と ADR-3 の親和**: Temporal の「workflow 内で `new Date()` 禁止」は VAZ の `deps.now(): Clock`
-  規律（ADR-3）と思想が一致し魅力的だが、その規律は VAZ 側で既に担保済み。エンジンにまで同種の制約を
+- **determinism と `deps.now()` の親和**: Temporal の「workflow 内で `new Date()` 禁止」は VAZ の `deps.now(): Clock`
+  規律と思想が一致し魅力的だが、その規律は VAZ 側で既に担保済み。エンジンにまで同種の制約を
   持ち込む必然はない。
 
 ---
@@ -217,31 +214,31 @@ Phase 3 の耐久ワークフローエンジンは **Inngest（TS SDK, self-host
 
 ### 根拠（優先順）
 
-1. **HITL 中断/再開が最短（軸 A / R3.4-3.5-3.8）** — `step.waitForEvent({ match, timeout: "7d" })` が
+1. **HITL 中断/再開が最短（軸 A /）** — `step.waitForEvent({ match, timeout: "7d" })` が
    「相関付き・期限付き・日跨ぎ中断→イベント再開」を 1 プリミティブで表現。VAZ の中核ユースケースに直写像。
-2. **web↔worker 分離が event でタダ（軸 C / R3.2）** — 投入・進捗・承認の全経路が 11.2 の Zod イベント union と
+2. **web↔worker 分離が event でタダ（軸 C）** — 投入・進捗・承認の全経路が 11.2 の Zod イベント union と
    同型になり、契約が一貫する。
 3. **運用フットプリントが要件に比例（§7）** — 既存 Postgres + Redis + 単一バイナリ + Connect。Temporal の
    multi-service クラスタ + determinism 規約は内部ツール規模に過剰。
-4. **TS-first / 薄いラップ（ADR-2）** — 学習・規約負荷が低く、AI SDK の型付き合成の外側に最小で乗る。
-5. **再起動跨ぎ完走（軸 B / R3.7）を構造的に充足** — 永続 step + memoize。
+4. **TS-first / 薄いラップ** — 学習・規約負荷が低く、AI SDK の型付き合成の外側に最小で乗る。
+5. **再起動跨ぎ完走（軸 B /）を構造的に充足** — 永続 step + memoize。
 
 ### 却下理由（Temporal）
 
 耐久保証の *強度* とスケール実績は Temporal が上。しかし (a) 承認フローの記述量・(b) determinism/patching の
 規約負荷・(c) multi-service クラスタ + 専用永続ストアの運用コストが、VAZ の要件規模に対して不釣り合い。
-**強い理由がない限り採らない**（過剰設計の回避 = ADR-2 の「車輪の再発明を避ける」の裏返し）。
+**強い理由がない限り採らない**（過剰設計の回避 =「車輪の再発明を避ける」の裏返し）。
 
 ### 受入基準 → 採用プリミティブ 対応表
 
 | AC | Inngest プリミティブ |
 | --- | --- |
-| R3.2 | `inngest.send()`（web 投入）＋ Connect worker（実行）で decouple |
-| R3.4 | 破壊的 step 手前の `step.waitForEvent`；承認 UI は `job/approval.*` イベントを送出 |
-| R3.5 | `waitForEvent` 前の `step.run` は memoize → checkpoint 再開で二重発火なし |
-| R3.6 | `Realtime` publish（step-start/tool-call/token/completion/error）→ SSE + `useJobStream` |
-| R3.7 | 永続 step backend（Postgres/Redis）で再起動跨ぎ継続 |
-| R3.8 | `waitForEvent({ timeout: "7d" })` の日跨ぎ suspend → 翌日イベントで resume（E2E 対象） |
+| | `inngest.send()`（web 投入）＋ Connect worker（実行）で decouple |
+| | 破壊的 step 手前の `step.waitForEvent`；承認 UI は `job/approval.*` イベントを送出 |
+| | `waitForEvent` 前の `step.run` は memoize → checkpoint 再開で二重発火なし |
+| | `Realtime` publish（step-start/tool-call/token/completion/error）→ SSE + `useJobStream` |
+| | 永続 step backend（Postgres/Redis）で再起動跨ぎ継続 |
+| | `waitForEvent({ timeout: "7d" })` の日跨ぎ suspend → 翌日イベントで resume（E2E 対象） |
 
 ---
 
@@ -257,14 +254,14 @@ Phase 3 の耐久ワークフローエンジンは **Inngest（TS SDK, self-host
 
 ---
 
-## 11. 次アクション（Task 11.2 以降への申し送り）
+## 11. 次アクション（以降への申し送り）
 
 - **11.2**: `packages/schemas/src/workflows.ts` に supervisor→specialist の step I/O Zod スキーマと
   `JobEvent` 判別共用体を **エンジン非依存**で定義（Inngest API は import しない = schemas leaf 規律）。
 - **12.x**: `createSupervisorWorkflow(deps)` を Inngest `createFunction` の step 群として実装、
   `toolApproval` ポリシー中断を `step.waitForEvent` に接続。
 - **13/14.x**: `apps/worker`（Connect 常駐）+ Dockerfile/compose、`POST /api/jobs`→`inngest.send`、
-  SSE Route Handler + `useJobStream`（Realtime 購読）。実 PoC 実測（R3.7/3.8 E2E）は 8.1 FLAG 解消環境で兼ねる。
+  SSE Route Handler + `useJobStream`（Realtime 購読）。実 PoC 実測（E2E）は 8.1 FLAG 解消環境で兼ねる。
 
 ---
 
@@ -283,5 +280,4 @@ Phase 3 の耐久ワークフローエンジンは **Inngest（TS SDK, self-host
   （activation / `tryUnblockConditions` / replay）。
 - Temporal self-hosting: 公式 `docs.temporal.io/self-hosted-guide`（multi-service / persistence DB /
   visibility）。
-- VAZ 側根拠: `research.md` L40–103・L149–155（AI SDK in-process 検証 + 責務分割 + BullMQ 除外）;
-  `plan.md` §Durable workflow engine（ADR-2）; `spec.md` R3.2/Q2。
+- VAZ 側根拠: L40–103・L149–155（AI SDK in-process 検証 + 責務分割 + BullMQ 除外）。

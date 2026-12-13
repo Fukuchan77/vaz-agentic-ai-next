@@ -2,10 +2,8 @@
 
 - **Status**: 承認済み（2026-10-05）
 - **Date**: 2026-10-05
-- **仕様根拠**: [`specs/009-agent-ui-and-beta-intake/spec.md`](../../specs/009-agent-ui-and-beta-intake/spec.md) R5.1, R5.2, R5.3, R5.4, R5.5, R5.6
-- **関連レビュー**: [`specs/009-agent-ui-and-beta-intake/reviews/ts7-constitution-r1.md`](../../specs/009-agent-ui-and-beta-intake/reviews/ts7-constitution-r1.md)
 
-散文は日本語、識別子・型・パス・コードは英語（`spec.json` `language: ja`）。
+散文は日本語、識別子・型・パス・コードは英語。
 
 ## Context
 
@@ -20,7 +18,7 @@
 
 **ルートワークスペースのコンパイラとして TypeScript 7 を正式採用し、`openapi-typescript` と TypeScript 6.0.3 を `@vaz/schemas` パッケージ内に局所的に隔離する二層コンパイラ構成を採用する。**
 
-1. **二層コンパイラ構成（DES-1.8）**:
+1. **二層コンパイラ構成**:
    - ルート `package.json` の `typescript` devDependency を stable 7.x（`^7.0.0`）へ昇格する。
    - `packages/schemas/package.json` の devDependencies に `openapi-typescript`（7.13.0）と `typescript`（`6.0.3`）を配置し、`openapi-typescript` 専用の toolchain として TypeScript 6 を所有させる。
    - `mise run openapi:gen` は `@vaz/schemas` の隔離された TypeScript 6 環境を用いて実行し、生成される contracts の byte-identical な同一性を維持する。
@@ -42,7 +40,7 @@
 
 ## 撤去・一本化条件（Re-trigger / Retirement Condition）
 
-上流の `openapi-typescript` が TypeScript 7 に正式対応した新バージョンをリリースし、兄弟リポジトリ `next-agentic-stack`（spec 001）での検証が完了した時点で、以下の手順で二層構成を解消しルート TS 7 に一本化する（spec 009 §8 deferred task 8.1 / REQ-028）：
+上流の `openapi-typescript` が TypeScript 7 に正式対応した新バージョンをリリースし、兄弟リポジトリ `next-agentic-stack` での検証が完了した時点で、以下の手順で二層構成を解消しルート TS 7 に一本化する：
 1. `packages/schemas` の `typescript`（6.0.3）devDependency を撤去する。
 2. `packages/schemas` の `openapi-typescript` を TS 7 対応版へ更新する。
 3. `mise run openapi:gen` をルート TypeScript 7 環境に一本化し、生成物が byte-identical であることを確認する。

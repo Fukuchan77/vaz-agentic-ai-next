@@ -9,7 +9,7 @@
      [`docs/agentic-engineering-review.md`](./agentic-engineering-review.md)
      (コミット `d3208e6`。指摘 V-1..V-7 / 計画 RV-1..RV-7)
   3. `pydantic-ai-sandbox` の 8 手法レビュー
-     `specs/document-review/agentic-engineering-review.md`(コミット `399633a`。
+     (コミット `399633a`。
      指摘 N-1..N-4 / 計画 NR-1..NR-4、姉妹編の 3 観点レビュー R1..R8 を含む)
 - **目的**: [HR] が提示する「TypeScript フロントエンド/オーケストレーション層 +
   Python バックエンド/データ・評価処理層」のハイブリッド構成を本リポジトリに適用すべきか、
@@ -27,7 +27,7 @@
   のみ)と **(2) LlamaIndex Faithfulness / Relevancy による RAG 忠実性評価の CI ゲート化**
   ([HR] §3.3)にある。どちらも TS エコシステムに実用同等物が薄く、Python 切り出しが合理的。
 - 一方 [HR] §1.1 の「チャット本線を Pydantic AI + `VercelAIAdapter` で置き換える」構成は、
-  本リポジトリでは**実装済み防御(system 側デリミタ対比・sticky taint R5.3・監査単一発火点・
+  本リポジトリでは**実装済み防御(system 側デリミタ対比・sticky taint・監査単一発火点・
   HITL 2 ゲート)の Python 再実装**を意味し、いま得られる便益より移行リスクが大きい。
   採用条件を固定した上でデフォルト非着手(選択肢 C を条件付き保留)とする。
 - 既存計画 RV-1..RV-7 の優先順位は**変更しない**。本検討はそれと直交する導入トラックであり、
@@ -45,7 +45,7 @@
 
 | 領域 | 現状 | [HR] が提案する Python 側の対応物 |
 |---|---|---|
-| チャット・オーケストレーション | `@vaz/agents` `createChatAgent`(AI SDK v7 `streamText` + `stopWhen` + `prepareStep` + `toolApproval`)。防御は R5.2/R5.3/R5.5 まで配線済み | Pydantic AI `Agent` + `VercelAIAdapter.dispatch_request()`([HR] §1.1) |
+| チャット・オーケストレーション | `@vaz/agents` `createChatAgent`(AI SDK v7 `streamText` + `stopWhen` + `prepareStep` + `toolApproval`)。防御は まで配線済み | Pydantic AI `Agent` + `VercelAIAdapter.dispatch_request()`([HR] §1.1) |
 | HITL | `needsApproval` + `createToolApprovalPolicy` + `RECIPIENT_ALLOWLIST` の独立 2 ゲート | `requires_approval=True` + フロント `addToolOutput()`([HR] §1.1) |
 | RAG 取り込み | `packages/rag/src/ingest`: テキスト系 3 拡張子のみ。embedding は `createEmbedder` が単一ライターとして provenance(provider/model/dim)を刻み、`assertNoProviderMixing` が混在を拒否。**次元は DDL 固定 768** | LlamaParse / Docling による PDF・図表の構造保持パーシング([HR] §1) |
 | RAG 評価 | tier1 ユニット評価 + tier3 LLM judge(`@vaz/evals`)。**忠実性(ハルシネーション有無)の回帰監視は無い** | LlamaIndex Faithfulness / Relevancy 評価モジュール([HR] §3.2)、PR ごとの CI ゲート(§3.3) |
@@ -59,7 +59,7 @@ sandbox は「パターン集」であり、そのまま import する対象で�
 
 | sandbox 資産 | 内容 | 本計画での使い方 |
 |---|---|---|
-| `patterns/rag/`(RAG レーン) | LlamaIndex 役割分担(Docling `HybridChunker` → `VectorStoreIndex` → top-k → 引用検証)。`chunk_id` 接地キー、dangling/empty 引用の loud-fail、決定論シーム(tokenizer / embed_model DI) | Phase B のパーシング API の設計原型。`locator`(page→section→char、ADR-4)規約は PDF 由来チャンクの引用表示に必要 |
+| `patterns/rag/`(RAG レーン) | LlamaIndex 役割分担(Docling `HybridChunker` → `VectorStoreIndex` → top-k → 引用検証)。`chunk_id` 接地キー、dangling/empty 引用の loud-fail、決定論シーム(tokenizer / embed_model DI) | Phase B のパーシング API の設計原型。`locator`(page→section→char)規約は PDF 由来チャンクの引用表示に必要 |
 | `patterns/sse/` | FastAPI + sse-starlette、判別共用体イベント契約、切断時のリソース解放、`httpx.ASGITransport` によるネットワークゼロ検証 | Python サービスの FastAPI 実装規律(テスト戦略含む)。Phase C に進む場合の SSE 中継の下敷き |
 | `patterns/hitl/` | stop/approve/resume ハーネス、`SessionStore` 予算累積、閉じた `stop_reason` 語彙 | Phase C の採用判断材料(`needsApproval` ↔ `requires_approval` 写像の実証コード) |
 | `patterns/contracts/` + ドリフトテスト | 依存ゼロの契約パッケージと「文書内コードブロック = 正本」を 1 点検証するドリフトテスト | §3.3 のスキーマ単一情報源の CI 検証方式として同型を採る |
@@ -90,7 +90,7 @@ sandbox は「パターン集」であり、そのまま import する対象で�
 | 構成 | RV-1..RV-7 のみ実施。Python 導入なし | チャット/ジョブ本線は VAZ のまま。`services/agent`(FastAPI)を**ステートレスな解析・評価サービス**として追加 | チャット本線を Pydantic AI + `VercelAIAdapter` へ移行。Next.js は BFF プロキシ化 |
 | PDF・複雑文書 ingest | 不可(TS に Docling/LlamaParse 同等が薄い) | ○ Docling/LlamaParse を Python 側で | ○ 同左 |
 | RAG 忠実性の CI ゲート | 自作 judge の拡張のみ(LlamaIndex Faithfulness 相当の再発明) | ○ LlamaIndex 評価モジュールをそのまま | ○ 同左 |
-| 実装済み防御の扱い | 温存 | **温存**(チャット経路に変更なし) | sticky taint(R5.3)・監査フック・承認ポリシー・allowlist を Python へ再実装。`VercelAIAdapter` の既定サニタイズ([HR] §1.1 注意点 1)と R5.2 の関係も再設計 |
+| 実装済み防御の扱い | 温存 | **温存**(チャット経路に変更なし) | sticky taint・監査フック・承認ポリシー・allowlist を Python へ再実装。`VercelAIAdapter` の既定サニタイズ([HR] §1.1 注意点 1)と の関係も再設計 |
 | 運用負荷 | 増なし | 中(ステートレス 1 サービス追加。DB/Redis 接続なし) | 大(認証境界の二重化 [HR] §1.1 注意点 2、デプロイ 2 系統、障害面の拡大) |
 | リスク | 機会損失(忠実性評価・PDF 対応の遅延) | 低〜中(境界契約のドリフトが主リスク → §3.3 で対策) | 中〜高(防御の再実装は退行の温床。移行中の二重メンテ) |
 
@@ -154,7 +154,7 @@ Phase A(評価):
 
 理由:
 
-- **768 次元 DDL 固定と provenance 混在拒否(R2.2/2.3)を無傷で保つ。** embedding の
+- **768 次元 DDL 固定と provenance 混在拒否を無傷で保つ。** embedding の
   書き込み経路が `packages/rag/src/ingest` の 1 箇所のままなら、Python 側が別の
   embedding モデルで汚染する事故が構造的に起きない。Python 側で embedding まで行う案は、
   provider/model/dim の provenance 文字列を 2 言語で一致させ続ける保守を生むため退ける。
@@ -165,7 +165,7 @@ Phase A(評価):
 
 チャンク契約は `@vaz/schemas/rag` の `retrievedChunkSchema` を基準にしつつ、PDF 由来の
 位置情報のため sandbox RAG レーンの `locator` 規約(page→section→char の文書種別非依存
-アンカー、sandbox ADR-4)を**追加フィールドとして**取り込む(optional、既存テキスト
+アンカー、sandbox)を**追加フィールドとして**取り込む(optional、既存テキスト
 ingest は不変)。
 
 ### 3.3 スキーマ単一情報源([HR] §1.2 の適用)
@@ -189,8 +189,8 @@ ingest は不変)。
 
 | 既存制約 | Python サービスへの適用 |
 |---|---|
-| モデル ID は `@vaz/config` のみ(R1.8/ADR-5、grep ゲート) | `services/agent/app/config.py` を**第 3 の免除ファイル**として `scripts/forbid-model-ids.sh` の対象拡張に追加(現免除: `model-allowlist.ts`、`schemas/src/env.ts`)。judge モデル等は env 経由 + `config.py` 内 allowlist で検証し、コード他所へのハードコードは TS 同様に禁止 |
-| R4.7 プライバシー契約(raw プロンプト/ツール引数をログしない) | FastAPI アクセスログ・アプリログに評価入力(question/answer 本文)を出さない。sandbox SSE レーンの R8.3(サニタイズ済み引数のみ)と同じ規律。監査が必要な項目は呼び出し側 TS の `deps.audit` に残す(発火点を増やさない) |
+| モデル ID は `@vaz/config` のみ(grep ゲート) | `services/agent/app/config.py` を**第 3 の免除ファイル**として `scripts/forbid-model-ids.sh` の対象拡張に追加(現免除: `model-allowlist.ts`、`schemas/src/env.ts`)。judge モデル等は env 経由 + `config.py` 内 allowlist で検証し、コード他所へのハードコードは TS 同様に禁止 |
+| プライバシー契約(raw プロンプト/ツール引数をログしない) | FastAPI アクセスログ・アプリログに評価入力(question/answer 本文)を出さない。sandbox SSE レーンの「サニタイズ済み引数のみ」と同じ規律。監査が必要な項目は呼び出し側 TS の `deps.audit` に残す(発火点を増やさない) |
 | 認証境界([HR] §1.1 注意点 2) | Phase A/B の呼び出し元は nightly CI と ingest CLI(人間の運用)のみなので、公開はせず**内部ネットワーク限定 + サービス間トークン**で足りる。ブラウザから到達させない(Next.js BFF 経由にしない限りエンドユーザ経路は存在しない)。Phase C に進む場合のみ JWT 検証ミドルウェアが必須になる |
 | 供給網ゲート(`allowBuilds` / `minimumReleaseAge`) | Python 側は uv lock + 依存監査(pip-audit、sandbox の manual ステージと同型)で対応。思想(「audited な明示的許可」)を揃える |
 | fail-soft テレメトリ | OTel 計装は `observability/` に隔離し、初期化失敗でサービスを落とさない。スパン属性は TS 側 `gen_ai.*` 規約と揃え、`jobId`/`caseId` で両言語のトレースを突き合わせ可能にする(AO-1) |
@@ -247,12 +247,12 @@ Phase C(採用条件成立時のみ。PL-1/2 のサービス・契約 CI が土�
 
 着手時に必ず移植・再設計する項目(逆に言えば C の見積りの本体):
 
-- system プロンプト(RV-1 成果)と R5.2 デリミタ規約 → Pydantic AI の
+- system プロンプト(RV-1 成果)と デリミタ規約 → Pydantic AI の
   system/instructions への写像。`VercelAIAdapter` の既定サニタイズ([HR] §1.1 注意点 1)
-  は**無効化しない**前提で R5.2 と重複整理。
-- sticky taint(R5.3)— Pydantic AI に既製の等価物なし。run スコープの状態として
+  は**無効化しない**前提で、重複を整理する。
+- sticky taint— Pydantic AI に既製の等価物なし。run スコープの状態として
   自前実装(sandbox HITL レーンの `SessionStore` 状態機械が参考実装)。
-- 監査単一発火点(R5.5/R4.7)と `needsApproval` ↔ `requires_approval` +
+- 監査単一発火点と `needsApproval` ↔ `requires_approval` +
   `addToolOutput()` の写像、`RECIPIENT_ALLOWLIST` の移植(committed-code 原則維持)。
 - 認証: FastAPI 前段の JWT 検証([HR] §1.1 注意点 2)+ Next.js `route.ts` の
   BFF プロキシ化([HR] §1.3)。

@@ -2,11 +2,8 @@
 
 - **Status**: Accepted
 - **Date**: 2026-09-21
-- **仕様根拠**: `specs/006-repo-consolidation/spec.md` R4.1〜R4.6, NFR-3（本 ADR の起票元）、
-  `specs/inherited/001-agentic-ai-core-p0/spec-agenticai-core.md` v1.7（supersede 対象）、
-  `specs/memory/constitution.md` v1.2.0（本 ADR が従う統治規範）
 
-散文は日本語、識別子・型・パス・コードは英語（`spec.json` `language: ja` の慣例に合わせる）。
+散文は日本語、識別子・型・パス・コードは英語。
 
 ---
 
@@ -16,18 +13,18 @@ Agentic AI 系 5 リポジトリ（`vaz-ai-next` / `fastapi-pydantic-ai-agent` /
 `pydantic-ai-agentic-patterns` / `vaz-agentic-ai-next`）には、**統合の向きについて独立に書かれた
 2 つの設計判断**が存在していた。
 
-1. **`vaz-agentic-ai-next@claude/agentic-ai-repo-design-3k8e32` の `specs/001-agentic-ai-core-p0/`**
+1. **`vaz-agentic-ai-next@claude/agentic-ai-repo-design-3k8e32` の継承 spec**
    （2026-08-29 起票・v1.7・53 要件・approved）は、**新リポジトリ側が `vaz-ai-next` を取り込む**
    向きで設計されていた。同 spec `spec.json` の `repository.note` はこれを明文で述べている:
    「This repository is NOT vaz-ai-next. vaz-ai-next is an upstream repository whose contents are
-   imported by T-0.」同 spec `tasks.md` の T-0 は「母体 monorepo の取り込み」、T-1.2/T-1.3 は
+   imported by T-0.」同 spec の T-0 は「母体 monorepo の取り込み」、T-1.2/T-1.3 は
    `turbo.json` とルート `pyproject.toml` の新設、T-2 は `fastapi-pydantic-ai-agent` を
    `apps/agent-api` として移植する内容だった。
 
-2. **2026-09-21 の統合計画**（`specs/006-repo-consolidation/` の入力）は逆の向きを採った:
+2. **2026-09-21 の統合計画**（当時の入力）は逆の向きを採った:
    **`vaz-ai-next` をリネームして昇格させる**。根拠は `vaz-ai-next` が polyglot レーン分離・
    durable HITL・3 層 evals・境界契約 codegen を**既に実装済み**であり、再構築するより
-   実体を昇格させるほうが実装量が少ないという判断（`specs/006-repo-consolidation/spec.md` 前文）。
+   実体を昇格させるほうが実装量が少ないという判断（前文）。
 
 `vaz-agentic-ai-next` は 2026-09-21 に `vaz-agentic-ai-next-archive` へリネームされ、
 `vaz-ai-next` が `vaz-agentic-ai-next` として昇格した（Task 1/2、`pdca/do.md`）。両文書は
@@ -41,7 +38,7 @@ Agentic AI 系 5 リポジトリ（`vaz-ai-next` / `fastapi-pydantic-ai-agent` /
 
 ### 1. supersede する対象（機構のみ）
 
-継承 spec `specs/inherited/001-agentic-ai-core-p0/tasks.md` のうち、次の 4 タスクは
+継承 spec のうち、次の 4 タスクは
 本統合の向きと矛盾するため実行しない:
 
 | タスク | 内容 | supersede する理由 |
@@ -53,12 +50,12 @@ Agentic AI 系 5 リポジトリ（`vaz-ai-next` / `fastapi-pydantic-ai-agent` /
 
 **53 要件（chat / HITL / RAG / 可観測性 / CI）は supersede しない。** これらは
 「何を実現するか」の記述であり、「どう組み立てるか」の記述ではない。継承 spec
-`spec.md` 補遺（2026-09-06 反映、X-5/X-10/X-13/X-14 反映済み）も「本要件セクションの
+ 補遺（2026-09-06 反映、X-5/X-10/X-13/X-14 反映済み）も「本要件セクションの
 53 要件は増減していない」と記録しており、本 ADR はその状態を引き継ぐ。
 
 ### 2. 両文書が独立に同じ結論へ到達した事実
 
-継承 spec `tasks.md` の T-1.3 は着手前に **ADR-P0-05** を必須としており、その採用決定は
+継承 spec の T-1.3 は着手前に **ADR-P0-05** を必須としており、その採用決定は
 **候補 (a)**: 「`apps/agent-api` を uv workspace のメンバーに**含めない**。独自 `uv.lock`
 （`cd apps/agent-api && uv lock`）を持ち、Turborepo の Python 管理外となる。Python タスクは
 `mise` 直接実行（退避経路 — ADR-P0-01）で運用する」だった。
@@ -90,17 +87,16 @@ Agentic AI 系 5 リポジトリ（`vaz-ai-next` / `fastapi-pydantic-ai-agent` /
   （2026-09 時点）。土台を賭けるべき成熟度にない。
 - 継承 spec §12 R14: 「どのメンバーを uv workspace に含めるかは、Turborepo の Python サポートの
   採否と同一の決定である」。Turborepo を採らない以上、uv workspace 化それ自体の動機も消える。
-- `[tool.turbo] name = "..."` の宣言義務（継承 spec `tasks.md` T-1.3 が指摘する
+- `[tool.turbo] name = "..."` の宣言義務（継承 spec T-1.3 が指摘する
   「未宣言だと turbo が `The uv workspace has no name.` で起動しない」制約）は、
   Turborepo を採らない本 ADR の下では発生しない。
 
 ## Consequences
 
-- `specs/inherited/001-agentic-ai-core-p0/` は**参照専用**として保持する。53 要件は将来の
-  Phase（services/api 以降）で個別に引用され、実装タスクへ落とし込まれる際に本 spec の
-  トレーサビリティキーとして使われる。ハブの `001-vaz-ai-update` との採番衝突を避けるため
-  `specs/` 直下ではなく `specs/inherited/` に隔離する（R4.2）。
-- `specs/inherited/001-agentic-ai-core-p0/spec.md` のヘッダには「`approvals.tasks` は未承認」
+- 継承 spec は**参照専用**として保持する。53 要件は将来の
+  Phase（services/api 以降）で個別に引用され、実装タスクへ落とし込まれる際にトレーサビリティキーとして使われる。ハブ側の採番との衝突を避けるため
+  通常の spec 直下ではなく `inherited/` に隔離する。
+- 継承 spec のヘッダには「`approvals.tasks` は未承認」
   という記述が残るが、同 spec の `spec.json` は `approvals.{requirements,design,tasks}` を
   いずれも `approved: true` としている。両者の不整合は継承元の記録上の揺れであり、本 ADR は
   構造化データである `spec.json` を優先する（本 spec `spec.json` の `approvals` フィールドと
@@ -122,10 +118,10 @@ Agentic AI 系 5 リポジトリ（`vaz-ai-next` / `fastapi-pydantic-ai-agent` /
 
 ## References
 
-- [`specs/006-repo-consolidation/spec.md`](../../specs/006-repo-consolidation/spec.md) R4（本 ADR の起票元）
-- [`specs/006-repo-consolidation/plan.md`](../../specs/006-repo-consolidation/plan.md) §2.1
-- [`specs/inherited/001-agentic-ai-core-p0/spec-agenticai-core.md`](../../specs/inherited/001-agentic-ai-core-p0/spec-agenticai-core.md) v1.7（supersede 対象の一次情報源）
-- [`specs/inherited/001-agentic-ai-core-p0/tasks.md`](../../specs/inherited/001-agentic-ai-core-p0/tasks.md) T-0, T-1.2, T-1.3, T-2, ADR-P0-05
+- R4（本 ADR の起票元）
+- §2.1
+- v1.7（supersede 対象の一次情報源）
+- T-0, T-1.2, T-1.3, T-2, ADR-P0-05
 - [`.sdd/memory/constitution.md`](../../.sdd/memory/constitution.md) v1.2.0
 - [`docs/cross-repo-adoption-review.md`](../cross-repo-adoption-review.md) §6 追記
 - [`docs/adr/0001-mcp-position.md`](./0001-mcp-position.md)（節構成の前例）

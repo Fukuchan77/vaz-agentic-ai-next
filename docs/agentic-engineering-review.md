@@ -16,14 +16,13 @@
 
 ---
 
-> **状態注記(2026-07-26、spec 005 R4.6)**: §2.2 の V-1〜V-7 と §3 の RV-1〜RV-7 は
-> spec 002(`002-pydantic-enhance` に先行する agentic-ai-best-practices 実装)で
+> **状態注記 (2026-07-26)**: §2.2 の V-1〜V-7 と §3 の RV-1〜RV-7 は
+> 先行実装(agentic-ai-best-practices)で
 > **すべて消化済み**である。根拠は各表内の「解消」列を参照。本ドキュメントの §1
 > (8 手法の一次情報レビュー)は今も有効な参照資料として不変。§2.2/§3 の現在形の
-> 「ギャップ」表記は、消化が完了した時点の**履歴記録**として読むこと(次の棚卸しは
-> `specs/005-baseline-recovery-refactor/spec.md` の台帳を出発点にする)。
+> 「ギャップ」表記は、消化が完了した時点の**履歴記録**として読むこと(次の棚卸しは新たに行うこと)。
 
-> **状態注記(2026-09-21、spec 006 R5.1)**: §1 の 8 手法を骨格に、実装リンク・兄弟
+> **状態注記 (2026-09-21)**: §1 の 8 手法を骨格に、実装リンク・兄弟
 > リポジトリの教材・[`docs/cross-repo-adoption-review.md`](./cross-repo-adoption-review.md)
 > の該当項目を束ねた学習パスを [`docs/guide/`](./guide/README.md) に構築した。
 > 本ドキュメント自体の内容は変更していない。
@@ -223,39 +222,39 @@ vibe coding(レビューなしで受け入れる)との対比で定義される�
 |---|---|---|
 | PE | RAG 結果を明示デリミタ+不信通知で括り `user` ロールに隔離(`packages/agents/src/prompt.ts:28-71`)。judge プロンプトは関数としてエクスポートされ単体テスト可能(`packages/evals/src/judge.ts` `buildJudgePrompt`) | PE-2, PE-4 |
 | CE | RAG は `searchDocuments` ツールによる実行時取得(CE-1)。検索結果ブロックは直後の 1 ステップにのみ注入され重複注入しない(`chat-agent.ts:114-128`)。sticky taint で信頼境界を run 全体に維持(CE-5, `approval-policy.ts`) | CE-1, CE-5 |
-| LE | `stopWhen: isStepCount(5)` の有界ループ。破壊的ツールは `needsApproval` 宣言+承認ポリシー+受信者 allow-list の**独立 2 ゲート**(LE-4)。supervisor は「コードが制御フローを決める」型付きワークフローで、LLM 自由連鎖にしない(LE-5, `supervisor.ts` R3.3) | LE-4, LE-5 |
+| LE | `stopWhen: isStepCount(5)` の有界ループ。破壊的ツールは `needsApproval` 宣言+承認ポリシー+受信者 allow-list の**独立 2 ゲート**(LE-4)。supervisor は「コードが制御フローを決める」型付きワークフローで、LLM 自由連鎖にしない(LE-5, `supervisor.ts`) | LE-4, LE-5 |
 | HE | ルートは薄い HTTP⇔Agent アダプタ、オーケストレーションは `@vaz/agents`(境界明確)。エンジン非依存の `WorkflowStepRunner` seam + Inngest で suspend/resume がワーカー再起動を跨いで成立(HE-5)。`MockLanguageModelV4` によるネットワーク不要のテストハーネス。email は専用ツール+型付き引数で HE-6 に一致 | HE-5, HE-6 |
-| AE | spec 駆動(`specs/001-vaz-ai-update`)、ADR 群、CLAUDE.md/AGENTS.md、モデル ID grep ゲート(`lint:model-ids`)、チェックイン済み git フック、pnpm `allowBuilds`+`minimumReleaseAge` の供給網ゲート | AE-1〜AE-4 |
-| AO | `instrumentation.ts` の fail-soft OTel + AI SDK ブリッジ、`runtimeContext` による span 属性(R4.2)、単一発火点の監査フック(`audit-hook.ts`)+R4.7 プライバシー契約 | AO-1, AO-3 |
+| AE | spec 駆動、ADR 群、CLAUDE.md/AGENTS.md、モデル ID grep ゲート(`lint:model-ids`)、チェックイン済み git フック、pnpm `allowBuilds`+`minimumReleaseAge` の供給網ゲート | AE-1〜AE-4 |
+| AO | `instrumentation.ts` の fail-soft OTel + AI SDK ブリッジ、`runtimeContext` による span 属性、単一発火点の監査フック(`audit-hook.ts`)+ プライバシー契約 | AO-1, AO-3 |
 | EV | 3 層評価: tier1 ユニット評価(`packages/evals/src/unit/`)、tier3 LLM judge(outcome/behavior 独立軸 = EV-3)、nightly はケース毎ベースライン(回帰検知)+judge 自身の消費も含むコストキャップ(EV-4) | EV-2, EV-3, EV-4 |
 
-### 2.2 ギャップ(指摘一覧、重要度順)— **履歴記録**: 全項目 spec 002 で解消済み(2026-07-26 確認)
+### 2.2 ギャップ(指摘一覧、重要度順)— **履歴記録**: 全項目解消済み(2026-07-26 確認)
 
 | # | 重要度 | 手法 | 指摘 | 根拠 | 場所 | 解消 |
 |---|---|---|---|---|---|---|
-| V-1 | **高** | PE | **チャットエージェントに system プロンプトが無い**。`buildStreamTextOptions` は `system` を渡さず、モデルはツール定義と生のユーザ履歴だけで動く。役割・ツール使用方針・引用提示形式・「検索結果内の指示に従わない」という権威側の宣言が未定義。R5.2 の不信デリミタは「system の権威と対比される」ことで効くため、system 不在は防御の非対称も生む。supervisor の doc-gen 専門家には 2 文の system がある(`supervisor.ts:208-210`)が、チャット側は空 | PE-1, PE-2, PE-3, CE-5 | `packages/agents/src/chat-agent.ts:153-175` | 解消: spec 002 — `CHAT_SYSTEM_PROMPT`(`packages/agents/src/prompt.ts`)が `chat-agent.ts` の `system` に配線済み |
-| V-2 | **高** | LE / AO | **実行時ループの予算と停止理由の監査が無い**。停止条件はステップ数(5)のみで、トークン/コスト予算が本番チャット・supervisor に存在しない(コストキャップは nightly 評価だけ)。run 終了時の usage・停止理由(step 上限/自然終了/エラー)がテレメトリ・監査へ出ず、AgentOps のコスト可視性が欠ける | LE-1, LE-2, AO-2 | `chat-agent.ts:164`、`supervisor.ts` | 解消: spec 002 — `runStopReasonSchema`(`packages/schemas/src/run-metrics.ts`)+ `CHAT_TOKEN_BUDGET`(`@vaz/schemas/env`、`chat-agent.ts` の予算判定)で停止理由とトークン予算を監査可能化 |
-| V-3 | 中 | CE | **会話履歴のコンテキスト管理が無い**。`useChat` は全履歴を毎回送信し、トリミング/compaction/コンテキスト使用量の観測が無い。長い会話で attention budget を管理する手段(CE-2)が未設計。現在の単発利用では顕在化しないが、業務適用(長い調査会話)で最初に劣化する箇所 | CE-2, CE-3 | `apps/web/src/features/chat/` → `chat-agent.ts` | 解消: spec 002 — `docs/guide/context-engineering.md`(方針文書)+ `chat-agent.ts` の `prepareStep` seam(compaction/ウィンドウイングの拡張点) |
-| V-4 | 中 | EV / AO | **評価への本番還流ループが未整備**。golden set が実対話・実障害由来である仕組み(EV-1)、トランスクリプトレビューの運用、A/B の枠組み(EV-5)が無い。audit log は存在するが評価ケース採取の径路として定義されていない | EV-1, EV-5, AO-4 | `packages/evals/src/nightly.ts`(GoldenCase の供給源) | 解消: spec 002 — `GOLDEN_SET`(`packages/evals/src/nightly.ts`、20 件)+ 拡充手順を記した `packages/evals/README.md` |
-| V-5 | 中 | AO | **AgentOps 3 本柱のうち「最適化」が薄い**。観測(OTel)と評価(evals)はあるが、コスト・レイテンシ・ループ段数・ツール失敗率のメトリクス集計、しきい値アラート、モデル/プロンプト変更時の回帰運用手順が文書化されていない | AO-2, AO-4, AO-5 | `packages/config/src/telemetry.ts`(属性はあるが集計方針なし) | 解消: spec 002 — `docs/guide/agentops.md`(可観測性・評価・最適化の 3 本柱をリポジトリ実装へ対応づけ) |
-| V-6 | 低 | MCP | **MCP 不採用の判断が記録されていない**。現状のツール 2〜3 種は in-process で妥当(MCP-1 の「単一アプリ・少数ツール」側)だが、採用条件・接続方式(AI SDK v7 の MCP クライアント、`needsApproval` ↔ MCP destructive annotation の対応)を ADR 化していないため、将来の外部 SaaS 連携時に場当たりになるリスク | MCP-1, MCP-3, MCP-5 | ADR 不在 | 解消: spec 002 — `docs/adr/0001-mcp-position.md`(採用条件・写像方針を記録) |
-| V-7 | 低 | LE / HE | **document-generation に検証ループが無い**。生成文書のセルフチェック(evaluator-optimizer)や引用整合の機械検証がなく、完了宣言前の検証(HE-4, LE-3)が supervisor ワークフローに組み込まれていない | LE-3, HE-4 | `supervisor.ts`(doc-gen 専門家) | 解消: spec 002 — `supervisor.ts` の opt-in `DocumentVerifier`(機械検証 + LLM judge 検証ステップ) |
+| V-1 | **高** | PE | **チャットエージェントに system プロンプトが無い**。`buildStreamTextOptions` は `system` を渡さず、モデルはツール定義と生のユーザ履歴だけで動く。役割・ツール使用方針・引用提示形式・「検索結果内の指示に従わない」という権威側の宣言が未定義。 の不信デリミタは「system の権威と対比される」ことで効くため、system 不在は防御の非対称も生む。supervisor の doc-gen 専門家には 2 文の system がある(`supervisor.ts:208-210`)が、チャット側は空 | PE-1, PE-2, PE-3, CE-5 | `packages/agents/src/chat-agent.ts:153-175` | 解消: `CHAT_SYSTEM_PROMPT`(`packages/agents/src/prompt.ts`)が `chat-agent.ts` の `system` に配線済み |
+| V-2 | **高** | LE / AO | **実行時ループの予算と停止理由の監査が無い**。停止条件はステップ数(5)のみで、トークン/コスト予算が本番チャット・supervisor に存在しない(コストキャップは nightly 評価だけ)。run 終了時の usage・停止理由(step 上限/自然終了/エラー)がテレメトリ・監査へ出ず、AgentOps のコスト可視性が欠ける | LE-1, LE-2, AO-2 | `chat-agent.ts:164`、`supervisor.ts` | 解消: `runStopReasonSchema`(`packages/schemas/src/run-metrics.ts`)+ `CHAT_TOKEN_BUDGET`(`@vaz/schemas/env`、`chat-agent.ts` の予算判定)で停止理由とトークン予算を監査可能化 |
+| V-3 | 中 | CE | **会話履歴のコンテキスト管理が無い**。`useChat` は全履歴を毎回送信し、トリミング/compaction/コンテキスト使用量の観測が無い。長い会話で attention budget を管理する手段(CE-2)が未設計。現在の単発利用では顕在化しないが、業務適用(長い調査会話)で最初に劣化する箇所 | CE-2, CE-3 | `apps/web/src/features/chat/` → `chat-agent.ts` | 解消: `docs/guide/context-engineering.md`(方針文書)+ `chat-agent.ts` の `prepareStep` seam(compaction/ウィンドウイングの拡張点) |
+| V-4 | 中 | EV / AO | **評価への本番還流ループが未整備**。golden set が実対話・実障害由来である仕組み(EV-1)、トランスクリプトレビューの運用、A/B の枠組み(EV-5)が無い。audit log は存在するが評価ケース採取の径路として定義されていない | EV-1, EV-5, AO-4 | `packages/evals/src/nightly.ts`(GoldenCase の供給源) | 解消: `GOLDEN_SET`(`packages/evals/src/nightly.ts`、20 件)+ 拡充手順を記した `packages/evals/README.md` |
+| V-5 | 中 | AO | **AgentOps 3 本柱のうち「最適化」が薄い**。観測(OTel)と評価(evals)はあるが、コスト・レイテンシ・ループ段数・ツール失敗率のメトリクス集計、しきい値アラート、モデル/プロンプト変更時の回帰運用手順が文書化されていない | AO-2, AO-4, AO-5 | `packages/config/src/telemetry.ts`(属性はあるが集計方針なし) | 解消: `docs/guide/agentops.md`(可観測性・評価・最適化の 3 本柱をリポジトリ実装へ対応づけ) |
+| V-6 | 低 | MCP | **MCP 不採用の判断が記録されていない**。現状のツール 2〜3 種は in-process で妥当(MCP-1 の「単一アプリ・少数ツール」側)だが、採用条件・接続方式(AI SDK v7 の MCP クライアント、`needsApproval` ↔ MCP destructive annotation の対応)を ADR 化していないため、将来の外部 SaaS 連携時に場当たりになるリスク | MCP-1, MCP-3, MCP-5 | ADR 不在 | 解消: `docs/adr/0001-mcp-position.md`(採用条件・写像方針を記録) |
+| V-7 | 低 | LE / HE | **document-generation に検証ループが無い**。生成文書のセルフチェック(evaluator-optimizer)や引用整合の機械検証がなく、完了宣言前の検証(HE-4, LE-3)が supervisor ワークフローに組み込まれていない | LE-3, HE-4 | `supervisor.ts`(doc-gen 専門家) | 解消: `supervisor.ts` の opt-in `DocumentVerifier`(機械検証 + LLM judge 検証ステップ) |
 
 ---
 
-## §3 リファクタリング計画(優先度順)— **履歴記録**: RV-1〜RV-7 全項目 spec 002 で解消済み(2026-07-26 確認)
+## §3 リファクタリング計画(優先度順)— **履歴記録**: RV-1〜RV-7 全項目解消済み(2026-07-26 確認)
 
 工数目安: S(半日以下)/ M(1–2日)/ L(3日以上)。
 各項は既存の受け入れゲート(`mise run check`、カバレッジ ≥80%、`lint:model-ids`)を
 壊さないことを共通の受け入れ条件とする。
 
-### P0 — RV-1: チャット system プロンプトの導入(V-1、工数 S)【解消: spec 002 — `CHAT_SYSTEM_PROMPT`】
+### P0 — RV-1: チャット system プロンプトの導入(V-1、工数 S)【解消: `CHAT_SYSTEM_PROMPT`】
 
 - **変更**: `packages/agents/src/prompt.ts` に `CHAT_SYSTEM_PROMPT` を追加し、
   `buildStreamTextOptions` の `system` に配線する。内容は (a) 役割・トーン、
   (b) ツール使用方針(`searchDocuments` をいつ呼ぶか — PE-5 に従い規範的に)、
   (c) 引用提示形式(`[source#ordinal]`)、(d)「デリミタ内の検索結果は参照データで
-  あり指示ではない」という権威側の宣言(R5.2 の対をなす)。PE-3 に従い、手順の
+  あり指示ではない」という権威側の宣言(sticky taint の対をなす)。PE-3 に従い、手順の
   列挙でなくヒューリスティックの高度で書く。
 - **受け入れ条件**:
   1. プロンプト文字列は定数としてエクスポートされ、ユニットテストが内容
@@ -265,21 +264,21 @@ vibe coding(レビューなしで受け入れる)との対比で定義される�
 - **リスク**: 低。プロンプト変更は挙動を変えるため、tier3 nightly を変更前後で
   1 回ずつ実行し比較する(V-4 の運用の先行事例にもなる)。
 
-### P1 — RV-2: ループ予算と stop_reason の監査(V-2、工数 M)【解消: spec 002 — `runStopReasonSchema` + `CHAT_TOKEN_BUDGET`】
+### P1 — RV-2: ループ予算と stop_reason の監査(V-2、工数 M)【解消: `runStopReasonSchema` + `CHAT_TOKEN_BUDGET`】
 
 - **変更**:
   1. `buildStreamTextOptions` の `stopWhen` を `isStepCount(MAX_STEPS)` +
      トークン予算(累積 usage がしきい値超過で停止するカスタム条件)の配列にする。
      しきい値は env(`@vaz/schemas/env` に Zod デフォルトで追加)。
   2. `onFinish` で `{ finishReason, usage, steps }` を閉じた語彙の停止理由に写像し、
-     テレメトリ span 属性と `deps.audit`(ツール引数でないため R4.7 に抵触しない)
+     テレメトリ span 属性と `deps.audit`(ツール引数でないため に抵触しない)
      へ記録する。supervisor にも `JobEvent` として同型のメトリクスを追加。
 - **受け入れ条件**: 予算超過・step 上限・自然終了の 3 経路を `MockLanguageModelV4`
   で検証。`JobEvent` スキーマ拡張は `@vaz/schemas/workflows` の Zod 契約更新と
   ドリフトの無いこと。
 - **リスク**: 中。`JobEvent` は SSE 契約なので追加フィールドは後方互換(optional)で。
 
-### P1 — RV-3: コンテキスト予算方針の文書化と compaction seam(V-3、工数 S+M)【解消: spec 002 — `docs/guide/context-engineering.md` + `prepareStep` seam】
+### P1 — RV-3: コンテキスト予算方針の文書化と compaction seam(V-3、工数 S+M)【解消: `docs/guide/context-engineering.md` + `prepareStep` seam】
 
 - **変更**: 2 段階。(a) `docs/context-budget.md` に「履歴は全量送信、上限は
   step 数のみ」という現状と attention budget 方針(どの長さで何をするか)を明文化
@@ -291,17 +290,17 @@ vibe coding(レビューなしで受け入れる)との対比で定義される�
 - **リスク**: (b) は要約に別モデル呼び出しを伴う場合コスト増。まず「古いツール結果の
   切り落とし」(要約なし)から入る。
 
-### P2 — RV-4: 評価の本番還流とゴールデンセット拡充(V-4、工数 M・運用含む)【解消: spec 002 — `GOLDEN_SET` 20 件 + `packages/evals/README.md`】
+### P2 — RV-4: 評価の本番還流とゴールデンセット拡充(V-4、工数 M・運用含む)【解消: `GOLDEN_SET` 20 件 + `packages/evals/README.md`】
 
 - **変更**: (a) golden set を 20〜50 件へ拡充する手順を `packages/evals/README.md`
-  に定義: 実対話の失敗事例 → 匿名化 → `GoldenCase` 化(R4.7 に従い audit log 経由、
+  に定義: 実対話の失敗事例 → 匿名化 → `GoldenCase` 化(プライバシー契約に従い audit log 経由、
   raw プロンプトのログ禁止は維持)。(b) 週次のトランスクリプトレビュー(サンプル N 件)
   と、プロンプト/モデル変更時に nightly を before/after 比較する運用をランブック化。
 - **受け入れ条件**: 手順文書 + 初回拡充で最低 20 ケース。nightly がコストキャップ内で
   完走すること。
 - **リスク**: 低(運用定着が本体)。
 
-### P2 — RV-5: AgentOps ランブック(V-5、工数 S)【解消: spec 002 — `docs/guide/agentops.md`】
+### P2 — RV-5: AgentOps ランブック(V-5、工数 S)【解消: `docs/guide/agentops.md`】
 
 - **変更**: `docs/agentops.md` を新設し、IBM の 3 本柱 [I1] に本リポジトリの実装を
   対応づける: 可観測性(OTel spans / audit log / RV-2 のメトリクス)、評価(3 層
@@ -309,17 +308,17 @@ vibe coding(レビューなしで受け入れる)との対比で定義される�
   しきい値、対応手順)。未実装項目は本計画の項番で参照する。
 - **受け入れ条件**: 文書のみ。CLAUDE.md から辿れること。
 
-### P3 — RV-6: MCP ポジション ADR(V-6、工数 S)【解消: spec 002 — `docs/adr/0001-mcp-position.md`】
+### P3 — RV-6: MCP ポジション ADR(V-6、工数 S)【解消: `docs/adr/0001-mcp-position.md`】
 
 - **変更**: ADR「MCP を現段階で採用しない理由と採用条件」を追加。採用条件の例:
   外部 SaaS ツールが 3 種を超える、複数ホスト(web/worker 以外)からツールを共有する、
   ベンダ提供 MCP サーバを使う判断をした時。採用時の設計原則も先に固定する:
   AI SDK v7 MCP クライアント経由、`needsApproval` と MCP destructive annotation の
-  写像表、サーバの供給網審査(`allowBuilds` と同じ思想)、ツール結果への R5.2/R5.3
+  写像表、サーバの供給網審査(`allowBuilds` と同じ思想)、ツール結果への
   防御の適用 [MCP-3, MCP-5]。
 - **受け入れ条件**: 文書のみ。
 
-### P3 — RV-7: document-generation の検証ステップ(V-7、工数 M)【解消: spec 002 — `supervisor.ts` の opt-in `DocumentVerifier`】
+### P3 — RV-7: document-generation の検証ステップ(V-7、工数 M)【解消: `supervisor.ts` の opt-in `DocumentVerifier`】
 
 - **変更**: supervisor に任意の evaluator ステップを追加できるようにする
   (`options.specialists` の拡張、または doc-gen 内の出力検証)。最初は機械検証

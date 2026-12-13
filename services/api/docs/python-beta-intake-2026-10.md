@@ -1,13 +1,13 @@
 # Python ベータレーン取り込み証跡 (2026-10)
 
 `pydantic-ai-sandbox` の `docs/hub-intake-2026-10.md` に記録された L1〜L4 の取り込み候補のうち、
-H1・H2（slowapi 置き換え）は spec 008 ですでに取り込み済み。本ドキュメントは残る L1〜L4 の証跡を記録する。
+H1・H2（slowapi 置き換え）は すでに取り込み済み。本ドキュメントは残る L1〜L4 の証跡を記録する。
 
-仕様の参照先: `specs/009-agent-ui-and-beta-intake/spec.md` REQ-029〜REQ-033、DES-1.9。
+仕様の参照先: REQ-029〜、。
 
 ---
 
-## L1: `UsageLimits` と全体タイムアウト (REQ-029, REQ-030)
+## L1: `UsageLimits` と全体タイムアウト
 
 ### 判定: **既充足** (audit 2026-10)
 
@@ -42,7 +42,7 @@ H1・H2（slowapi 置き換え）は spec 008 ですでに取り込み済み。�
 
 ---
 
-## L2: RAG 応答の引用 (REQ-030)
+## L2: RAG 応答の引用
 
 ### 判定: **既充足** (audit 2026-10)
 
@@ -72,7 +72,7 @@ H1・H2（slowapi 置き換え）は spec 008 ですでに取り込み済み。�
 
 ---
 
-## L3: ツール description とモデルへ公開するスキーマ (REQ-031)
+## L3: ツール description とモデルへ公開するスキーマ
 
 ### 判定: **充足** (audit + inspection test 追加済み)
 
@@ -87,7 +87,7 @@ H1・H2（slowapi 置き換え）は spec 008 ですでに取り込み済み。�
 | structured output | `ChatOutput.reply` | `agents/chat_agent.py` | フィールド description はなく、Pydantic が型名のみ渡す |
 
 `mock_web_search` のドキュメントには以前 `⚠️ WARNING` 注記が docstring にあったが、
-`# DEV-ONLY STUB` コメントとして分離済みである（spec 009 task 6.2 で確認）。
+`# DEV-ONLY STUB` コメントとして分離済みである（確認済み）。
 
 inspection test の証跡:
 - `tests/unit/agents/test_tools_mock.py::TestMockToolDescriptionSentToModel::test_description_and_param_docs_carry_no_developer_commentary`
@@ -97,7 +97,7 @@ inspection test の証跡:
 
 ---
 
-## L4: `Model.request()` の直接呼び出し一覧 (REQ-032)
+## L4: `Model.request()` の直接呼び出し一覧
 
 ### 判定: **充足** (audit + inventory test 追加済み)
 
@@ -125,17 +125,17 @@ inventory test の証跡:
 
 ---
 
-## REQ-033: sibling PR 報告
+##: sibling PR 報告
 
-spec 009 task 6.3 の完了条件として、`pydantic-ai-sandbox` へ以下の PR を作成し、
+完了条件として、`pydantic-ai-sandbox` へ以下の PR を作成し、
 本ドキュメントに URL と sibling commit を記録する。
 
 | 項目 | 値 |
 |---|---|
 | PR URL | *(task 6.3 完了時に記録)* |
 | sibling commit | *(task 6.3 完了時に記録)* |
-| 対象ファイル | `../pydantic-ai-sandbox/docs/hub-intake-2026-10.md`、`../pydantic-ai-sandbox/specs/014-hub-python-beta-lane/traceability.md` |
+| 対象ファイル | `../pydantic-ai-sandbox/docs/hub-intake-2026-10.md` |
 
 ---
 
-*このドキュメントは spec 009 task 6.1〜6.3 の証跡として管理する。*
+*このドキュメントは取り込み作業の証跡として管理する。*

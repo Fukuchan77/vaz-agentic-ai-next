@@ -2,9 +2,8 @@
 
 - **Status**: Accepted（Auth.js / `next-auth@5`, JWT session strategy）
 - **Date**: 2026-07-11
-- **仕様根拠**: Clarification Q5（`specs/001-vaz-ai-update/spec.md`）/ Task 18.1; R5.1
 
-散文は日本語、識別子・型・パス・コードは英語（`spec.json` `language: ja`）。
+散文は日本語、識別子・型・パス・コードは英語。
 
 ## 文書の位置づけ
 
@@ -15,14 +14,14 @@
 
 ## 1. 目的とスコープ
 
-R5.1: 「VAZ platform は社内 IdP OIDC（Entra ID / Google Workspace）でユーザーを認証し、`deps`
+「VAZ platform は社内 IdP OIDC（Entra ID / Google Workspace）でユーザーを認証し、`deps`
 経由でツール実行をユーザー権限にスコープする。IdP 連携方式（Auth.js か社内標準）は Phase 5 開始時に
-決定する」（`spec.md` Q5 は当初 deferred）。
+決定する」（当初は deferred）。
 
 本比較は「Auth.js（`next-auth`）」と「社内標準（`openid-client`/`oauth4webapi` 等のプリミティブを
 直接使うハンドロール OIDC Relying Party 実装）」の 2 択を、Next.js 16 App Router / 既存アーキ規約
-（`resolveModel()` の env 切替パターン、ADR-3 の deps 注入、Phase 1 の `db: null` 前提）への適合度で
-比較し確定する。確定結果は Task 18.2（`apps/web/src/lib/auth.ts`）の実装方針になる。
+（`resolveModel()` の env 切替パターン、deps 注入、Phase 1 の `db: null` 前提）への適合度で
+比較し確定する。確定結果は.2（`apps/web/src/lib/auth.ts`）の実装方針になる。
 
 ### 手法
 
@@ -42,7 +41,7 @@ PoC は本比較の範囲外——構造比較に留める）。
 | B. App Router / Edge 適合 | Server Component・Route Handler・Middleware での session 取得が Next.js 16 前提と整合するか |
 | C. セキュリティプリミティブの所有 | PKCE・state/nonce・JWKS 検証・トークン検証を自前実装するか、検証済み実装に委ねるか |
 | D. Phase 1 `db: null` との整合 | セッション永続化に DB adapter が必須か（`AgentDeps<DB = unknown>` は Phase 1 stateless） |
-| E. `runtimeContext.role` への写像 | セッション→`{ userId, role }`（Task 18.2）へのカスタムクレーム注入が自然か |
+| E. `runtimeContext.role` への写像 | セッション→`{ userId, role }`へのカスタムクレーム注入が自然か |
 | F. 運用フットプリント | 依存数・バージョン安定性・保守負荷 |
 
 ---
@@ -68,7 +67,7 @@ PoC は本比較の範囲外——構造比較に留める）。
 Auth.js v5 は App Router 専用に再設計されている（Context7 evidence, §9）:
 
 ```typescript
-// apps/web/src/lib/auth.ts（Task 18.2 で実装予定の骨格）
+// apps/web/src/lib/auth.ts（実装予定の骨格）
 import NextAuth from "next-auth";
 import MicrosoftEntraID from "next-auth/providers/microsoft-entra-id";
 import Google from "next-auth/providers/google";
@@ -108,7 +107,7 @@ OIDC の authorization code + PKCE フローは、state/nonce 検証・JWKS ロ�
   正しさを継続的に保証する負荷が発生する。
 
 **軸 C 判定**: **Auth.js 優位（決定的）**。認証はアプリケーションの信頼境界そのものであり、
-「car wheel の再発明を避ける」（ADR-2 と同じ原則）を最も強く適用すべき領域。実装済み・
+「car wheel の再発明を避ける」原則を最も強く適用すべき領域。実装済み・
 広く運用実績のあるライブラリに委ねる方が、内製実装より安全側に振れる。
 
 ---
@@ -132,9 +131,9 @@ stateless 前提と整合する。
 
 ---
 
-## 7. 軸 E — `runtimeContext.role` への写像（Task 18.2 への申し送り）
+## 7. 軸 E — `runtimeContext.role` への写像（への申し送り）
 
-Task 18.2 は「セッション権限を `runtimeContext`（`{ userId, role }`）へマップ」する。Auth.js は
+ は「セッション権限を `runtimeContext`（`{ userId, role }`）へマップ」する。Auth.js は
 `jwt`/`session` callback でカスタムクレームを注入できる（§9 evidence）:
 
 ```typescript
@@ -155,7 +154,7 @@ id_token に載る）を持つが、Google Workspace の OIDC id_token は同等
 標準では持たない（Admin SDK Directory API 呼び出しが別途必要）。IdP ごとにロース粒度が非対称なため、
 **VAZ 側の role は IdP クレームを直接信用せず、`@vaz/config` に置く社内 allowlist
 （`model-allowlist.ts` と同じ「単一の正当な配置場所」パターン）でメールアドレス/ドメイン→VAZ role を
-マップする**方針とする（具体テーブル定義は Task 18.2 の実装スコープ）。Auth.js の
+マップする**方針とする（具体テーブル定義は実装スコープ）。Auth.js の
 `resolveVazRole(profile)` はこの allowlist を呼ぶだけの薄い関数になる。
 
 **軸 E 判定**: **Auth.js 優位**。`jwt`/`session` callback という単一の差し込み点があり、
@@ -183,7 +182,7 @@ IdP 非対称性を吸収する社内 allowlist 呼び出しをそこに閉じ�
 ### 結論
 
 Phase 5 の IdP 連携方式は **Auth.js（`next-auth@5`）を JWT session strategy で採用**する。
-`apps/web/src/lib/auth.ts`（Task 18.2）に `MicrosoftEntraID`/`Google` provider を
+`apps/web/src/lib/auth.ts`に `MicrosoftEntraID`/`Google` provider を
 `AUTH_IDP` 相当の env 切替（`resolveModel()` と同型パターン）で登録し、`jwt`/`session` callback で
 `@vaz/config` の社内 role allowlist を通してセッションを `runtimeContext: { userId, role }` へ写像する。
 
@@ -212,9 +211,9 @@ Phase 5 の IdP 連携方式は **Auth.js（`next-auth@5`）を JWT session stra
 
 | AC | Auth.js プリミティブ |
 | --- | --- |
-| R5.1（IdP OIDC 認証） | `providers: [MicrosoftEntraID(...), Google(...)]`、env で有効化する provider を選択 |
-| R5.1（Entra ID / Google Workspace 両対応） | provider 配列 + `signIn` callback でドメイン/テナント制約（Google Workspace の `hd`/email domain 検証） |
-| R5.1（`runtimeContext` へのユーザー権限スコープ） | `jwt`/`session` callback で `@vaz/config` role allowlist を経由し `{ userId, role }` を注入 |
+| IdP OIDC 認証 | `providers: [MicrosoftEntraID(...), Google(...)]`、env で有効化する provider を選択 |
+| Entra ID / Google Workspace 両対応 | provider 配列 + `signIn` callback でドメイン/テナント制約（Google Workspace の `hd`/email domain 検証） |
+| `runtimeContext` へのユーザー権限スコープ | `jwt`/`session` callback で `@vaz/config` role allowlist を経由し `{ userId, role }` を注入 |
 | Phase 1 `db: null` との整合 | `session: { strategy: "jwt" }`（DB adapter 不要） |
 | App Router 統合 | `auth()`（Server Component/Middleware）、`handlers`（Route Handler） |
 
@@ -237,7 +236,7 @@ Phase 5 の IdP 連携方式は **Auth.js（`next-auth@5`）を JWT session stra
 
 ---
 
-## 11. 次アクション（Task 18.2 への申し送り）
+## 11. 次アクション（への申し送り）
 
 - **18.2**: `apps/web/src/lib/auth.ts` に `NextAuth({ providers: [...], session: { strategy: "jwt" },
   callbacks: { jwt, session } })` を実装。`AUTH_IDP`（`entra-id` | `google-workspace`）を
@@ -268,8 +267,8 @@ Phase 5 の IdP 連携方式は **Auth.js（`next-auth@5`）を JWT session stra
   （latest beta tag `5.0.0-beta.31`）。
 - `openid-client`（`/panva/openid-client`, 同メンテナ `panva` による低レベル OAuth/OIDC 実装）を
   社内標準実装の想定基盤として比較対象に採用: Context7 resolve-library-id 結果。
-- VAZ 側根拠: `packages/config/src/model-allowlist.ts`（社内 allowlist の配置パターン, ADR-5）;
+- VAZ 側根拠: `packages/config/src/model-allowlist.ts`（社内 allowlist の配置パターン）;
   `packages/config/src/telemetry.ts`（既存 `runtimeContext: {jobId, userId, agentName}` 形状）;
   `packages/schemas/src/deps.ts`（`AgentDeps<DB = unknown>`, Phase 1 `db: null`）;
-  `spec.md` Q5（IdP 連携方式 deferred）; `plan.md` §Phase 5（`docs/spikes/phase5-idp.md` / R5.1、
+   Q5（IdP 連携方式 deferred）; §Phase 5（`docs/spikes/phase5-idp.md` /、
 本 ADR に昇格済み）。

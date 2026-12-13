@@ -3,9 +3,9 @@
 - **Status**: 承認済み(2026-12-10)
 - **承認**: 2026-12-10、Fukuchan77 がプロジェクトスレッドで推奨案を選んだ。
 - **Date**: 2026-12-10
-- **仕様根拠**: [`specs/015-dependency-cooldown-policy/spec.md`](../../specs/015-dependency-cooldown-policy/spec.md) R1〜R6、[`dependency-policy.md`](../dependency-policy.md) §5、§9
+- **関連**: [`dependency-policy.md`](../dependency-policy.md) §5、§9
 
-散文は日本語、識別子・型・パス・コードは英語(`spec.json` `language: ja`)。
+散文は日本語、識別子・型・パス・コードは英語。
 
 ## Context
 

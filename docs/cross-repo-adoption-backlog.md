@@ -18,7 +18,6 @@ Agentic AI 系 5 リポジトリを横断で突き合わせた検証の、本 re
 - 兄弟 repo: `beeai-agentic-ai-sandbox` / `pydantic-ai-sandbox` / `agentic-ai-sandbox` /
   `agentic-ai-bootcamp` / `fastapi-pydantic-ai-agent`
 - **2026-09-22 の再検証で下記 3 点が確定した**（根拠と実測値は
-  [`specs/review/2026-09-22-cross-repo-verification.md`](../specs/review/2026-09-22-cross-repo-verification.md)、
   正本側の記録は `docs/cross-repo-adoption-review.md` §7）:
   - `agentic-ai-sandbox` への統合は **2026-06-28 時点のスナップショット**であり、
     `pydantic-ai-sandbox` 本体はその後も独立に開発が継続している（最終 2026-09-20）。
@@ -45,7 +44,7 @@ Agentic AI 系 5 リポジトリを横断で突き合わせた検証の、本 re
 | MCP ポジション ADR | `docs/adr/0001-mcp-position.md` | 5 repo 中**唯一の MCP 採否 ADR**。不採用の理由 ＋ 採用トリガ条件 ＋ `needsApproval` ↔ MCP `destructiveHint` の写像方針 ＋ サーバの供給網審査 |
 | 境界契約の 2 脚 | `mise run openapi:gen` → `packages/schemas/src/generated/` ＋ 手書き Zod ラッパ | `satisfies z.ZodType<Generated>` は**余剰フィールドを捕まえない**ので JSON-Schema 形状比較と併用する、という記録（`AGENTS.md`） |
 | durable HITL | `packages/agents/src/supervisor.ts` ＋ `apps/worker/src/inngest.ts` | エンジン非依存の `WorkflowStepRunner` seam で**ワーカー再起動を跨ぐ** suspend/resume。承認ゲートと `RECIPIENT_ALLOWLIST` の**独立 2 ゲート**、sticky taint（外部由来コンテンツ注入後は run 終端まで latch） |
-| 単一発火点の監査 | `packages/agents/src/audit-hook.ts` | 承認ゲート通過後・`execute` 直前の 1 箇所のみ。web/worker 両パスを覆う。R4.7 プライバシー契約（raw prompt / tool args をログに出さない） |
+| 単一発火点の監査 | `packages/agents/src/audit-hook.ts` | 承認ゲート通過後・`execute` 直前の 1 箇所のみ。web/worker 両パスを覆う。 プライバシー契約（raw prompt / tool args をログに出さない） |
 
 ## 2. この repo が取り込む項目
 
@@ -87,7 +86,7 @@ X-1 / X-2 / X-3 / X-5 / X-11 / X-13 / X-14 / X-14b / X-15 / X-16 は着地済み
   approve/deny/malformed の E2E は `apps/web/tests/e2e/hitl-approval.spec.ts`
   (malformed の 2 本はモデル呼び出し不要・CI で常時実行、approve/deny の 2 本は
   `chat-anthropic.spec.ts` と同じ資格情報ゲートで自己スキップ)。
-  worker 側の 1 箇所は spec [`010-worker-approval-policy`](../specs/010-worker-approval-policy/spec.md)
+  worker 側の 1 箇所は spec `010-worker-approval-policy`
   で閉じた: `apps/worker/src/start.ts` の `requiresApprovalForKind` は、`@vaz/agents` の
   コミット済み kind 別ポリシー表 `SPECIALIST_APPROVAL_POLICY`
   (`satisfies Record<SpecialistKind, boolean>`)を読む。今日どの specialist も取り消し不能な
@@ -123,7 +122,6 @@ X-1 / X-2 / X-3 / X-5 / X-11 / X-13 / X-14 / X-14b / X-15 / X-16 は着地済み
 ## 5. 2026-09-22 再検証の反映
 
 5 repo を実クローンして再検証した結果の要約。実測値と根拠は
-[`specs/review/2026-09-22-cross-repo-verification.md`](../specs/review/2026-09-22-cross-repo-verification.md)、
 正本側の時点記録は `docs/cross-repo-adoption-review.md` §7。
 
 **取り込み元が失われた項目**（本 repo 側は着地済みのため実害なし。出所としての再利用のみ不可）:

@@ -119,7 +119,7 @@ Supervisor はプランを自分で生成せず固定の typed step 列をディ
 
 2026-12-10 のセキュリティレビュー（[`.sdd/reviews/security-review-20261210.md`](../.sdd/reviews/security-review-20261210.md)）
 を受け、リクエスト数の上限を足した。`POST /api/jobs` と `POST /api/chat` は共通のアクセスガード
-（`guardCostRoute`、spec 016 / [ADR-0013](./adr/0013-api-access-guard.md)）を通る: セッション必須（401）、
+（`guardCostRoute`、[ADR-0013](./adr/0013-api-access-guard.md)）を通る: セッション必須（401）、
 ユーザー単位・IP 単位の固定窓レート制限（429。Redis 障害時はインスタンス内カウンタに退避）、
 本文のバイト上限（413）、`goal` / `instructions` / `query` の長さ上限。`dispatch` は
 `JOB_TOKEN_BUDGET` を承認ゲートの有無によらず各 step の前に評価するので、

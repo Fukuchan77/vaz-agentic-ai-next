@@ -219,9 +219,9 @@ green run で初めて到達した 2 ステップが、ローカルでは代替�
 
 **003 でこの欠陥は重くなっていた。** 003 は `enforce_llm_rate_limit`
 （既定 30/minute）を chat / stream / RAG query に追加し、これを LLM コスト DoS の
-主要防御に位置づけている（Req 11.3）。クライアント識別が壊れている以上、
+主要防御に位置づけている。クライアント識別が壊れている以上、
 **新設のコスト防御も同時に無効**であり、`storage_uri` による Redis 共有バケット化
-（Req 11.4）も同じ理由で効果を失っていた。2 つの制御が同時に、静かに fail-open する。
+も同じ理由で効果を失っていた。2 つの制御が同時に、静かに fail-open する。
 
 **修正**:
 - `app/middleware/rate_limit.py` — `ipaddress` によるネットワーク包含判定
@@ -254,7 +254,7 @@ old validator: placeholder? False | length ok? True -> ACCEPTED
 
 `session_signing_key` は session_id を principal に束縛する唯一の秘密
 （`app/services/session_service.py::_sign`）。既知の鍵なら任意の principal 向けの
-session_id を偽造でき、Req 11.1/11.2 の IDOR 防御が成立しない。
+session_id を偽造でき、IDOR 防御が成立しない。
 `.env.example` をコピーして `API_KEY` だけ直したデプロイ — つまり最も自然な手順 —
 が、**公開リポジトリに書かれた HMAC 鍵で稼働**することになる。
 `API_KEY` 側が同種のプレースホルダを正しく弾くだけに、この非対称性が事故を招く。
@@ -283,7 +283,7 @@ session_id を偽造でき、Req 11.1/11.2 の IDOR 防御が成立しない。
 route はこれを捕捉していない。リクエストボディ上限は 10 MB なので
 100,001 文字のチャンクは容易に到達可能で、クライアント起因の入力エラーが
 500 + トレースバックになる。003 は `app/api/errors.py` で
-「あらゆるエラーを 1 つの平坦な封筒に収束させる」方針（Req 8）を徹底しているだけに、
+「あらゆるエラーを 1 つの平坦な封筒に収束させる」方針を徹底しているだけに、
 ここだけ方針から外れていた。
 
 **修正**: 二層で対応した。

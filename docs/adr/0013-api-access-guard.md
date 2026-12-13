@@ -3,9 +3,9 @@
 - **Status**: 承認済み(2026-12-10)
 - **承認**: 2026-12-10、Fukuchan77 がプロジェクトスレッドで HIGH から LOW までの全件修正を選んだ。
 - **Date**: 2026-12-10
-- **仕様根拠**: [`specs/016-security-review-remediation/spec.md`](../../specs/016-security-review-remediation/spec.md) R1〜R5、[`.sdd/reviews/security-review-20261210.md`](../../.sdd/reviews/security-review-20261210.md)
+- **関連**: [`.sdd/reviews/security-review-20261210.md`](../../.sdd/reviews/security-review-20261210.md)
 
-散文は日本語、識別子・型・パス・コードは英語(`spec.json` `language: ja`)。
+散文は日本語、識別子・型・パス・コードは英語。
 
 ## Context
 
