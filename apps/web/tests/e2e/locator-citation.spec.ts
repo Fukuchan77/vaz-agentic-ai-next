@@ -7,7 +7,7 @@ import { expect, test } from "@playwright/test";
 
 /**
  * End-to-end proof that a PDF ingested via `--via-parser` surfaces a
- * `locator` in a chat citation (Req 4.5).
+ * `locator` in a chat citation.
  *
  * Round trip: build a minimal synthetic PDF (no fixture checked into git —
  * see below) → ingest it through `packages/rag/bin/ingest.ts --via-parser`
@@ -51,8 +51,7 @@ const RAG_PACKAGE_DIR = join(process.cwd(), "packages/rag");
 
 const CODENAME = "Nightjar-19";
 // The codename must not sit at the end of the PDF's text line: Docling's OCR
-// path clipped trailing characters of the synthetic page ("19." was lost,
-// 003 pdca/check.md), so a sacrificial sentence follows it — line-end loss
+// path clipped trailing characters of the synthetic page ("19." was lost), so a sacrificial sentence follows it — line-end loss
 // eats the sentinel, never the fact under test.
 const DISTINCTIVE_FACT =
 	`The internal project codename for the Q3 filing overhaul is ${CODENAME}. ` +
@@ -130,7 +129,7 @@ async function chatProviderReady(): Promise<{ ready: boolean; reason: string }> 
 	return { ready, reason: "AI_PROVIDER=anthropic (default) requires ANTHROPIC_API_KEY" };
 }
 
-test.describe("PDF ingested via --via-parser surfaces a locator in chat citations (Req 4.5)", () => {
+test.describe("PDF ingested via --via-parser surfaces a locator in chat citations", () => {
 	const databaseUrl = process.env.DATABASE_URL;
 	test.skip(
 		!databaseUrl || !process.env.AGENT_SERVICE_URL,
@@ -176,7 +175,7 @@ test.describe("PDF ingested via --via-parser surfaces a locator in chat citation
 
 			// exact: true — the reply text can contain the substring "You", which
 			// makes the bare getByText("You") a strict-mode ambiguous match
-			// (003 pdca/check.md); only the <strong> role label is exactly "You".
+			//; only the <strong> role label is exactly "You".
 			await expect(page.getByText("You", { exact: true })).toBeVisible();
 
 			const toolOutput = page.locator('[class*="toolOutput"]').filter({ hasText: CODENAME });

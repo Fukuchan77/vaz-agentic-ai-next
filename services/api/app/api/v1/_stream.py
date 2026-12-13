@@ -99,20 +99,20 @@ async def _agent_event_stream(
     -> `Token`; `FunctionToolCallEvent` -> `ToolCalled`; the `End` node -> session
     save (if a session_id was provided) followed by `Completed`.
 
-    When `chat_agent.output_type` is `NativeOutput` (Req 10.2), the model's
+    When `chat_agent.output_type` is `NativeOutput`, the model's
     streamed text *is* the raw JSON envelope, not user-facing text - text
     deltas are suppressed during the model-request node, and the parsed
     `ChatOutput.reply` is emitted as a single `Token` at the `End` node
     instead, so raw JSON never reaches the client.
 
     The run is wrapped in the same guardrails as the non-streaming chat path
-    (Req 4.1/9.4: native `UsageLimits`, including `tool_calls_limit`; Req
+    (: native `UsageLimits`, including `tool_calls_limit`; Req
     4.4-4.6: tool allow-list/approval/budget checks) via
     `build_guarded_toolset`/`agent.override`. A `GuardrailStopError`/
     `UsageLimitExceeded` raised here propagates out of this generator and is
     turned into a terminal `Error` SSE event by `_run_with_lifecycle_guards`.
 
-    Per ADR-1 (same mechanism as `run_guarded`'s non-streaming path), `usage`
+    Per (same mechanism as `run_guarded`'s non-streaming path), `usage`
     is a caller-owned `RunUsage` that pydantic-ai mutates in place as the run
     progresses, so its counters stay readable after a `UsageLimitExceeded`
     raise even though the exception itself carries none - the caller passes
@@ -206,7 +206,7 @@ async def _agent_event_stream(
                             )
                         except Exception:
                             # `save_history` never raises for reaching the
-                            # per-session cap (Req 3.4: it trims instead), and
+                            # per-session cap (: it trims instead), and
                             # `stream_agent` has already authorized
                             # `session_id` before this generator runs, so a
                             # malformed id can't reach here either. This
@@ -295,7 +295,7 @@ async def _run_with_lifecycle_guards(
             `RunUsage` instance here (mutated in place by pydantic-ai as the
             run progressed) is what lets a `UsageLimitExceeded` here report
             the same requests/tool_calls/total_tokens detail as the
-            non-streaming path's `run_guarded()` can (Req 9.4).
+            non-streaming path's `run_guarded()` can.
         message_length: Length of the user's message, logged as metadata
             instead of the message content itself (never log raw user input).
         session_store: The session store to persist a recovery trim to when
@@ -421,7 +421,7 @@ async def event_source(
     between the event source (`_agent_event_stream`, which runs in its own
     dedicated task) and the lifecycle guard (`_run_with_lifecycle_guards`,
     whose `UsageLimitExceeded` handling runs outside that task) so both see
-    the same mutated-in-place counters (Req 9.4).
+    the same mutated-in-place counters.
 
     Args:
         request: The incoming FastAPI request (for disconnect polling).

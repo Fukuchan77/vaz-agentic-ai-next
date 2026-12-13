@@ -10,7 +10,7 @@ import {
 import { retrievedChunkSchema } from "@vaz/schemas/rag";
 
 /**
- * Reranker-less vector retrieval (R2.1/2.7). DB- and network-free: the vector
+ * Reranker-less vector retrieval. DB- and network-free: the vector
  * store and the query embedder are injected seams. The orchestrator turns
  * cosine distance into the `RetrievedChunk` similarity `score` (9.1 contract),
  * orders most-similar-first, and limits to top-k.
@@ -106,7 +106,7 @@ describe("retrieve", () => {
 
 	test("throws when the query model differs from the corpus provenance (same dim)", async () => {
 		// Corpus embedded with nomic-embed-text; the query is embedded with a
-		// different same-dim model → a meaningless cosine space (R2.2/2.3, read side).
+		// different same-dim model → a meaningless cosine space (read side).
 		const store: RetrievalStore = {
 			async searchByVector() {
 				return [];

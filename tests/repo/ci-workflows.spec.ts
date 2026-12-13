@@ -102,7 +102,7 @@ describe("GitHub Actions workflow hygiene (X-1)", () => {
 });
 
 /**
- * Node pin guard (spec 011 R2.4).
+ * Node pin guard.
  *
  * `mise.toml` `[tools] node` is the single source of the Node major; CI gets it
  * through `jdx/mise-action`, which reads `mise.toml`. So a workflow must not name a
@@ -164,7 +164,7 @@ async function scanNodePins() {
 	return { scanned: workflows.length, miseActionSteps, findings };
 }
 
-describe("CI takes the Node version from mise.toml only (R2.4)", () => {
+describe("CI takes the Node version from mise.toml only", () => {
 	test("scans workflows and at least one jdx/mise-action step (anti-false-green)", async () => {
 		const { scanned, miseActionSteps } = await scanNodePins();
 
@@ -242,14 +242,14 @@ describe("security-daily covers every audit lane", () => {
 });
 
 /**
- * Worker image gate (spec 012).
+ * Worker image gate.
  *
  * Nothing in `mise run check` builds `apps/worker/Dockerfile`, so the `worker-image` job in
  * `tests.yml` is the only thing that does. Two ways it can silently stop guarding: the job
  * (or its script call) is dropped, or it stays but `gate` — the sole required status check —
  * stops depending on it, so a red image build no longer blocks a merge. Both are pinned here.
  */
-describe("worker image gate (spec 012)", () => {
+describe("worker image gate", () => {
 	const TESTS_WORKFLOW = new URL("tests.yml", WORKFLOWS_DIR);
 
 	test("tests.yml builds the image through the verify script", async () => {
@@ -286,11 +286,11 @@ describe("worker image gate (spec 012)", () => {
 });
 
 /**
- * Spec 013: the E2E browser matrix is Chromium + WebKit, and the CI `e2e` job
- * is the single E2E gate (spec 018) and must run the matrix the config declares. Firefox was dropped (it cannot start in the cloud
+ * The E2E browser matrix is Chromium + WebKit, and the CI `e2e` job
+ * is the single E2E gate and must run the matrix the config declares. Firefox was dropped (it cannot start in the cloud
  * sandbox and crashed under Playwright 1.65 axe runs); nothing may re-add it silently.
  */
-describe("E2E browser matrix (spec 013)", () => {
+describe("E2E browser matrix", () => {
 	test("playwright.config.ts declares exactly chromium and webkit", async () => {
 		const source = await readFile(new URL("../../playwright.config.ts", import.meta.url), "utf8");
 		const names = [...source.matchAll(/name:\s*"([^"]+)"/g)].map((m) => m[1]);
@@ -308,11 +308,11 @@ describe("E2E browser matrix (spec 013)", () => {
 });
 
 /**
- * Spec 018: `gate` is the single required status check, so it has to wait for every job in
+ * `gate` is the single required status check, so it has to wait for every job in
  * `tests.yml` (a job it ignores can go red while `gate` stays green), and the pre-push hook must
  * not grow a second copy of the browser E2E suite that `tests.yml`'s `e2e` job already runs.
  */
-describe("CI gate consolidation (spec 018)", () => {
+describe("CI gate consolidation", () => {
 	const TESTS_WORKFLOW = new URL("tests.yml", WORKFLOWS_DIR);
 	type GateDoc = { jobs?: Record<string, { needs?: string[]; steps?: WorkflowStep[] }> };
 

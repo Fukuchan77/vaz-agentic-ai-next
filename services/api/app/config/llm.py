@@ -224,7 +224,7 @@ class LLMSettingsMixin(BaseModel):
     judge_model: str | None = Field(
         default=None,
         description=(
-            "Optional 'provider:model' identifier for the evals judge (Req 6.4). "
+            "Optional 'provider:model' identifier for the evals judge. "
             "When unset, the judge falls back to llm_model, which grades the "
             "agent under test with itself and defeats the self-evaluation-bias "
             "mitigation the Judge[T] protocol exists to provide."

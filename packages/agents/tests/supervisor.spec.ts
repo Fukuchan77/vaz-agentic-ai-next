@@ -20,11 +20,11 @@ import {
 } from "../src/supervisor";
 
 /**
- * Unit tests for `createSupervisorWorkflow` (R3.3): the supervisor PLANS and
+ * Unit tests for `createSupervisorWorkflow`: the supervisor PLANS and
  * DISPATCHES a {@link SupervisorPlan} to specialist agents as engine-agnostic
  * workflow steps, correlating typed results by `stepId`, threading the
  * rag-research → document-generation citation handoff, and emitting the
- * {@link JobEvent} progress union (R3.6). All network-free: specialists are the
+ * {@link JobEvent} progress union. All network-free: specialists are the
  * primary seam (fakes for orchestration), and the built-in defaults are driven
  * by the RAG retrieval seam (fake store) and the `model` seam
  * (`MockLanguageModelV4`) — no DB, no LLM call, no engine import.
@@ -34,7 +34,7 @@ const PINNED = new Date("2026-02-03T04:05:06.000Z");
 const ISO = PINNED.toISOString();
 
 const silentLogger = { debug() {}, info() {}, warn() {}, error() {} };
-/** Deps with a pinned clock so every `JobEvent.ts` is deterministic (ADR-3). */
+/** Deps with a pinned clock so every `JobEvent.ts` is deterministic. */
 const makeDeps = (db: unknown = null, overrides: Partial<AgentDeps> = {}): AgentDeps =>
 	({ db, logger: silentLogger, now: () => PINNED, ...overrides }) as AgentDeps;
 
@@ -51,7 +51,7 @@ const dataStep = (stepId: string, operation: string, input: unknown) => ({
 	task: { kind: "data-processing", operation, input } satisfies SpecialistInput,
 });
 
-describe("createSupervisorWorkflow — dispatch orchestration (R3.3)", () => {
+describe("createSupervisorWorkflow — dispatch orchestration", () => {
 	test("dispatches steps in order and correlates typed results by stepId", async () => {
 		const calls: string[] = [];
 		const specialists: Partial<SpecialistRegistry> = {
@@ -75,7 +75,7 @@ describe("createSupervisorWorkflow — dispatch orchestration (R3.3)", () => {
 		]);
 	});
 
-	test("emits step-start + per-step completion + a final job-level completion (R3.6)", async () => {
+	test("emits step-start + per-step completion + a final job-level completion", async () => {
 		const specialists: Partial<SpecialistRegistry> = {
 			"data-processing": async (task) => ({ kind: "data-processing", result: task.operation }),
 		};
@@ -100,7 +100,7 @@ describe("createSupervisorWorkflow — dispatch orchestration (R3.3)", () => {
 			"completion",
 			"completion",
 		]);
-		// Every event carries the jobId and the pinned wire timestamp (deps.now, ADR-3).
+		// Every event carries the jobId and the pinned wire timestamp (deps.now).
 		expect(events.every((e) => e.jobId === JOB && e.ts === ISO)).toBe(true);
 		expect(events[0]).toMatchObject({ type: "step-start", stepId: S1, kind: "data-processing" });
 		expect(events[1]).toMatchObject({
@@ -137,7 +137,7 @@ describe("createSupervisorWorkflow — dispatch orchestration (R3.3)", () => {
 	});
 });
 
-describe("createSupervisorWorkflow — citation handoff (R3.3)", () => {
+describe("createSupervisorWorkflow — citation handoff", () => {
 	test("threads rag-research citations into a later document-generation step lacking its own", async () => {
 		let received: Citation[] | undefined;
 		const specialists: Partial<SpecialistRegistry> = {
@@ -314,7 +314,7 @@ describe("createSupervisorWorkflow — error handling", () => {
 	});
 });
 
-describe("createSupervisorWorkflow — job token budget (spec 016 R4)", () => {
+describe("createSupervisorWorkflow — job token budget", () => {
 	const docStep = (stepId: string) => ({
 		stepId,
 		task: { kind: "document-generation", instructions: "write", format: "markdown" } as const,
@@ -454,7 +454,7 @@ describe("createSupervisorWorkflow — default specialists", () => {
 		expect(result.findings).toContain("security training");
 	});
 
-	test("default rag-research explicitly records an audit entry (R5.5) — bypasses the SDK tool loop, so the lifecycle hook never fires for it", async () => {
+	test("default rag-research explicitly records an audit entry — bypasses the SDK tool loop, so the lifecycle hook never fires for it", async () => {
 		const retrieval = fakeRetrieval([
 			{
 				chunkId: CHUNK_ID,
@@ -550,11 +550,11 @@ describe("createSupervisorWorkflow — default specialists", () => {
 		expect(result.document.content).toBe("# Generated\n本文");
 		expect(result.document.format).toBe("html");
 		expect(model.doGenerateCalls).toHaveLength(1);
-		// Fed into the job-level `metrics` this default specialist contributes to (ADR-E, Req 1.5).
+		// Fed into the job-level `metrics` this default specialist contributes to.
 		expect(result.usage).toEqual({ inputTokens: 1, outputTokens: 1, totalTokens: 2 });
 	});
 
-	test("job-level completion carries run-metrics summed across document-generation steps (ADR-E, Req 1.5)", async () => {
+	test("job-level completion carries run-metrics summed across document-generation steps", async () => {
 		const model = new MockLanguageModelV4({
 			doGenerate: [
 				{
@@ -633,7 +633,7 @@ describe("createSupervisorWorkflow — default specialists", () => {
 	});
 });
 
-describe("createSupervisorWorkflow — specialist dispatch context (R4.2)", () => {
+describe("createSupervisorWorkflow — specialist dispatch context", () => {
 	test("invoke passes the dispatch's jobId as a second ctx argument to the specialist", async () => {
 		const seen: Array<{ jobId: string } | undefined> = [];
 		const specialists: Partial<SpecialistRegistry> = {
@@ -663,7 +663,7 @@ describe("createSupervisorWorkflow — specialist dispatch context (R4.2)", () =
 		expect(seen).toEqual([{ jobId: JOB }]);
 	});
 
-	test("buildDocumentGenerationRuntimeContext(jobId) shapes the R4.2 telemetry context", () => {
+	test("buildDocumentGenerationRuntimeContext(jobId) shapes the telemetry context", () => {
 		expect(buildDocumentGenerationRuntimeContext(JOB)).toEqual({
 			jobId: JOB,
 			agentName: "document-generation",

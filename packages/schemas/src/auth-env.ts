@@ -2,7 +2,7 @@ import { emptyToUndefined } from "@vaz/schemas/env-helpers";
 import { z } from "zod";
 
 /**
- * Schema for the Auth.js IdP-selection environment variable (R5.1).
+ * Schema for the Auth.js IdP-selection environment variable.
  *
  * Split from `aiEnvSchema` (`@vaz/schemas/env`) — model-provider selection and
  * IdP selection are unrelated concerns — but mirrors its shape: a leaf-level

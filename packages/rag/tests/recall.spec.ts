@@ -14,7 +14,7 @@ import { parseAiEnv } from "@vaz/schemas/env";
 import type { RetrievedChunk } from "@vaz/schemas/rag";
 
 /**
- * RAG `recall@k` golden-set evaluation (R2.5).
+ * RAG `recall@k` golden-set evaluation.
  *
  * Two layers, so this file is meaningful in every CI run:
  *

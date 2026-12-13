@@ -30,7 +30,7 @@ api_key_header = APIKeyHeader(
 
 
 def _unauthorized() -> HTTPException:
-    """Build the single 401 response shared by every rejection reason (Req 5.5).
+    """Build the single 401 response shared by every rejection reason.
 
     Missing, empty, non-ASCII, and wrong-but-ASCII keys all raise this same
     exception so the response shape gives a caller no signal about which
@@ -61,11 +61,11 @@ async def verify_api_key(
             `get_settings()` - see `app.deps.settings`.
 
     Returns:
-        Principal: The authenticated caller, derived from the API key (Req 11.1).
+        Principal: The authenticated caller, derived from the API key.
 
     Raises:
         HTTPException: 401 Unauthorized for any missing, non-ASCII, or
-            incorrect key (Req 5.1, 5.3, 5.5).
+            incorrect key.
     """
     # Do NOT log the actual API key values (security risk)
     request_id = request_id_var.get()

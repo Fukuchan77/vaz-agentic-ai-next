@@ -7,7 +7,7 @@ import type { AuditLogStore } from "./audit";
 import type { JobEventStore } from "./events";
 
 /**
- * `apps/worker` Postgres-backed persistence stores (R3.6 / R5.5).
+ * `apps/worker` Postgres-backed persistence stores.
  *
  * Concrete Drizzle implementations of the injected ports defined in `events.ts`
  * ({@link JobEventStore}) and `audit.ts` ({@link AuditLogStore}), writing into
@@ -47,7 +47,7 @@ export interface AuditLogRow {
 	ts: Date;
 }
 
-/** Map an {@link AuditEntry} to its `audit_log` row (args persisted here, R5.5). */
+/** Map an {@link AuditEntry} to its `audit_log` row (args persisted here). */
 export function toAuditLogRow(entry: AuditEntry): AuditLogRow {
 	return {
 		jobId: entry.jobId,
@@ -58,7 +58,7 @@ export function toAuditLogRow(entry: AuditEntry): AuditLogRow {
 	};
 }
 
-/** Drizzle-backed {@link JobEventStore}: appends one `job_event` row per event (R3.6). */
+/** Drizzle-backed {@link JobEventStore}: appends one `job_event` row per event. */
 export function createJobEventStore(db: PgDatabase<PgQueryResultHKT>): JobEventStore {
 	return {
 		async append(event) {
@@ -67,7 +67,7 @@ export function createJobEventStore(db: PgDatabase<PgQueryResultHKT>): JobEventS
 	};
 }
 
-/** Drizzle-backed {@link AuditLogStore}: inserts one `audit_log` row per tool exec (R5.5). */
+/** Drizzle-backed {@link AuditLogStore}: inserts one `audit_log` row per tool exec. */
 export function createAuditLogStore(db: PgDatabase<PgQueryResultHKT>): AuditLogStore {
 	return {
 		async insert(entry) {
@@ -84,7 +84,7 @@ export interface JobInsert {
 }
 
 /**
- * Job ownership persistence + lookup (R5.1). `job.userId` has
+ * Job ownership persistence + lookup. `job.userId` has
  * existed but was never written to, so `apps/web`'s approve/stream
  * routes had no way to verify a caller owns the job they are acting on. `insert`
  * is called once at {@link runJob}'s start (`apps/worker/src/main.ts`);
@@ -109,12 +109,12 @@ export interface JobStore {
 }
 
 /* -------------------------------------------------------------------------- */
-/* JobStepStore — pending set + observed usage (D5 / C-9, Task 7)             */
+/* JobStepStore — pending set + observed usage (D5 / C-9)             */
 /* -------------------------------------------------------------------------- */
 
 /**
  * Port for the `job_step` table: atomic pending-set management and observed
- * token-usage recording (R6.1 / R7.1 / R7.5, D5). Three responsibilities:
+ * token-usage recording (D5). Three responsibilities:
  *
  * - {@link registerPending}: mark a step as needing approval before it runs.
  *   Idempotent (`ON CONFLICT DO NOTHING`) — Inngest replays the function body
@@ -125,16 +125,16 @@ export interface JobStore {
  *   replay of the same step always overwrites, never double-counts.
  *
  * - {@link claimPending}: single-transaction, all-or-nothing consume-once gate
- *   over the caller's requested `stepIds` (R9.2/9.6, adversarial-review fix).
+ *   over the caller's requested `stepIds` (adversarial-review fix).
  *   Reads `sum(total_tokens)` for the job then UPDATE-WHERE-pending-AND-in-set
  *   sets `approval_state = 'consumed'` and `consumed_at = at`. If the number of
  *   rows actually updated is less than `stepIds.length` (some id was unknown /
  *   already consumed / in-flight), the transaction is rolled back — nothing is
  *   left consumed — and the mismatch is surfaced to the caller as the true
  *   (partial) `rowCount`, so a caller can enforce "reject the whole set" by
- *   comparing `rowCount !== stepIds.length` (Task 9 / D2 / D5). The cumulative
+ *   comparing `rowCount !== stepIds.length` (D2 / D5). The cumulative
  *   `totalTokens` lets the caller enforce a token budget in the same
- *   round-trip (Task 9 / D3). `consumed` → `pending` is intentionally absent:
+ *   round-trip (D3). `consumed` → `pending` is intentionally absent:
  *   the API has no method to reverse a claim.
  */
 export interface JobStepStore {
@@ -155,9 +155,9 @@ export interface JobStepStore {
 
 	/**
 	 * Atomically consume the requested `stepIds` for `jobId` in one transaction,
-	 * all-or-nothing (R9.2/9.6, D5):
+	 * all-or-nothing (D5):
 	 *   1. Read `sum(total_tokens)` for the job and expose it as the budget-gate
-	 *      signal (Task 9 / D3, R7.1–R7.3).
+	 *      signal (D3).
 	 *   2. UPDATE rows WHERE `step_id = ANY(stepIds)` AND `approval_state =
 	 *      'pending'` → `'consumed'`, setting `consumed_at = at` (injected, NOT
 	 *      SQL `now()`).
@@ -238,7 +238,7 @@ export function createJobStepStore(db: PgDatabase<PgQueryResultHKT>): JobStepSto
 			try {
 				return await db.transaction(async (tx) => {
 					// Step 1: read the cumulative token spend for this job. Exposed to the
-					// caller as the budget-gate signal (Task 9 / D3, R7.1–R7.3).
+					// caller as the budget-gate signal (D3).
 					const sumRows = await tx
 						.select({ total: sql<string | null>`sum(${jobStep.totalTokens})` })
 						.from(jobStep)
@@ -266,7 +266,7 @@ export function createJobStepStore(db: PgDatabase<PgQueryResultHKT>): JobStepSto
 					// 0 when the adapter returns a plain object without it.
 					const rowCount = (result as { rowCount?: number }).rowCount ?? 0;
 
-					// R9.2/9.6 all-or-nothing: if fewer rows matched than requested, throw
+					// all-or-nothing: if fewer rows matched than requested, throw
 					// to force a ROLLBACK — nothing stays consumed for a mismatched set —
 					// and surface the true (partial) count to the caller instead of
 					// silently reporting success.

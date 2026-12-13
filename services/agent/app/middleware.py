@@ -1,4 +1,4 @@
-"""Pre-parse request gate for the protected routes (spec 016 R10/R12).
+"""Pre-parse request gate for the protected routes.
 
 FastAPI parses the multipart/JSON body *before* it resolves route dependencies
 (`request.form()` runs ahead of `solve_dependencies`), so a dependency-level

@@ -4,7 +4,7 @@ Lives alongside `tests/support/redis.py`, `tests/support/chroma.py`, and
 `tests/support/ollama.py`. `tests/unit/agents/test_usage_limit_templates.py`
 drives each of `pydantic_ai.usage.UsageLimits`' raise sites against the
 installed library and asserts through `assert_usage_limit_message` rather than
-by exact string equality (Req 1.1-1.3): a pinned-prefix comparison survives an
+by exact string equality: a pinned-prefix comparison survives an
 upstream release appending a help-text sentence, while a keying-substring
 containment check still catches a rewrite of the leading sentence that
 `classify_usage_limit_exceeded` (`app/agents/guardrails.py`) keys its
@@ -24,11 +24,11 @@ def assert_usage_limit_message(
     """Assert a `UsageLimitExceeded` message against the two-layer policy.
 
     Three layers, checked in order: the message starts with the pinned
-    template prefix (Req 1.1); each keying substring expected present is
-    contained in the message (Req 1.2); each keying substring expected absent
-    is not contained in the message (Req 1.3). `test_appended_suffix_still_passes`
+    template prefix; each keying substring expected present is
+    contained in the message; each keying substring expected absent
+    is not contained in the message. `test_appended_suffix_still_passes`
     and `test_rewritten_leading_sentence_fails` demonstrate this form against
-    synthetic messages rather than assuming it (Req 1.6).
+    synthetic messages rather than assuming it.
 
     Args:
         raised: The raised exception, or its already-rendered message, to

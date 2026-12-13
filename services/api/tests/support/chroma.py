@@ -5,7 +5,7 @@ gate itself reads an environment variable rather than probing a server: Chroma's
 network dependency is a one-time Hugging Face sentence-transformers model
 download, not a reachable service, so there is nothing to probe. Whether the
 model happens to be cached locally is machine-state that must not leak into
-whether the default lanes run these tests (Req 13.3-13.5).
+whether the default lanes run these tests.
 """
 
 import os
@@ -18,7 +18,7 @@ CHROMA_SKIP_REASON = (
     "Chroma integration tests require a Hugging Face sentence-transformers model "
     f"download; set {RUN_CHROMA_INTEGRATION_TESTS_ENV_VAR}=1 to opt in."
 )
-"""Stated reason reported when the opt-in variable is unset (Req 13.4, 13.5)."""
+"""Stated reason reported when the opt-in variable is unset."""
 
 CHROMA_LIVE_TEST_COUNT = 6
 """Number of tests gated behind `RUN_CHROMA_INTEGRATION_TESTS`.
@@ -27,7 +27,7 @@ Pass `EXPECT_LIVE_TESTS=$CHROMA_LIVE_TEST_COUNT` alongside the opt-in (e.g.
 `RUN_CHROMA_INTEGRATION_TESTS=1 EXPECT_LIVE_TESTS=6 uv run pytest
 tests/integration/test_chroma_query_with_scores.py`) so a lane that silently
 collects zero live cases - for example a marker expression that no longer
-matches anything - fails instead of reporting success (Req 13.8).
+matches anything - fails instead of reporting success.
 `test_chroma_test_gating.py` guards this value against drift as tests are
 added to or removed from the gated module.
 """

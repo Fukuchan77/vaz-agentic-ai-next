@@ -1,10 +1,10 @@
 """Inventory test: every direct Model.request() call site.
 
-REQ-032 (spec 009 task 6.3): all places in `services/api` that call
+All places in `services/api` that call
 `Model.request()` directly (bypassing `Agent.run()` / `Agent.iter()`) must be
 listed here and each must carry a documented reason for the bypass.
 
-At time of spec 009 audit (2026-10), only one call site exists:
+At the 2026-10 audit, only one call site exists:
 `app/api/health.py::_probe_llm_provider` — the readiness probe that checks
 LLM provider connectivity with a minimal single-token request. It intentionally
 passes no tools (the probe only checks connectivity, not tool routing) and uses
@@ -31,7 +31,7 @@ _APPROVED_CALL_SITES: tuple[tuple[str, str, str], ...] = (
     (
         "app/api/health.py",
         "_probe_llm_provider",
-        # REQ-032: intentional direct call; the readiness probe needs only a
+        # Intentional direct call; the readiness probe needs only a
         # round-trip proof-of-life, not tool routing — passing no tools is correct
         # behaviour, not an omission.  max_tokens=1 minimises billable cost.
         "readiness probe: intentional direct call without tools",
@@ -97,7 +97,7 @@ def _enclosing_function(tree: ast.AST, target: ast.AST) -> str:
 
 
 class TestModelRequestInventory:
-    """REQ-032: direct Model.request() usage is limited to approved call sites.
+    """Direct Model.request() usage is limited to approved call sites.
 
     Every call site must be documented in `_APPROVED_CALL_SITES` above AND in
     `services/api/docs/python-beta-intake-2026-10.md`.
@@ -112,14 +112,9 @@ class TestModelRequestInventory:
         """
         found = _collect_direct_model_request_calls(_SERVICES_API_APP_DIR)
 
-        approved_set = {
-            (rel_path, fn_name)
-            for rel_path, fn_name, _ in _APPROVED_CALL_SITES
-        }
+        approved_set = {(rel_path, fn_name) for rel_path, fn_name, _ in _APPROVED_CALL_SITES}
 
-        unapproved = [
-            (path, fn) for path, fn in found if (path, fn) not in approved_set
-        ]
+        unapproved = [(path, fn) for path, fn in found if (path, fn) not in approved_set]
         assert not unapproved, (
             "Unapproved direct Model.request() call(s) found.\n"
             "Add each to `_APPROVED_CALL_SITES` in this file with a documented reason,\n"
@@ -147,8 +142,7 @@ class TestModelRequestInventory:
             "`_APPROVED_CALL_SITES` in this file and update "
             "services/api/docs/python-beta-intake-2026-10.md:\n"
             + "\n".join(
-                f"  {rel_path}::{fn_name} — {reason}"
-                for rel_path, fn_name, reason in missing
+                f"  {rel_path}::{fn_name} — {reason}" for rel_path, fn_name, reason in missing
             )
         )
 
@@ -186,6 +180,5 @@ class TestModelRequestInventory:
         )
         # The call should have exactly 3 positional args: messages, settings, parameters.
         assert len(call.args) == 3, (
-            f"_probe_llm_provider model.request() expected 3 positional args, "
-            f"got {len(call.args)}"
+            f"_probe_llm_provider model.request() expected 3 positional args, got {len(call.args)}"
         )

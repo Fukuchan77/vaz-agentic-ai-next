@@ -1,4 +1,4 @@
-"""Tests for the closed `app_env` vocabulary (Req 1.1-1.5).
+"""Tests for the closed `app_env` vocabulary.
 
 Every production guard in this repository compares `app_env` with equality
 (`app/config/security.py` mock-tool and wildcard-host guards,
@@ -22,8 +22,8 @@ PERMITTED_VALUES = ["development", "staging", "production"]
 NON_WILDCARD_HOSTS = ["api.example.com"]
 
 REJECTED_VALUES = [
-    "Production",  # case variant (Req 1.2)
-    "prod",  # abbreviation (Req 1.2)
+    "Production",  # case variant
+    "prod",  # abbreviation
     "PRODUCTION",
     "Development",
     "dev",
@@ -31,15 +31,13 @@ REJECTED_VALUES = [
     "",
 ]
 
-# Values a normalizing implementation would coerce into "production" (Req 1.4).
+# Values a normalizing implementation would coerce into "production".
 NORMALIZATION_BAIT = ["Production", "PRODUCTION", " production", "production "]
 
 
 @pytest.mark.parametrize("value", PERMITTED_VALUES)
 def test_permitted_app_env_values_are_accepted(value: str) -> None:
     """Each of the three permitted environment values constructs successfully.
-
-    Req 1.1.
 
     Args:
         value: A permitted `app_env` value.
@@ -54,7 +52,7 @@ def test_non_permitted_app_env_values_fail_construction(value: str) -> None:
     """Any value outside the vocabulary fails settings construction.
 
     Covers the case variant (`Production`) and the abbreviation (`prod`) that
-    Req 1.2/1.5 name explicitly, plus neighbouring spellings.
+    name explicitly, plus neighbouring spellings.
 
     Args:
         value: A non-permitted `app_env` value.
@@ -67,7 +65,7 @@ def test_non_permitted_app_env_values_fail_construction(value: str) -> None:
 def test_rejection_error_names_the_field_and_lists_permitted_values(value: str) -> None:
     """The validation error names `app_env` and enumerates the permitted values.
 
-    Req 1.2, 1.5. The operator has to be able to fix the misspelling from the
+    The operator has to be able to fix the misspelling from the
     message alone, without reading `app/config/`.
 
     Args:
@@ -86,7 +84,7 @@ def test_rejection_error_names_the_field_and_lists_permitted_values(value: str) 
 def test_app_env_is_not_normalized_into_a_permitted_value(value: str) -> None:
     """No lowercasing, stripping, or aliasing repairs a misspelled value.
 
-    Req 1.4 — a misspelling is an operator error that stops startup rather than
+    — a misspelling is an operator error that stops startup rather than
     something the service quietly fixes.
 
     Args:
@@ -100,7 +98,7 @@ def test_app_env_is_not_normalized_into_a_permitted_value(value: str) -> None:
 def test_app_env_rejected_from_the_environment_too(monkeypatch: pytest.MonkeyPatch) -> None:
     """The vocabulary is closed for `APP_ENV` env-var input, not only kwargs.
 
-    Req 1.1, 1.2. `test_env` already supplies the remaining required variables.
+    `test_env` already supplies the remaining required variables.
     `ALLOWED_HOSTS` is named explicitly so the failure comes from the vocabulary
     rather than from the wildcard-host guard, which also rejects a non-development
     environment and would otherwise make this test a false green.
@@ -125,7 +123,7 @@ def test_invalid_app_env_aborts_before_any_store_model_or_agent_is_built(
 ) -> None:
     """An invalid environment value stops `create_app` before resource construction.
 
-    Req 1.3. `create_app` resolves `Settings` before the lifespan runs, so the
+    `create_app` resolves `Settings` before the lifespan runs, so the
     store, model, and agent factories are never reached. `ALLOWED_HOSTS` is named
     explicitly so the abort is attributable to the vocabulary rather than to the
     wildcard-host guard.

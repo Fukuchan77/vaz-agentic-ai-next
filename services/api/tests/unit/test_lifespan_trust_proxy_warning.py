@@ -1,4 +1,4 @@
-"""Unit tests for the `trust_proxy_headers` startup warning (Req 11.4).
+"""Unit tests for the `trust_proxy_headers` startup warning.
 
 `SecurityHeadersMiddleware` (L4.5) emits `Strict-Transport-Security` only when
 `request.url.scheme == "https"`, resolved entirely at the ASGI-server layer -

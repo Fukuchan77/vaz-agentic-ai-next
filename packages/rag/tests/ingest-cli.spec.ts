@@ -1,7 +1,7 @@
 import { parseIngestArgs, resolveDatabaseUrl } from "../bin/ingest";
 
 /**
- * CLI composition-root pure logic (R2.6). The `ingest` command's argument and
+ * CLI composition-root pure logic. The `ingest` command's argument and
  * environment parsing are unit-tested here; the Pool → Drizzle → ingest wiring
  * is an I/O boundary verified against a reachable database. Importing the
  * module must NOT run `main()` — the
@@ -25,7 +25,7 @@ describe("parseIngestArgs", () => {
 		expect(() => parseIngestArgs(["   "])).toThrow();
 	});
 
-	test("recognizes --via-parser before the corpus path (Req 4.4)", () => {
+	test("recognizes --via-parser before the corpus path", () => {
 		expect(parseIngestArgs(["--via-parser", "./docs"])).toEqual({
 			corpusPath: "./docs",
 			viaParser: true,
@@ -61,5 +61,5 @@ describe("resolveDatabaseUrl", () => {
 });
 
 // `createConsoleLogger` is no longer defined here — it moved to the single
-// `@vaz/config#createConsoleLogger` implementation (R3.1), unit-tested in
+// `@vaz/config#createConsoleLogger` implementation, unit-tested in
 // `packages/config/tests/logger.spec.ts`.

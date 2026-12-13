@@ -1,4 +1,4 @@
-"""Shared helper for probing Docker daemon reachability (Req 13.8, 13.9).
+"""Shared helper for probing Docker daemon reachability.
 
 Lives alongside `tests/support/ollama.py` and `tests/support/chroma.py`. A bare
 `shutil.which("docker")` check only tells you the CLI is on `PATH` - it cannot

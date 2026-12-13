@@ -1,7 +1,7 @@
 import { POST } from "@/app/api/jobs/route";
 
 /**
- * Unit coverage for `POST /api/jobs` (R3.2, R5.1): validates the body against
+ * Unit coverage for `POST /api/jobs`: validates the body against
  * the shared `SupervisorPlan` contract, submits it to the durable engine, and
  * returns `{ jobId }` without waiting for execution. The engine module and
  * `@/lib/auth` are mocked so this exercises only the HTTP⇔engine adapter — no
@@ -82,7 +82,7 @@ test("submits the validated plan to the engine and returns a generated jobId", a
 	});
 });
 
-test("submits the plan with the authenticated user's id (R5.1)", async () => {
+test("submits the plan with the authenticated user's id", async () => {
 	const session = { user: { id: "user_123", role: "member" } };
 	authMock.mockResolvedValue(session);
 	toRuntimeContextMock.mockReturnValue({ userId: "user_123", role: "member" });
@@ -167,7 +167,7 @@ test("returns 500 (not an unhandled throw) when engine submission fails", async 
 	errorSpy.mockRestore();
 });
 
-describe("access guard (spec 016 R1-R3)", () => {
+describe("access guard", () => {
 	const signedIn = () => {
 		authMock.mockResolvedValue({ user: { id: "user_1", role: "member" } });
 		toRuntimeContextMock.mockReturnValue({ userId: "user_1", role: "member" });

@@ -1,4 +1,4 @@
-"""Tests for the unified flat error envelope (Req 8.1-8.5, 8.7).
+"""Tests for the unified flat error envelope.
 
 Scoped to task 2.1's boundary (`app/api/errors.py`, `app/main.py`): the two
 new handlers and their single registration entry point. Task 2.2 adds one
@@ -6,7 +6,7 @@ test for the 413 `code` it gives the size-limit middleware. Task 2.3 adds one
 test for the session-authorization rejection path's flat shape. Task 2.4
 widens the module to every reachable status - 401, 403, 413, 422, 429, 500,
 502, 504 - and adds one aggregate test asserting none of them carries the
-legacy nested `{"detail": ...}` shape (Req 8.7).
+legacy nested `{"detail": ...}` shape.
 
 Validation remediation adds 404 and 405, which are raised by starlette's
 *router* rather than by any route in this codebase. 8.7 does not enumerate
@@ -42,7 +42,7 @@ def _build_test_app() -> FastAPI:
         FastAPI: An app exposing routes that raise each `detail` shape this
             feature's handler must re-render, a route that fails request
             validation, and a route that exercises the real session-ownership
-            rejection path (Req 8.2).
+            rejection path.
     """
     app = FastAPI()
     register_error_handlers(app)
@@ -122,7 +122,7 @@ def _rate_limited_client() -> TestClient:
 def _full_app_client() -> TestClient:
     """Build the real composition-root app, plus one route that raises unhandled.
 
-    Only the global `Exception` handler (Req 8) - registered in
+    Only the global `Exception` handler - registered in
     `create_app()` itself, not in `app/api/errors.py` - can be exercised this
     way, since it is not part of `register_error_handlers()`'s public surface.
 
@@ -184,7 +184,7 @@ def test_validation_error_returns_generic_message_with_no_field_echo() -> None:
 
 
 def test_session_forbidden_renders_flat_body_with_no_nested_detail_key() -> None:
-    """The session-authorization rejection path (Req 8.2) is flat, not nested.
+    """The session-authorization rejection path is flat, not nested.
 
     Exercises `app.services.session_service.authorize_session`'s real
     malformed-id rejection path (not a synthetic mapping like the tests
@@ -246,7 +246,7 @@ def test_router_raised_not_found_renders_flat_body_with_no_nested_detail_key() -
     No route in this codebase raises 404; starlette's `Router.not_found`
     raises `starlette.exceptions.HTTPException` directly, so this pins the
     superclass registration rather than the mapping/string rendering the
-    tests above cover (Req 8.1, 8.4).
+    tests above cover.
     """
     response = _client().get("/no-such-route")
 

@@ -1,4 +1,4 @@
-"""Structural network-egress guard for hermetic unit tests (Req 9.1, 9.2).
+"""Structural network-egress guard for hermetic unit tests.
 
 Intercepts outbound `socket.socket.connect`/`connect_ex` calls so a missed
 mock in a unit test surfaces as a loud, immediate failure instead of a slow

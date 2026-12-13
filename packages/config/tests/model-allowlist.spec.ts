@@ -2,7 +2,7 @@ import { DEFAULT_MODEL_ID, MODEL_ALLOWLIST } from "@vaz/config/model-allowlist";
 import { parseAiEnv } from "@vaz/schemas/env";
 
 /**
- * Drift guard for the model-ID duplication accepted by ADR-5.
+ * Drift guard for the model-ID duplication accepted.
  *
  * The canonical allow-list lives in `@vaz/config`, but `@vaz/schemas/src/env.ts`
  * must repeat the default model IDs as Zod `.default()` values because it is the
@@ -11,7 +11,7 @@ import { parseAiEnv } from "@vaz/schemas/env";
  * agree, so this test is the enforcement: if a default is changed in one place
  * but not the other, CI fails here.
  */
-describe("model-ID single-source drift guard (ADR-5)", () => {
+describe("model-ID single-source drift guard", () => {
 	const envDefaults = parseAiEnv({});
 
 	test("env schema defaults equal @vaz/config DEFAULT_MODEL_ID", () => {

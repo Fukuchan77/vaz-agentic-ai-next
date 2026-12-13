@@ -5,7 +5,7 @@
 が確立しているパターンと比較・検証した結果をまとめる。
 
 - 調査日: 2026-08-02
-- リンク注記(2026-10-03, ハブ spec `008`): 本レポートが指す `app/config.py`・`app/stores/session_store.py`・
+- リンク注記(2026-10-03): 本レポートが指す `app/config.py`・`app/stores/session_store.py`・
   `app/stores/vector_store.py` は、その後それぞれパッケージ(`app/config/`・`app/stores/session_store/`・
   `app/stores/vector_store/`)へ分割された。リンク先は現在のパッケージに付け替えたが、リンク文中の行番号は
   調査時コミット `fd6ec5a` のものであり、現在のファイルとは対応しない。本文は時点の記録として変更していない。

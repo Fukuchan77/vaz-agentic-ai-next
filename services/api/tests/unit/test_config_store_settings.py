@@ -1,8 +1,8 @@
 """Unit tests for store-selection Settings fields (Task 3: store factory wiring).
 
-Covers `vector_store_backend` (Req 5.1, 5.3) and the cross-field validators that
-guard `redis_session_store_enabled` (Req 5.2) and `vector_store_backend="ollama"`
-(Req 5.1/5.3) against missing prerequisite settings.
+Covers `vector_store_backend` and the cross-field validators that
+guard `redis_session_store_enabled` and `vector_store_backend="ollama"`
+against missing prerequisite settings.
 """
 
 import pytest
@@ -98,7 +98,7 @@ def test_redis_session_store_disabled_without_redis_url_succeeds() -> None:
 
 
 # ---------------------------------------------------------------------------
-# session_max_messages (Req 3.6)
+# session_max_messages
 # ---------------------------------------------------------------------------
 
 
@@ -125,7 +125,7 @@ def test_session_max_messages_accepts_custom_value() -> None:
 def test_session_max_messages_rejects_degenerate_floor(value: int) -> None:
     """Values below 2 are rejected at construction time.
 
-    This is the trimmer's degenerate max_messages<=1 case, per plan.md's ge=2 floor.
+    This is the trimmer's degenerate max_messages<=1 case.
     """
     with pytest.raises(ValidationError):
         _build_settings(session_max_messages=value)

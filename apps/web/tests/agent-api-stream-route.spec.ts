@@ -3,7 +3,7 @@ import { POST } from "@/app/api/agent-api/stream/route";
 import { AgentApiError } from "@/lib/agent-api";
 
 /**
- * Unit coverage for `POST /api/agent-api/stream` (spec 008 R3), the sample
+ * Unit coverage for `POST /api/agent-api/stream`, the sample
  * bridge to `services/api`. The client (`@/lib/agent-api`) and Auth.js are
  * mocked, so this exercises only the route's HTTP concerns: auth gate, strict
  * body, error mapping, and SSE re-framing.

@@ -3,7 +3,7 @@ import type { AgentDeps } from "@vaz/schemas/deps";
 import { type JobEvent, jobEventSchema } from "@vaz/schemas/workflows";
 
 /**
- * `apps/worker` progress-event persistence (R3.6).
+ * `apps/worker` progress-event persistence.
  *
  * The supervisor emits a {@link JobEvent} discriminated union (step-start /
  * tool-call / token / completion / error) as it dispatches. This module is the
@@ -13,7 +13,7 @@ import { type JobEvent, jobEventSchema } from "@vaz/schemas/workflows";
  * Route Handler and `useJobStream` can stream it to the
  * browser. Consumption (subscribe/read) is the SSE route's concern, not this.
  *
- * INJECTED PORTS (ADR-2/ADR-3, mirroring `main.ts`): the store and publisher are
+ * INJECTED PORTS (mirroring `main.ts`): the store and publisher are
  * seams, not concrete clients — this module imports neither `pg`/Drizzle nor a
  * Redis SDK. The container edge supplies a Postgres-backed
  * {@link JobEventStore} and a Redis-backed {@link JobEventPublisher}; tests
@@ -39,14 +39,14 @@ export interface JobEventPublisher {
 }
 
 /** Injected persistence ports for {@link createJobEventSink}. Both optional:
- * R3.6 permits "DB **or** Redis pub/sub" — supply either, both, or neither. */
+ * permits "DB **or** Redis pub/sub" — supply either, both, or neither. */
 export interface CreateJobEventSinkOptions {
 	store?: JobEventStore;
 	publisher?: JobEventPublisher;
 }
 
 /**
- * Minimal, payload-free correlation fields for a log record (R4.7 privacy): the
+ * Minimal, payload-free correlation fields for a log record (privacy): the
  * event's identity/type only — never `result` / `args` / token `delta`, which
  * may carry user content or PII. Read defensively so a malformed event still
  * produces a diagnosable log line.

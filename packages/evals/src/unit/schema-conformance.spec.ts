@@ -7,7 +7,7 @@ import { simulateReadableStream } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 
 /**
- * Tier1 unit eval (R4.4): schema conformance. A tool call whose `input` fails
+ * Tier1 unit eval: schema conformance. A tool call whose `input` fails
  * its Zod `inputSchema` (type mismatch, or a `.max()`/`.min()` constraint
  * violation) must surface as a `tool-error` content part — and, crucially,
  * must NOT reach the tool's `execute()` — rather than silently coercing or
@@ -115,7 +115,7 @@ function callThenAnswer(toolName: string, input: unknown) {
 	];
 }
 
-describe("tier1 golden set — schema conformance rejects invalid input (R4.4)", () => {
+describe("tier1 golden set — schema conformance rejects invalid input", () => {
 	test("getCurrentTime: a non-string timeZone fails schema parse before execute()", async () => {
 		const model = new MockLanguageModelV4({
 			doStream: callThenAnswer("getCurrentTime", { timeZone: 123 }),
@@ -125,7 +125,7 @@ describe("tier1 golden set — schema conformance rejects invalid input (R4.4)",
 		expectSchemaRejection(await result.content, "getCurrentTime");
 		// Schema rejection happens before execute(): no tool-result was produced.
 		expect(await result.toolResults).toHaveLength(0);
-		// The loop still continues past the error to let the model respond (R1.7).
+		// The loop still continues past the error to let the model respond.
 		expect(model.doStreamCalls).toHaveLength(2);
 	});
 
@@ -150,7 +150,7 @@ describe("tier1 golden set — schema conformance rejects invalid input (R4.4)",
 	});
 });
 
-describe("tier1 golden set — schema conformance accepts boundary-valid input (R4.4)", () => {
+describe("tier1 golden set — schema conformance accepts boundary-valid input", () => {
 	test("searchDocuments: topK at its max(20) passes schema parse and reaches execute()", async () => {
 		const model = new MockLanguageModelV4({
 			doStream: callThenAnswer("searchDocuments", { query: "onboarding", topK: 20 }),

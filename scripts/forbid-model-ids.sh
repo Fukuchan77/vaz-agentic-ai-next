@@ -1,26 +1,26 @@
 #!/usr/bin/env bash
 #
-# forbid-model-ids.sh — hardcoded LLM model-ID detection gate (R1.8 / ADR-5)
+# forbid-model-ids.sh — hardcoded LLM model-ID detection gate
 #
 # Model IDs live in @vaz/config's allow-list as the single legitimate place for
-# a hardcoded string (R1.8); hardcoding them anywhere else in app/package code
+# a hardcoded string; hardcoding them anywhere else in app/package code
 # is forbidden. On a violation, print the offending locations and exit 1 to fail
 # the lint stage.
 #
 # Scan target: *.ts / *.tsx under apps/** and packages/**, and *.py under
-# services/** (NFR-2 — the Python sidecar is in scope too).
+# services/** (the Python sidecar is in scope too).
 #
-# Legitimate hardcodes (carve-out — ADR-5):
+# Legitimate hardcodes (carve-out):
 #   - packages/config/**                    … model-allowlist.ts (source of truth) + provider resolution
 #   - packages/schemas/src/env.ts           … env schema .default() (env carve-out)
-#   - services/agent/app/config.py          … judge-model allowlist (Python mirror of ADR-5, NFR-2)
+#   - services/agent/app/config.py          … judge-model allowlist (Python mirror of)
 #   - tests (*.spec.ts[x] / **/tests/**)    … IDs used to assert resolution results
 #
 # Supported chat providers: anthropic / openai / ollama. The detection pattern
 # centers on the allowlisted families (claude / gpt / granite / gemma) and includes
 # other vendors (llama / gemini / qwen / mistral) as a defensive tripwire.
 #
-# Assignment-form only (spec 006-repo-consolidation R6.4, ADR-0003): the match
+# Assignment-form only (ADR-0003): the match
 # must sit inside a double-quoted string immediately preceded by `:` or `=`
 # (optionally with whitespace) — a real assignment, object property, or kwarg,
 # not illustrative prose. Without this, bringing in services/api (whose
@@ -66,7 +66,7 @@ if [ -n "$matches" ]; then
 	echo "$matches"
 	echo ""
 	echo "→ Keep model IDs in packages/config/src/model-allowlist.ts (the single source of truth)"
-	echo "  and resolve them at runtime via @vaz/config#resolveModel from env (R1.8 / ADR-5)."
+	echo "  and resolve them at runtime via @vaz/config#resolveModel from env."
 	exit 1
 fi
 

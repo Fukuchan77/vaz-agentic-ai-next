@@ -3,13 +3,13 @@ import { RecipientNotAllowedError } from "../src/allowlist";
 import { createEmailCapability, type EmailTransport, sendEmailInputSchema } from "../src/email";
 
 /**
- * Unit tests for the destructive email capability (R3.4). `sendEmail` is a
+ * Unit tests for the destructive email capability. `sendEmail` is a
  * representative external-send tool: it DECLARES `needsApproval` (the marker
  * `@vaz/agents`'s `toolApproval` policy reads to suspend the workflow) and
  * reads runtime concerns from an injected `AgentDeps` closure
- * (ADR-3). Network-free: the send transport is a seam and the clock is pinned.
+ * Network-free: the send transport is a seam and the clock is pinned.
  *
- * `execute` also enforces the recipient allow-list (R5.4) before
+ * `execute` also enforces the recipient allow-list before
  * the transport runs. `RECIPIENT_ALLOWLIST` ships empty (`allowlist.ts`), so
  * every send-path test below injects `options.allowlist` to admit `VALID.to`
  * — the empty default is covered separately (deny-by-default).
@@ -61,7 +61,7 @@ describe("sendEmailInputSchema", () => {
 	});
 });
 
-describe("createEmailCapability — destructiveness declaration (R3.4)", () => {
+describe("createEmailCapability — destructiveness declaration", () => {
 	test("sendEmail declares needsApproval so the toolApproval policy suspends it", () => {
 		const { deps } = makeDeps();
 		const { sendEmail } = createEmailCapability(deps);
@@ -70,7 +70,7 @@ describe("createEmailCapability — destructiveness declaration (R3.4)", () => {
 	});
 });
 
-describe("createEmailCapability — execute (ADR-3 deps closure)", () => {
+describe("createEmailCapability — execute (deps closure)", () => {
 	test("sends via an injected transport, stamping sentAt from deps.now()", async () => {
 		const { deps } = makeDeps();
 		const seen: Array<{ to: string; subject: string; body: string; sentAt: Date }> = [];
@@ -97,7 +97,7 @@ describe("createEmailCapability — execute (ADR-3 deps closure)", () => {
 		expect(result.messageId).toContain(String(PINNED.getTime()));
 	});
 
-	test("logs at info without leaking the subject/body (R4.7 privacy contract)", async () => {
+	test("logs at info without leaking the subject/body (privacy contract)", async () => {
 		const { deps, infoCalls } = makeDeps();
 		const cap = createEmailCapability(deps, { allowlist: [VALID.to] });
 
@@ -112,7 +112,7 @@ describe("createEmailCapability — execute (ADR-3 deps closure)", () => {
 	});
 });
 
-describe("createEmailCapability — recipient allow-list enforcement (R5.4)", () => {
+describe("createEmailCapability — recipient allow-list enforcement", () => {
 	test("rejects a recipient not on the allow-list before the transport runs", async () => {
 		const { deps } = makeDeps();
 		let transportCalled = false;

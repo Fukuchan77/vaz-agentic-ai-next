@@ -2,7 +2,7 @@ import { deriveTier2Contexts, resolveTier2BaseUrlFromEnv, runTier2Case } from "@
 import type { EvalResponse } from "@vaz/schemas/agent-service";
 
 /**
- * Tier2 faithfulness/relevancy client (Req 5.2). `runTier2Case`'s own HTTP
+ * Tier2 faithfulness/relevancy client. `runTier2Case`'s own HTTP
  * behavior is exercised with a stubbed global `fetch` (house convention,
  * `packages/rag/tests/via-parser.spec.ts#createAgentServiceParser`) — no
  * network, no `services/agent` process required.
@@ -18,7 +18,7 @@ function evalResponse(overrides: Partial<EvalResponse> = {}): EvalResponse {
 	};
 }
 
-describe("runTier2Case (Req 5.2)", () => {
+describe("runTier2Case", () => {
 	let fetchMock: ReturnType<typeof vi.fn>;
 
 	beforeEach(() => {
@@ -113,7 +113,7 @@ describe("runTier2Case (Req 5.2)", () => {
 	});
 });
 
-describe("deriveTier2Contexts (Req 5.2)", () => {
+describe("deriveTier2Contexts", () => {
 	test("returns undefined when the run made no tool calls (nothing to ground faithfulness in)", () => {
 		expect(deriveTier2Contexts([])).toBeUndefined();
 	});
@@ -129,7 +129,7 @@ describe("deriveTier2Contexts (Req 5.2)", () => {
 	});
 });
 
-describe("resolveTier2BaseUrlFromEnv (Req 5.2 — unset/blank means skip, never throw)", () => {
+describe("resolveTier2BaseUrlFromEnv (unset/blank means skip, never throw)", () => {
 	test("returns undefined when AGENT_SERVICE_URL is unset", () => {
 		expect(resolveTier2BaseUrlFromEnv({})).toBeUndefined();
 	});

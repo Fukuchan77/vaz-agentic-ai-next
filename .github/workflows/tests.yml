@@ -28,7 +28,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # Model-ID gate (R1.8/ADR-5): plain grep, needs no install — fail fast
+      # Model-ID gate: plain grep, needs no install — fail fast
       # before the pnpm setup steps.
       - name: Model-ID gate
         run: bash scripts/forbid-model-ids.sh
@@ -175,7 +175,7 @@ jobs:
       - name: Bundle Size Check
         run: mise run size
 
-  # Spec 012: nothing else in CI builds apps/worker/Dockerfile or loads the worker
+  # Nothing else in CI builds apps/worker/Dockerfile or loads the worker
   # through its hand-written TypeScript loader (ADR-0010), so a loader / pin / dependency
   # regression stays invisible until a deploy. This job builds the image and imports every
   # worker module inside the runtime image (`scripts/verify-worker-image.sh`). It needs only

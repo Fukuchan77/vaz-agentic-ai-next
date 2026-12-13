@@ -1,8 +1,8 @@
-"""Unit tests for session_signing_key strength validation (Req 11.1/11.2).
+"""Unit tests for session_signing_key strength validation.
 
 Mirrors the api_key strength-validation test suite (test_config_api_key_strength.py):
 a weak or placeholder signing key would let an attacker forge session ids and
-defeat the IDOR protection Req 11.1/11.2 depends on.
+defeat the IDOR protection depends on.
 """
 
 import pytest

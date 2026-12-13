@@ -3,7 +3,7 @@ import { tool } from "ai";
 import { z } from "zod";
 
 /**
- * Time capability (R1.4).
+ * Time capability.
  *
  * Bundles the network-free `getCurrentTime` demo tool with its `deps` read from
  * closure. The current instant comes from `deps.now()` (an injected `Clock`)

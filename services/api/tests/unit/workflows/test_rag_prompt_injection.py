@@ -24,7 +24,7 @@ async def test_rag_evaluate_prompt_structure_uses_xml_tags() -> None:
     `LLMCallMixin._evaluate_relevance` (`app/workflows/rag_llm.py`) builds
     via `PromptBuildingMixin._build_prompt` (`app/workflows/rag_prompts.py`)
     after the fix. Since the L5.2 structured-relevance rework
-    (Req 10.1-10.2), the eval agent's sufficiency decision is a validated
+    The eval agent's sufficiency decision is a validated
     `RelevanceVerdict` tool call, not free-form text - so the prompt no
     longer asks for a one-word text response.
 

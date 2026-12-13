@@ -3,7 +3,7 @@ import type { ToolExecutionStartEvent } from "ai";
 import { createAuditHook } from "../src/audit-hook";
 
 /**
- * Unit tests for `createAuditHook` (R5.5): the single `@vaz/agents` firing
+ * Unit tests for `createAuditHook`: the single `@vaz/agents` firing
  * point that turns a tool-execution SDK event into a `deps.audit.record(...)`
  * call. Pure / network-free — no model, no DB; `deps.audit` is a fake sink.
  */
@@ -32,7 +32,7 @@ function makeDeps(overrides: Partial<AgentDeps> = {}): AgentDeps {
 	};
 }
 
-describe("createAuditHook — firing point (R5.5)", () => {
+describe("createAuditHook — firing point", () => {
 	test("is a no-op when deps.audit is omitted (Phase 1 allowed)", async () => {
 		const hook = createAuditHook(makeDeps());
 
@@ -78,7 +78,7 @@ describe("createAuditHook — firing point (R5.5)", () => {
 		);
 	});
 
-	test("catches a sink failure and logs correlation only — never raw args (R4.7)", async () => {
+	test("catches a sink failure and logs correlation only — never raw args", async () => {
 		const record = vi.fn().mockRejectedValue(new Error("db down"));
 		const error = vi.fn();
 		const deps = makeDeps({

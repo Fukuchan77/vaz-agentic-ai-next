@@ -1,4 +1,4 @@
-"""Tests for the two-axis LLM-judge grader (Task 13.1, Req 6.1-6.4)."""
+"""Tests for the two-axis LLM-judge grader."""
 
 from typing import Any
 
@@ -19,7 +19,7 @@ from evals.graders import grade_case
 
 
 class TestRating:
-    """Req 6.2/6.3: 1-5 or Unknown score, with a required rationale."""
+    """1-5 or Unknown score, with a required rationale."""
 
     @pytest.mark.parametrize("score", [1, 2, 3, 4, 5, "Unknown"])
     def test_accepts_valid_scores(self, score: int | str) -> None:
@@ -40,16 +40,16 @@ class TestRating:
         rather than through a live judge, the exact brittleness that
         exhausted output retries against a small local judge model: it
         returned `Rating.score` as the string `'4'` instead of the
-        integer `4`. (Req 3.1, 3.5)
+        integer `4`.
         """
         rating = Rating(score=stringified_score, rationale="Because.")  # type: ignore[arg-type]
         assert rating.score == expected_score
         assert isinstance(rating.score, int)
 
     def test_leaves_unknown_score_unchanged(self) -> None:
-        """`"Unknown"` is untouched by the digit-coercion validator (Req 3.2).
+        """`"Unknown"` is untouched by the digit-coercion validator.
 
-        The coercion added for Req 3.1 only recognizes the exact strings
+        The coercion added for only recognizes the exact strings
         `"1"`-`"5"`; `"Unknown"` must fall through it unchanged rather than
         being coerced to some numeric value, since it is not a stringified
         digit at all.
@@ -60,7 +60,7 @@ class TestRating:
 
     @pytest.mark.parametrize("score", [0, 6, -1, "unknown", "unrated", "4.5", "four", ""])
     def test_rejects_invalid_scores(self, score: object) -> None:
-        """Values outside the closed vocabulary are rejected exactly as today (Req 3.3).
+        """Values outside the closed vocabulary are rejected exactly as today.
 
         `"4.5"`, `"four"`, and `""` are not in the coercion validator's exact
         `"1"`-`"5"` set, so they reach the closed `Literal` domain unchanged
@@ -71,7 +71,7 @@ class TestRating:
             Rating(score=score, rationale="Because.")  # type: ignore[arg-type]
 
     def test_requires_rationale(self) -> None:
-        """A rationale is mandatory for every rating (Req 6.3)."""
+        """A rationale is mandatory for every rating."""
         with pytest.raises(ValidationError):
             Rating(score=3)  # type: ignore[call-arg]
 
@@ -84,7 +84,7 @@ class TestRating:
 class _RecordingJudge:
     """A duck-typed `Judge[T]` that records every `grade()` call.
 
-    Deliberately does not inherit from `evals.graders.Judge` - Req 6.4 only
+    Deliberately does not inherit from `evals.graders.Judge` - only
     requires structural conformance, not a concrete base class.
     """
 
@@ -99,7 +99,7 @@ class _RecordingJudge:
 
 
 class TestGradeCase:
-    """Req 6.1/6.4: two-axis grading via an injected judge."""
+    """Two-axis grading via an injected judge."""
 
     @pytest.mark.asyncio
     async def test_grades_both_axes_via_injected_judge(self) -> None:
@@ -122,7 +122,7 @@ class TestGradeCase:
 
     @pytest.mark.asyncio
     async def test_accepts_any_structurally_conforming_judge(self) -> None:
-        """A plain object with an async `grade()` method is injectable (Req 6.4)."""
+        """A plain object with an async `grade()` method is injectable."""
 
         class MinimalJudge:
             async def grade(self, axis: Axis, case: Any, agent_output: str) -> Rating:
@@ -135,7 +135,7 @@ class TestGradeCase:
 
 
 class TestAggregateRatings:
-    """Req 6.2: aggregate scores exclude `Unknown` ratings."""
+    """Aggregate scores exclude `Unknown` ratings."""
 
     def test_excludes_unknown_from_average(self) -> None:
         """`Unknown` ratings are dropped before averaging."""
@@ -147,7 +147,7 @@ class TestAggregateRatings:
         assert aggregate_ratings(ratings) == pytest.approx(3.0)
 
     def test_returns_none_when_every_rating_is_unknown(self) -> None:
-        """An all-`Unknown` sequence aggregates to `None`, not zero (Req 3.4).
+        """An all-`Unknown` sequence aggregates to `None`, not zero.
 
         `"Unknown"` is excluded from the aggregate rather than coerced to a
         number, so a fully-`"Unknown"` axis is `None`, not `0.0`.

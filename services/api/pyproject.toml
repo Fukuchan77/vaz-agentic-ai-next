@@ -144,7 +144,7 @@ convention = "google"
 # Pytest Configuration
 # ============================================================================
 [tool.pytest.ini_options]
-# Req 13.1/13.2: collect async tests without requiring an explicit
+# Collect async tests without requiring an explicit
 # @pytest.mark.asyncio, so an unmarked coroutine test cannot pass without
 # being awaited.
 asyncio_mode = "auto"
@@ -156,7 +156,7 @@ markers = [
     "chroma: requires RUN_CHROMA_INTEGRATION_TESTS opt-in (downloads a Hugging Face embedding model)",
     "redis: requires a reachable Redis server",
 ]
-# Req 7.1/7.2: turn "zero pydantic_ai deprecation warnings" from a
+# Turn "zero pydantic_ai deprecation warnings" from a
 # measurement into an enforced invariant. Deliberately bare -- not keyed to
 # `pydantic_ai`'s own module -- because pytest's filter `module` field
 # matches the module a warning is *attributed to* (the caller, per
@@ -200,7 +200,7 @@ markers = [
 # Re-censused 2026-08-14 against pydantic-ai-slim 2.30.0 and
 # pydantic-ai-litellm 0.2.8 (the 2.x lock refreshed in task 7.4) across all
 # five lanes above: zero DeprecationWarning of any origin was observed, so
-# no `ignore::DeprecationWarning:<module>` entries are needed. Task 6's
+# no `ignore::DeprecationWarning:<module>` entries are needed.
 # adapter-compatibility gate never triggered task 6.6's Class-B hatch (it
 # recorded a PASS on its first graded run -- docs/adapter-probe-report-
 # 2026-08-13-run1.md), so there was no inherited ignore entry to re-justify
@@ -249,7 +249,7 @@ filterwarnings = [
     # favour of `inspect.iscoroutinefunction`, and both packages still call the
     # asyncio one. Under 3.14 the `error::DeprecationWarning` above turned it
     # into 58 test failures (pydantic-ai-sandbox `docs/hub-intake-2026-10.md` §6).
-    # Load-bearing since the lane moved to 3.14 (spec 009 Task 7); it was added
+    # Load-bearing since the lane moved to 3.14; it was added
     # while still on 3.13, where it was inert. Scoped to this one message from these
     # two modules, so any other deprecation they raise still hard-fails. Remove
     # each entry once its package ships a release on `inspect.iscoroutinefunction`
@@ -260,7 +260,7 @@ filterwarnings = [
 ]
 
 # ============================================================================
-# Coverage Configuration - CI gate (Req 1.3: fail PR CI below 80% line coverage)
+# Coverage Configuration - CI gate (: fail PR CI below 80% line coverage)
 # ============================================================================
 [tool.coverage.run]
 source = ["app"]

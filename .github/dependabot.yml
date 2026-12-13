@@ -36,7 +36,7 @@ updates:
         patterns:
           - "ai"
           - "@ai-sdk/*"
-      # shadcn/ui + Radix UI primitives group (spec 009 task 1.3 / R1.6).
+      # shadcn/ui + Radix UI primitives group.
       # These packages work as a set: radix-ui provides the accessible
       # headless primitives that the copied shadcn source imports, and
       # class-variance-authority / clsx / tailwind-merge / lucide-react
@@ -49,7 +49,7 @@ updates:
           - "clsx"
           - "tailwind-merge"
           - "lucide-react"
-      # Tailwind CSS group (spec 009 task 1.3 / R1.6).
+      # Tailwind CSS group.
       # tailwindcss and @tailwindcss/postcss must always be on the same
       # 4.x minor/patch to avoid PostCSS plugin/runtime version skew.
       # Kept separate from shadcn-ui so each set can upgrade independently.
@@ -97,7 +97,7 @@ updates:
           - "minor"
           - "patch"
 
-  # services/api's own lane (spec 006-repo-consolidation Task 6, ADR-0003):
+  # services/api's own lane (ADR-0003):
   # ignore list ported verbatim from the source repo's dependabot.yml (its
   # fastapi / starlette entries have since been dropped with slowapi; see below).
   - package-ecosystem: "uv"
@@ -203,7 +203,7 @@ updates:
       # `.python-version` is the lane's source of truth (constitution 2.3.0) and a runtime
       # image moving to 3.14 ahead of a reviewed bump would diverge from the interpreter
       # its lockfile and `pyright` config target. services/api moved to 3.14 on its own
-      # (spec 009 Task 7) and so has its own block below — one block can only express one
+      # and so has its own block below — one block can only express one
       # Python ceiling. Guarded by tests/repo/dependabot.spec.ts.
       #
       # An explicit `versions:` bound rather than `update-types:` classification, for
@@ -226,9 +226,9 @@ updates:
     cooldown:
       default-days: 1
     ignore:
-      # services/api runs Python 3.14 (`.python-version`, spec 009 Task 7). 3.15 is held
+      # services/api runs Python 3.14 (`.python-version`). 3.15 is held
       # until `chromadb<1.0` -> onnxruntime and `sentence-transformers` -> torch publish
-      # cp315 wheels (spec 009 R7.4). Same `versions:` bound reasoning as the block above:
+      # cp315 wheels. Same `versions:` bound reasoning as the block above:
       # `3.14-slim -> 3.15-slim` classifies as a minor, so update-types cannot express it.
       - dependency-name: "python"
         versions: [">=3.15"]

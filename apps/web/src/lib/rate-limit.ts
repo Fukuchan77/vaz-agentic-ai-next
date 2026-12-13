@@ -2,8 +2,8 @@ import { parseRedisUrl } from "@vaz/schemas/infra-env";
 import { createClient } from "redis";
 
 /**
- * Fixed-window rate-limit counters for the public cost-bearing routes (spec 016
- * R2, ADR-0013). One `hit(key, windowSeconds)` = one request; the store returns
+ * Fixed-window rate-limit counters for the public cost-bearing routes
+ * (ADR-0013). One `hit(key, windowSeconds)` = one request; the store returns
  * how many requests the key has made in the current window and how long until
  * it resets.
  *

@@ -38,7 +38,7 @@ def https_client(app_with_security_headers: FastAPI) -> TestClient:
 
     `base_url="https://testserver"` makes the underlying ASGI transport build
     `scope["scheme"] == "https"`, driving the real per-request scheme check
-    rather than reading a forwarded header (Req 11.3/11.4, ADR-5).
+    rather than reading a forwarded header.
     """
     return TestClient(app_with_security_headers, base_url="https://testserver")
 
@@ -76,7 +76,7 @@ def test_security_headers_on_error_responses(client: TestClient) -> None:
 
 
 def test_hsts_header_absent_over_plaintext(client: TestClient) -> None:
-    """Strict-Transport-Security must be omitted entirely over plain HTTP (Req 11.3).
+    """Strict-Transport-Security must be omitted entirely over plain HTTP.
 
     Sending HSTS unconditionally over plaintext is worse than not sending it:
     it asserts a promise ("this host is always HTTPS") that a plaintext
@@ -89,7 +89,7 @@ def test_hsts_header_absent_over_plaintext(client: TestClient) -> None:
 
 
 def test_hsts_header_present_over_https(https_client: TestClient) -> None:
-    """Strict-Transport-Security is sent with the configured max-age over HTTPS (Req 11.4)."""
+    """Strict-Transport-Security is sent with the configured max-age over HTTPS."""
     response = https_client.get("/test")
 
     assert response.status_code == 200
@@ -130,7 +130,7 @@ def test_csp_header_included(client: TestClient) -> None:
 
 
 def test_csp_strict_by_default_no_unsafe_inline_or_cdn(client: TestClient) -> None:
-    """Non-documentation paths get the strict CSP: no inline scripts, no CDN hosts (Req 11.6)."""
+    """Non-documentation paths get the strict CSP: no inline scripts, no CDN hosts."""
     response = client.get("/test")
 
     csp = response.headers["Content-Security-Policy"]
@@ -142,7 +142,7 @@ def test_csp_strict_by_default_no_unsafe_inline_or_cdn(client: TestClient) -> No
 
 
 def test_csp_has_no_trailing_or_duplicated_whitespace(client: TestClient) -> None:
-    """CSP directives have no trailing/duplicated whitespace and are terminated (Req 11.5)."""
+    """CSP directives have no trailing/duplicated whitespace and are terminated."""
     csp = client.get("/test").headers["Content-Security-Policy"]
 
     assert csp == csp.strip()

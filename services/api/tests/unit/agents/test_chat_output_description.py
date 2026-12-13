@@ -1,6 +1,6 @@
 """Inspection tests: structured output schema as the model would see it.
 
-REQ-031 (spec 009 task 6.2): tools and structured-output schemas that
+Tools and structured-output schemas that
 Pydantic AI sends to the model must contain only model-facing descriptions.
 Developer-facing commentary (requirement IDs, test names, warning/stub
 text, spec-section references) belongs in code comments, never in docstrings
@@ -30,9 +30,9 @@ from app.agents.deps import AgentDeps
 # Developer-facing patterns that must never appear in any model-facing schema text.
 # These are (pattern, description) pairs. Use word-boundary-aware strings where
 # needed to avoid false positives on unrelated words (e.g. "Req" matching "required").
-# Extend if new categories of commentary are introduced (see REQ-031).
+# Extend if new categories of commentary are introduced ().
 _BANNED_DEVELOPER_PATTERNS: tuple[tuple[str, str], ...] = (
-    ("Req ", "requirement ID reference (e.g. 'Req 10.2')"),
+    ("Req ", "requirement ID reference (e.g. '.2')"),
     ("test_", "test function name reference"),
     ("TODO", "deferred work marker"),
     ("FIXME", "bug marker"),
@@ -42,7 +42,7 @@ _BANNED_DEVELOPER_PATTERNS: tuple[tuple[str, str], ...] = (
 
 
 class TestChatOutputSchemaDescription:
-    """REQ-031: ChatOutput schema text is clean model-facing prose.
+    """ChatOutput schema text is clean model-facing prose.
 
     `ChatOutput` is the NativeOutput type; pydantic-ai builds a JSON Schema from
     it and sends its `description` (the class docstring) to the model as part of

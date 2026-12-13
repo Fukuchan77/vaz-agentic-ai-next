@@ -2,7 +2,7 @@ import { emptyToUndefined } from "@vaz/schemas/env-helpers";
 import { z } from "zod";
 
 /**
- * Environment for reaching `services/api` (spec 008 R3), same shape as the other
+ * Environment for reaching `services/api`, same shape as the other
  * `parse<Name>Env` leaves.
  *
  * - `API_SERVICE_URL` defaults to port 8001 because `services/agent` already

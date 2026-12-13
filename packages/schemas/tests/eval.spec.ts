@@ -6,7 +6,7 @@ import {
 } from "@vaz/schemas/eval";
 
 /**
- * LLM-as-judge grading contract (R4.5): outcome (final artifact) and behavior
+ * LLM-as-judge grading contract: outcome (final artifact) and behavior
  * (process) are scored on separate axes and packaged into a typed
  * `GradeReport` — see `packages/schemas/src/eval.ts` for the design rationale.
  */
@@ -39,7 +39,7 @@ describe("gradeAxisSchema", () => {
 	});
 });
 
-describe("gradeReportSchema (R4.5: outcome/behavior on separate axes)", () => {
+describe("gradeReportSchema (: outcome/behavior on separate axes)", () => {
 	const validReport: GradeReport = {
 		outcome: { score: 0.9, rationale: "The final document answers the brief." },
 		behavior: { score: 0.6, rationale: "Skipped the citation-check tool before answering." },

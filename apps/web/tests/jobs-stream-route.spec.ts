@@ -1,7 +1,7 @@
 import { GET } from "@/app/api/jobs/[id]/stream/route";
 
 /**
- * Unit coverage for `GET /api/jobs/:id/stream` (R3.6): subscribes to the job's
+ * Unit coverage for `GET /api/jobs/:id/stream`: subscribes to the job's
  * Redis pub/sub channel (`job:<jobId>`, `@vaz/worker/src/publisher`'s
  * `jobChannel`) and forwards each published `JobEvent` to the browser as an
  * SSE `data:` frame. The `redis` client is mocked so this exercises only the
@@ -68,7 +68,7 @@ beforeEach(() => {
 	authorizeJobAccess.mockResolvedValue({ ok: true, callerId: ownerUserId });
 });
 
-describe("authorization + validation (R5.1)", () => {
+describe("authorization + validation", () => {
 	test("returns whatever authorizeJobAccess denies with (e.g. 400 for a non-uuid job id, never touches redis)", async () => {
 		authorizeJobAccess.mockResolvedValue({
 			ok: false,
@@ -222,7 +222,7 @@ test("does not close the stream on a step-level completion (stepId set)", async 
 	expect(fakeClient.quit).not.toHaveBeenCalled();
 });
 
-test("drops frames that are not valid JobEvents or belong to another job, and re-serializes the rest (spec 016 R8)", async () => {
+test("drops frames that are not valid JobEvents or belong to another job, and re-serializes the rest", async () => {
 	const fakeClient = makeFakeClient();
 	createClient.mockReturnValue(fakeClient);
 

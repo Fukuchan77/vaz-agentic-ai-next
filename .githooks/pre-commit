@@ -7,9 +7,9 @@
 #   typecheck          = pnpm -r run typecheck (each workspace member)
 #   test:run           = vitest run (projects: web=jsdom / worker=node / packages=node)
 #   audit              = pnpm audit --audit-level=moderate
-#   lint:model-ids     = scripts/forbid-model-ids.sh (R1.8/ADR-5 hardcoded-model-id gate)
+#   lint:model-ids     = scripts/forbid-model-ids.sh (hardcoded-model-id gate)
 #   services/api leg   = services/api/scripts/hooks/pre-commit.sh (ruff+ty, tool-conventions
-#                        guard, pip-audit) — no-op unless services/api/ is staged (spec 008)
+#                        guard, pip-audit) — no-op unless services/api/ is staged
 # To skip temporarily: git commit --no-verify
 set -e
 

@@ -25,8 +25,8 @@ class ChatRequest(BaseModel):
         message: User message to send to the agent (1-32000 chars).
         session_id: Server-issued session ID from a previous response, for
             conversation continuity. If omitted, the server mints a new one
-            (Req 11.1). Presenting a session_id bound to another principal
-            is rejected with 403 (Req 11.2).
+            Presenting a session_id bound to another principal
+            is rejected with 403.
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -52,23 +52,20 @@ class ChatResponse(BaseModel):
         reply: Agent's response to the user message.
         session_id: The server-issued session ID for this conversation - the
             minted id for a new conversation, or the same id echoed back
-            when continuing one (Req 11.1).
+            when continuing one.
         tool_calls_made: Number of tool calls executed during this conversation turn.
     """
 
     reply: str = Field(description="Agent's response to the user message")
-    session_id: str | None = Field(
-        description="Server-issued session ID for this conversation (Req 11.1)"
-    )
+    session_id: str | None = Field(description="Server-issued session ID for this conversation")
     tool_calls_made: int = Field(
         description="Number of tool calls executed during this conversation turn"
     )
     stop_reason: StopReason = Field(
         default="completed",
-        description="Why the guarded agent run stopped (Req 4.3)",
+        description="Why the guarded agent run stopped",
     )
     audit: list[AuditRecord] = Field(
         default_factory=list,
-        description="Refused, denied, or budget-blocked tool attempts recorded during "
-        "this turn (Req 4.7)",
+        description="Refused, denied, or budget-blocked tool attempts recorded during this turn",
     )

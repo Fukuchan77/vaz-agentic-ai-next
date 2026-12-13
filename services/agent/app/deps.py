@@ -1,4 +1,4 @@
-"""Request dependencies for the agent service (spec 016 R10).
+"""Request dependencies for the agent service.
 
 `verify_service_key` is the shared-secret gate for the routes that spend money
 or CPU (`/eval/*`, `/parse`). It mirrors `services/api`'s `verify_api_key`

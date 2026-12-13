@@ -1,7 +1,7 @@
-"""Unit tests: /v1/agent/chat correctly unwraps NativeOutput(ChatOutput) (Task 7.3).
+"""Unit tests: /v1/agent/chat correctly unwraps NativeOutput(ChatOutput).
 
 When the active model's profile supports JSON-schema output, `build_chat_agent`
-wraps its output in `NativeOutput(ChatOutput)` (Req 10.2) and `result.output`
+wraps its output in `NativeOutput(ChatOutput)` and `result.output`
 becomes a `ChatOutput` instance instead of `str`. This must not leak into the
 `ChatResponse.reply` field as a stringified Pydantic object.
 """

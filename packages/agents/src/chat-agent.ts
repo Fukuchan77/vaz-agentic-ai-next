@@ -25,7 +25,7 @@ import { deriveStopReason } from "./stop-reason";
 /**
  * Max agent steps: let the model keep generating after a tool call. Kept at the
  * value the chat route used before this containment (`isStepCount(5)`) so the
- * migration is behavior-equivalent (R1.7).
+ * migration is behavior-equivalent.
  */
 const MAX_STEPS = 5;
 
@@ -49,12 +49,12 @@ function isRagDatabase(db: unknown): db is RagDatabase {
 /**
  * Construction-time overrides for {@link createChatAgent}.
  *
- * `model` is a test seam: the spec's unit-test strategy drives the agent with
+ * `model` is a test seam: unit tests drive the agent with
  * `MockLanguageModelV4` (`ai/test`) so tool selection / loop control are
- * verifiable with no network / no LLM call (R1.6). Production callers omit it
+ * verifiable with no network / no LLM call. Production callers omit it
  * and the model is resolved from env per turn (see below).
  *
- * `retrieval` is the RAG capability (R2.4). It is a test seam / explicit
+ * `retrieval` is the RAG capability. It is a test seam / explicit
  * override; when omitted it is built from `deps` — but only when a datastore is
  * present (see {@link buildChatTools}).
  */
@@ -65,7 +65,7 @@ export interface CreateChatAgentOptions {
 }
 
 /**
- * Optional per-step history-windowing transform (Req 1.7): given the
+ * Optional per-step history-windowing transform: given the
  * messages `buildPrepareStep` would otherwise send unmodified, returns the
  * (possibly compacted) list to send instead. Shaped to match the AI SDK's
  * own `pruneMessages({ messages, ... })` helper so a caller can plug that
@@ -77,10 +77,10 @@ export interface CreateChatAgentOptions {
 export type WindowMessages = (messages: ModelMessage[]) => ModelMessage[];
 
 /**
- * Assemble the agent's tool set (R1.4 / R2.4).
+ * Assemble the agent's tool set.
  *
  * `getCurrentTime` and `sendEmail` are always registered. `sendEmail` is
- * `@vaz/tools`'s representative destructive tool (R3.4) — registering it here
+ * `@vaz/tools`'s representative destructive tool — registering it here
  * is what makes the HITL approval flow (`toolApproval`,
  * {@link buildStreamTextOptions}) actually reachable from chat, not just
  * unit-testable in isolation (X-9: previously `createEmailCapability` had no
@@ -92,7 +92,7 @@ export type WindowMessages = (messages: ModelMessage[]) => ModelMessage[];
  * available**: either injected via `options.retrieval`, or built from `deps`
  * when a datastore is present (`deps.db != null`). Phase 1 is stateless
  * (`db: null`) and therefore keeps the rest of the Phase 1 tool set — no RAG
- * tool, behavior otherwise unchanged (R1.7).
+ * tool, behavior otherwise unchanged.
  *
  * Exported so the registration decision is unit-testable without a stream.
  */
@@ -107,14 +107,14 @@ export function buildChatTools(
 	// `select`), not merely non-null. A truthy-but-wrong `db` (raw pg Pool, flag
 	// object, mock) would otherwise pass and fail only deep inside searchByVector
 	// mid-stream; the guard also lets us build `AgentDeps<RagDatabase>` from the
-	// narrowed `db` without an unchecked cast (ADR-3: "Phase 2 consumers narrow it").
+	// narrowed `db` without an unchecked cast (: "Phase 2 consumers narrow it").
 	const retrieval =
 		options.retrieval ??
 		(isRagDatabase(deps.db) ? createRetrievalCapability({ ...deps, db: deps.db }) : undefined);
 
 	// A single `ToolSet` record (not a union of shapes): the RAG tool is added
 	// only when retrieval is available, so with no datastore the set is
-	// exactly `{ getCurrentTime, sendEmail }` (R1.7).
+	// exactly `{ getCurrentTime, sendEmail }`.
 	const tools: ToolSet = { getCurrentTime, sendEmail };
 	if (retrieval) {
 		tools.searchDocuments = retrieval.searchDocuments;
@@ -123,9 +123,9 @@ export function buildChatTools(
 }
 
 /**
- * Injects the delimited retrieved-context block (R5.2) into the message
+ * Injects the delimited retrieved-context block into the message
  * stream immediately after a `searchDocuments` call, so `isExternallyDrivenTurn`
- * (`./approval-policy`, R5.3) can actually detect the turn as externally
+ * (`./approval-policy`) can actually detect the turn as externally
  * driven — before this wiring, `toRetrievedContextMessage`
  * (`./prompt`) had no caller and the delimiter never reached the
  * message stream. Only the immediately preceding step's tool results are
@@ -137,9 +137,9 @@ export function buildChatTools(
  * an injected instruction can steer a destructive tool call several steps
  * later, so {@link buildStreamTextOptions} uses this callback to latch a
  * sticky per-run taint flag that keeps forcing approval for the rest of the
- * run (R5.3).
+ * run.
  *
- * `windowMessages` (Req 1.7) is an optional history-windowing seam: when
+ * `windowMessages` is an optional history-windowing seam: when
  * given, it runs over the step's message list — after any retrieved-context
  * append — every step, not only steps that inject context, since compaction
  * needs to act on the whole growing history. When omitted, behavior is
@@ -170,7 +170,7 @@ function buildPrepareStep(
 }
 
 /**
- * Stop condition (ADR-A, Req 1.3): halts the loop once the run's cumulative
+ * Stop condition: halts the loop once the run's cumulative
  * input+output tokens reach `budget`. `StopCondition` receives only `{ steps
  * }` (no aggregated usage), so the per-step `usage` is reduced here — the
  * same self-sum the official loop-control budget example uses, since v7's
@@ -185,14 +185,14 @@ function buildBudgetStopCondition(budget: number): StopCondition<ToolSet> {
 }
 
 /**
- * `onEnd` (ADR-A/D, Req 1.4): derives the closed `stop_reason` vocabulary
+ * `onEnd` derives the closed `stop_reason` vocabulary
  * out-of-hook via {@link deriveStopReason} and records it two places —
  * OTel span attributes (`vaz.stop_reason`/`vaz.raw_finish_reason`) and
- * `deps.audit.recordRun` (no raw prompts/tool args, R4.7).
+ * `deps.audit.recordRun` (no raw prompts/tool args).
  *
  * Both sinks are fail-soft: a missing/broken tracer must never break a chat
- * run (NFR-4, mirrors `@vaz/config#initTelemetry`'s try/catch), and a sink
- * that doesn't implement `recordRun` is a no-op (ADR-D backward
+ * run (mirrors `@vaz/config#initTelemetry`'s try/catch), and a sink
+ * that doesn't implement `recordRun` is a no-op (backward
  * compatibility) rather than an error.
  */
 function buildOnEnd(deps: AgentDeps, options: { budget: number; maxSteps: number }) {
@@ -211,7 +211,7 @@ function buildOnEnd(deps: AgentDeps, options: { budget: number; maxSteps: number
 				"vaz.raw_finish_reason": event.finishReason,
 			});
 		} catch {
-			// Fail-soft (NFR-4): telemetry attribution must never break the run.
+			// Fail-soft: telemetry attribution must never break the run.
 		}
 
 		if (!deps.audit?.recordRun) return;
@@ -243,14 +243,14 @@ function buildOnEnd(deps: AgentDeps, options: { budget: number; maxSteps: number
  * a live model turn (mirrors {@link buildChatTools}'s "exported so the
  * registration decision is unit-testable without a stream" precedent).
  *
- * Wires: `runtimeContext` (R4.2, lifts `deps.runtimeContext.userId` onto every
- * span `@vaz/config`'s `initTelemetry` enriches); `onToolExecutionStart` (R5.5,
- * the audit-firing hook, `./audit-hook`); `toolApproval` (R3.4/5.3, the HITL
- * decision policy, `./approval-policy`); `prepareStep` (R5.2, see
+ * Wires: `runtimeContext` (lifts `deps.runtimeContext.userId` onto every
+ * span `@vaz/config`'s `initTelemetry` enriches); `onToolExecutionStart` (
+ * the audit-firing hook, `./audit-hook`); `toolApproval` (the HITL
+ * decision policy, `./approval-policy`); `prepareStep` (see
  * {@link buildPrepareStep}), including the optional `options.windowMessages`
- * history-windowing seam (R1.7).
+ * history-windowing seam.
  *
- * R5.3 sticky taint: `prepareStep` injects the retrieved-context delimiter for
+ * sticky taint: `prepareStep` injects the retrieved-context delimiter for
  * only the step right after retrieval, but a prompt-injected instruction can
  * defer a destructive tool call to a later step. A per-run `externallyDriven`
  * flag (latched the first time any context block is injected) is fed to the
@@ -276,8 +276,8 @@ function buildOnEnd(deps: AgentDeps, options: { budget: number; maxSteps: number
  * this binding; see `.env.example` for why it should be set in any real
  * deployment. Because that degradation is invisible from the client's point of
  * view, an unset secret is logged once per run at `warn` (the value itself is
- * never logged — it is a secret, and R4.7 forbids it regardless). With
- * `NODE_ENV=production` an unset secret is fatal instead (spec 016 R6).
+ * never logged — it is a secret, and forbids it regardless). With
+ * `NODE_ENV=production` an unset secret is fatal instead.
  *
  * The value is read through `parseAiEnv()` rather than `process.env` directly,
  * so every env read under `packages/*` goes through the one validated schema
@@ -296,7 +296,7 @@ export function buildStreamTextOptions(
 	const budget = aiEnv.CHAT_TOKEN_BUDGET;
 	const toolApprovalSecret = aiEnv.TOOL_APPROVAL_SECRET;
 	if (toolApprovalSecret === undefined && aiEnv.NODE_ENV === "production") {
-		// Spec 016 R6 (review H1): in production an unset secret turns the HITL gate
+		// In production an unset secret turns the HITL gate
 		// into a rubber stamp, so refuse to run rather than warn. The route turns this
 		// into a 500 (and logs the message, which names no secret value).
 		throw new Error(
@@ -316,7 +316,7 @@ export function buildStreamTextOptions(
 		system: CHAT_SYSTEM_PROMPT,
 		messages,
 		tools,
-		// Array = OR semantics (ADR-A): stop at the step cap OR the cumulative
+		// Array = OR semantics: stop at the step cap OR the cumulative
 		// token budget, whichever comes first.
 		stopWhen: [isStepCount(MAX_STEPS), buildBudgetStopCondition(budget)],
 		runtimeContext: { userId: deps.runtimeContext?.userId ?? null, agentName: "chat-agent" },
@@ -334,35 +334,35 @@ export function buildStreamTextOptions(
 }
 
 /**
- * `createChatAgent(deps)` — the chat agent core (R1.3, R2.4).
+ * `createChatAgent(deps)` — the chat agent core.
  *
  * Orchestration lives here, not in the route; the route is a thin HTTP⇔Agent
  * adapter that validates input and bridges the returned stream
  * through `toUIMessageStream` → `createUIMessageStreamResponse`.
  *
  * Tools (see {@link buildChatTools}): the Phase 1 `getCurrentTime` tool always,
- * plus the RAG `searchDocuments` tool when a datastore is available (R2.4). The
+ * plus the RAG `searchDocuments` tool when a datastore is available. The
  * retrieval tool returns typed `RetrievedChunk` / `Citation` values as its tool
  * result; `buildStreamTextOptions`'s `prepareStep` additionally
- * injects an explicitly delimited context block (R5.2) right after that call,
+ * injects an explicitly delimited context block right after that call,
  * on top of the tool-role result the SDK appends automatically (never merged
  * into the system prompt). With no datastore (`db: null`) the tool set is
  * exactly Phase 1's, so the chat path is behavior-equivalent to before RAG
- * (R1.7).
  *
- * Runtime concerns arrive via `deps` (ADR-3): the time capability reads
+ *
+ * Runtime concerns arrive via `deps`: the time capability reads
  * `deps.now()` from closure; the retrieval capability reads `deps.db` /
  * `deps.logger`. The model is resolved lazily inside `stream()` via
- * `@vaz/config`'s `resolveModel()` (no model IDs hardcoded here — R1.8/NFR-3),
+ * `@vaz/config`'s `resolveModel()` (no model IDs hardcoded here),
  * so provider switching stays per-request. A unit test may inject
- * `options.model` (bypass env / network, R1.6) and `options.retrieval`.
+ * `options.model` (bypass env / network) and `options.retrieval`.
  *
- * `deps.runtimeContext` (R5.1) carries the authenticated caller's
+ * `deps.runtimeContext` carries the authenticated caller's
  * `{ userId, role }`, populated per-request by `apps/web/src/app/api/chat/route.ts`
  * from `auth()`/`toRuntimeContext()`. `buildStreamTextOptions`
- * lifts `userId` onto `streamText`'s `runtimeContext` (R4.2) — no tool-set
+ * lifts `userId` onto `streamText`'s `runtimeContext` — no tool-set
  * change results, so this remains behavior-equivalent for the response itself
- * (R1.7); only span attribution and the HITL/audit wiring below are new.
+ * Only span attribution and the HITL/audit wiring below are new.
  */
 export function createChatAgent(deps: AgentDeps, options: CreateChatAgentOptions = {}) {
 	const tools = buildChatTools(deps, options);

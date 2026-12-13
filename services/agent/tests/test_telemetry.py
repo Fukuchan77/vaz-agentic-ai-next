@@ -1,4 +1,4 @@
-"""Unit tests for `app.telemetry` (Req 2.7 / NFR-3). Network-zero: OTel API + stdlib logging."""
+"""Unit tests for `app.telemetry`. Network-zero: OTel API + stdlib logging."""
 
 from __future__ import annotations
 

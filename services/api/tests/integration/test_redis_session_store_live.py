@@ -1,14 +1,14 @@
-"""Integration tests: `RedisSessionStore` against a real Redis server (Req 6.1-6.13).
+"""Integration tests: `RedisSessionStore` against a real Redis server.
 
 `RedisSessionStore`'s redis-py surface is only five calls (`from_url`, `get`,
 `set(ex=)`, `delete`, `aclose`), so this module is the one place they run
 against a real server rather than a mock - the whole point of this lane
-(Req 6.4). Gated behind a live reachability probe rather than an opt-in
+Gated behind a live reachability probe rather than an opt-in
 env var, since - unlike Chroma's one-time model download - Redis's
-dependency is a reachable service (Req 6.2, 6.3). Placed in `tests/integration/`,
+dependency is a reachable service. Placed in `tests/integration/`,
 the same tier directory the existing opt-in Chroma lane uses, so one gating
-convention covers both (Req 6.11). No in-process Redis substitute is used
-anywhere in this module (Req 6.8).
+convention covers both. No in-process Redis substitute is used
+anywhere in this module.
 """
 
 import asyncio
@@ -32,7 +32,7 @@ from tests.support.redis import redis_reachable
 pytestmark = pytest.mark.redis
 
 _PRE_CUTOVER_PREFIX = "session:"
-"""The key prefix in force before the Requirement 7 cutover (task 7.2).
+"""The key prefix in force before the cutover (task 7.2).
 
 Named as a literal rather than read off `RedisSessionStore.DEFAULT_KEY_PREFIX`,
 so the isolation tests below keep asserting the same fixed pre-cutover value
@@ -43,7 +43,7 @@ directions actually observe the separation they assert.
 
 @pytest.fixture(autouse=True)
 async def _require_redis() -> None:
-    """Skip every test in this module unless a real Redis server answers PING (Req 6.3)."""
+    """Skip every test in this module unless a real Redis server answers PING."""
     if not await redis_reachable():
         pytest.skip(REDIS_UNREACHABLE_SKIP_REASON)
 
@@ -132,7 +132,7 @@ async def test_startup_dry_run_probe_succeeds_against_a_reachable_server() -> No
     Neither `RedisSessionStore` nor the `SessionStore` Protocol exposes a
     `ping` operation, so the probe this lane verifies is the harmless
     `get_history` round-trip `dry_run_stores` already performs at startup
-    (Req 6.13's rationale) - no separate probe method is added to the store.
+    (rationale) - no separate probe method is added to the store.
     """
     store = RedisSessionStore(redis_url=REDIS_URL, key_prefix=_unique_key_prefix())
     try:
@@ -143,7 +143,7 @@ async def test_startup_dry_run_probe_succeeds_against_a_reachable_server() -> No
 
 @pytest.mark.asyncio
 async def test_pre_cutover_prefix_reader_does_not_observe_v2_written_history() -> None:
-    """A pre-cutover-prefix reader must not see history a v2 instance wrote (Req 7.2, 7.3).
+    """A pre-cutover-prefix reader must not see history a v2 instance wrote.
 
     Red ahead of task 7.2: `RedisSessionStore.DEFAULT_KEY_PREFIX` still equals
     `_PRE_CUTOVER_PREFIX` today, so the default-constructed "v2 instance" below
@@ -168,7 +168,7 @@ async def test_pre_cutover_prefix_reader_does_not_observe_v2_written_history() -
 
 @pytest.mark.asyncio
 async def test_pre_cutover_key_is_not_observable_via_v2_store() -> None:
-    """A key under the pre-cutover prefix must not surface via the v2 store (Req 7.2, 7.3).
+    """A key under the pre-cutover prefix must not surface via the v2 store.
 
     Red ahead of task 7.2 for the same reason as the sibling test above:
     `RedisSessionStore.DEFAULT_KEY_PREFIX` has not yet moved off

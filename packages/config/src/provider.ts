@@ -8,7 +8,7 @@ import type { LanguageModel } from "ai";
  * Resolve the chat language model from environment variables.
  *
  * Model/provider selection is derived entirely from env via `@vaz/schemas`'
- * `parseAiEnv` (no model IDs hardcoded here — R1.8/NFR-3):
+ * `parseAiEnv` (no model IDs hardcoded here):
  *
  * - `AI_PROVIDER=anthropic` (default): Claude (requires ANTHROPIC_API_KEY)
  * - `AI_PROVIDER=openai`: OpenAI via the official `@ai-sdk/openai` provider

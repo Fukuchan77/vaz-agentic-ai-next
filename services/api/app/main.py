@@ -29,7 +29,7 @@ from app.models.errors import ErrorResponse
 
 logger = logging.getLogger(__name__)
 
-# `RetryTransport` moved to `app/http_client.py` (Req 4.3); re-exported here so
+# `RetryTransport` moved to `app/http_client.py`; re-exported here so
 # `from app.main import RetryTransport` keeps working for existing callers.
 __all__ = ["RetryTransport"]
 
@@ -51,7 +51,7 @@ def create_app(
             omitted (used by the production `uvicorn app.main:app` entrypoint).
         model: LLM model for the chat agent. Forwarded to `build_chat_agent()`
             as-is; when `None`, an eager `FallbackModel` chain is built from
-            `settings` during lifespan startup instead (Req 10.1).
+            `settings` during lifespan startup instead.
 
     Returns:
         Configured FastAPI application instance.
@@ -92,7 +92,7 @@ def create_app(
     # read as a statement about their cost. `/health/ready` is unauthenticated and its
     # LLM check reaches a paid provider, so at this limit it would otherwise convert
     # inbound request volume directly into billable outbound volume - outside
-    # `llm_rate_limit` (Req 11.3) entirely, since that only guards authenticated LLM
+    # `llm_rate_limit` entirely, since that only guards authenticated LLM
     # routes. What bounds it is `ReadinessProbeCache` (`app/api/health.py`), not this
     # limit. Any future unauthenticated route that touches a metered dependency needs
     # its own bound for the same reason.
@@ -165,7 +165,7 @@ def create_app(
     # Instrument FastAPI with Logfire for HTTP tracing
     logfire.instrument_fastapi(app)
 
-    # Register the flat error-envelope handlers (Req 8): every HTTPException
+    # Register the flat error-envelope handlers: every HTTPException
     # and request-validation failure renders as one flat ErrorResponse body.
     register_error_handlers(app)
 

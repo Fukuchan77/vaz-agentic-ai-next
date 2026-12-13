@@ -13,7 +13,7 @@ import {
 } from "./tier2";
 
 /**
- * Tier3 nightly eval (R4.4/4.6): drives the real chat agent (`createChatAgent`,
+ * Tier3 nightly eval: drives the real chat agent (`createChatAgent`,
  * `@vaz/agents`) against a golden set of requests, grades each completed run
  * with the tier3 judge (`gradeRun`), and enforces a token-based
  * cost cap so a nightly run cannot run away on spend. The cap counts BOTH the
@@ -24,7 +24,7 @@ import {
  * what gates *when* it runs (GitHub Secrets) and fails CI on whatever this
  * module reports (regression, a failed case, or an all-skipped run).
  *
- * Regression detection (R4.6) is per-case, not a separate diffing step: each
+ * Regression detection is per-case, not a separate diffing step: each
  * `GoldenCase` carries its own baseline (`minOutcomeScore`/`minBehaviorScore`)
  * and a case regresses when the judge's `GradeReport` falls below it —
  * comparable to the RAG `recall@k` golden set, but scored by the
@@ -38,7 +38,7 @@ import {
  * against a degenerate cap of `0`/negative turning "nothing ran" into a
  * false-positive clean result.
  *
- * Tier2 (`./tier2`, Req 5.2) is an additive per-case enrichment on top of the
+ * Tier2 (`./tier2`) is an additive per-case enrichment on top of the
  * above: when `AGENT_SERVICE_URL` resolves (`resolveTier2BaseUrlFromEnv`),
  * each case also gets `/eval/faithfulness`/`/eval/relevancy` scores (counted
  * toward the same cost cap); when it doesn't, tier2 is skipped for the whole
@@ -56,12 +56,12 @@ export interface GoldenCase {
 }
 
 /**
- * Default nightly golden set (Req 5.1: ≥20 cases). Unlike the RAG `recall@k`
- * set's 20-50 pairs (R2.5), tier3 runs a real model + a real judge model, so
+ * Default nightly golden set (: ≥20 cases). Unlike the RAG `recall@k`
+ * set's 20-50 pairs, tier3 runs a real model + a real judge model, so
  * every added case is real spend — the token-based cost cap below bounds the
  * total, not the case count.
  *
- * Sourcing (Req 5.1, R4.7): the `audit_log` table records only `tool`/`args`/
+ * Sourcing: the `audit_log` table records only `tool`/`args`/
  * `jobId`/`userId`/`ts` per call (`@vaz/db/schema#auditLog`) — it never
  * persists a raw user prompt or final answer, by the same privacy contract
  * that governs `Logger` (`@vaz/schemas/deps`). So "real conversations/
@@ -224,7 +224,7 @@ export interface GradedCaseResult {
 	readonly regressed: boolean;
 	readonly skipped: false;
 	/**
-	 * Tier2 faithfulness/relevancy for this case (Req 5.2), or `undefined` when
+	 * Tier2 faithfulness/relevancy for this case, or `undefined` when
 	 * the tier2 stage itself is disabled (`AGENT_SERVICE_URL` unconfigured —
 	 * `options.tier2BaseUrl` / `resolveTier2BaseUrlFromEnv` both resolve to
 	 * `undefined`). Purely additive/observational: a case's tier2 result never
@@ -271,12 +271,12 @@ export interface RunNightlyEvalOptions {
 	readonly deps?: AgentDeps;
 	readonly goldenSet?: readonly GoldenCase[];
 	readonly costCapTokens?: number;
-	/** Test seam, mirrors `createChatAgent`'s `options.model` (ADR-3/R1.6). */
+	/** Test seam, mirrors `createChatAgent`'s `options.model`. */
 	readonly agentModel?: LanguageModel;
-	/** Test seam, mirrors `gradeRun`'s `options.model` (ADR-3/R1.6). */
+	/** Test seam, mirrors `gradeRun`'s `options.model`. */
 	readonly judgeModel?: LanguageModel;
 	/**
-	 * `services/agent` base URL for the tier2 stage (Req 5.2). Omitted (the
+	 * `services/agent` base URL for the tier2 stage. Omitted (the
 	 * default) disables tier2 entirely — every case's `tier2` field stays
 	 * `undefined` and no `/eval/*` request is ever made. `main()` resolves this
 	 * from `AGENT_SERVICE_URL` via `resolveTier2BaseUrlFromEnv`; tests pass it
@@ -305,10 +305,10 @@ function toUserMessage(goldenCase: GoldenCase): UIMessage[] {
 }
 
 /**
- * Runs the nightly golden-set eval end to end (R4.4/4.6). In production
+ * Runs the nightly golden-set eval end to end. In production
  * `agentModel`/`judgeModel` are omitted, so both the driven chat agent and the
  * judge resolve a real model from env (`@vaz/config#resolveModel()`,
- * R1.8/NFR-3 — no model IDs hardcoded here).
+ * — no model IDs hardcoded here).
  */
 export async function runNightlyEval(
 	options: RunNightlyEvalOptions = {},
@@ -352,7 +352,7 @@ export async function runNightlyEval(
 				{ model: options.judgeModel },
 			);
 
-			// Tier2 (Req 5.2): only when a base URL is configured, and only when the
+			// Tier2: only when a base URL is configured, and only when the
 			// run actually produced tool-result context to check faithfulness/
 			// relevancy against — see `tier2.ts#deriveTier2Contexts`.
 			let tier2: Tier2CaseResult | undefined;
@@ -435,10 +435,10 @@ export function resolveCostCapFromEnv(env: Record<string, string | undefined>): 
  * first (`@vaz/config#initTelemetry`, mirrors `apps/web/instrumentation.ts`)
  * so every `generateText`/`streamText` call this run makes — both the driven
  * agent and the judge — emits OTel spans that export to Langfuse when
- * configured (fail-soft otherwise, R4.1/4.3/NFR-7); this is how a nightly
+ * configured (fail-soft otherwise); this is how a nightly
  * run's results are recorded to Langfuse, reusing the existing pipeline
  * rather than a bespoke client. Exits non-zero when a regression is detected,
- * a case failed to run, or the run skipped every case (R4.6) so
+ * a case failed to run, or the run skipped every case so
  * `eval-nightly.yml` can fail CI on any of them.
  */
 async function main(): Promise<void> {

@@ -1,7 +1,7 @@
 #!/bin/sh
-# services/api leg of the hub's pre-push hook (spec 008 Task 2).
+# services/api leg of the hub's pre-push hook.
 #
-# Availability-gated, as in this lane's original `.githooks/pre-push` (Req 1.6/1.7):
+# Availability-gated, as in this lane's original `.githooks/pre-push`:
 # Ollama-dependent local tests and the evals suite are too slow/flaky for GitHub
 # Actions (AC 1.8), so they run here, but only when Ollama is actually reachable.
 # If it isn't, the push proceeds with a warning.
@@ -48,7 +48,7 @@ fi
 
 if curl --fail --silent --show-error --max-time 5 "${API_OLLAMA_BASE_URL}/api/tags" >/dev/null 2>&1; then
 	echo "[pre-push:api] Ollama reachable at ${API_OLLAMA_BASE_URL} - running local tests and evals" >&2
-	# Pinned to `tests/local/`'s current `ollama`-marked test count (Req 13.8) -
+	# Pinned to `tests/local/`'s current `ollama`-marked test count -
 	# without this, a lane that silently collects zero live cases would report
 	# success. Update this count when a test is added to or removed from
 	# tests/local/ (`tests/unit/test_local_test_gating.py` guards the literal).

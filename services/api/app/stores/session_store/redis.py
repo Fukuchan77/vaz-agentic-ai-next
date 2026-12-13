@@ -46,7 +46,7 @@ class RedisSessionStore:
         history_compactor: Stage 1 context-budget seam (`docs/context-budget.md`,
             X-7); see `InMemorySessionStore.__init__`'s docstring.
 
-    Key-prefix cutover (Req 7.1, 7.4): `DEFAULT_KEY_PREFIX` moved from
+    Key-prefix cutover: `DEFAULT_KEY_PREFIX` moved from
     `"session:"` to `"session:v2:"` alongside the pydantic-ai v2 migration, so
     a v2 store never reads history a pre-cutover ("v1") instance wrote and
     vice versa. The accepted cost is that pre-cutover sessions are dropped at

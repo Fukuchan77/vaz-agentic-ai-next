@@ -1,7 +1,7 @@
 """Unit tests for the store factory (Task 3: store factory wiring + dry-run).
 
-Covers the settings -> implementation selection matrix (Req 5.1, 5.2, 5.3) and
-the startup connectivity dry-run (Req 5.4, 5.5). Redis and Ollama connectivity
+Covers the settings -> implementation selection matrix and
+the startup connectivity dry-run. Redis and Ollama connectivity
 are mocked at their respective client boundaries (matching the existing
 `test_redis_session_store.py` / `test_ollama_embedding_response_validation.py`
 conventions) so these tests remain hermetic - no real Redis/Ollama required.
@@ -45,7 +45,7 @@ def _build_settings(**overrides: object) -> Settings:
 
 
 # ---------------------------------------------------------------------------
-# build_session_store selection matrix (Req 5.1, 5.2)
+# build_session_store selection matrix
 # ---------------------------------------------------------------------------
 
 
@@ -88,7 +88,7 @@ def test_build_session_store_passes_custom_session_max_messages_to_in_memory_sto
 
 
 def test_build_session_store_passes_session_max_messages_to_redis_store() -> None:
-    """The configured session_max_messages setting reaches RedisSessionStore too (Req 3.6)."""
+    """The configured session_max_messages setting reaches RedisSessionStore too."""
     mock_redis_client = AsyncMock()
     settings = _build_settings(
         redis_session_store_enabled=True,
@@ -104,7 +104,7 @@ def test_build_session_store_passes_session_max_messages_to_redis_store() -> Non
 
 
 # ---------------------------------------------------------------------------
-# build_vector_store selection matrix (Req 5.1, 5.3)
+# build_vector_store selection matrix
 # ---------------------------------------------------------------------------
 
 
@@ -173,7 +173,7 @@ def test_build_vector_store_ollama_backend_passes_base_url_when_set() -> None:
 
 
 # ---------------------------------------------------------------------------
-# dry_run_stores (Req 5.4, 5.5)
+# dry_run_stores
 # ---------------------------------------------------------------------------
 
 

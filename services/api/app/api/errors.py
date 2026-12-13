@@ -1,4 +1,4 @@
-"""Unified HTTP error envelope handlers (Req 8).
+"""Unified HTTP error envelope handlers.
 
 Converges every error response - regardless of status code or which layer
 raised it - onto one flat `ErrorResponse` body, so a client needs one parser
@@ -66,7 +66,7 @@ async def http_exception_handler(request: Request, exc: Exception) -> JSONRespon
     Covers every status this project raises `HTTPException` for today -
     401/403 (mapping `detail`) and 502/504 (string `detail`) - the 404/405
     starlette's *router* raises with no route involved, and any future raise
-    site regardless of what shape it passes as `detail` (Req 8.1, 8.2, 8.4).
+    site regardless of what shape it passes as `detail`.
 
     `exc` is typed `Exception`, not `HTTPException`, to match
     `Starlette.add_exception_handler`'s actual signature - it dispatches by
@@ -102,7 +102,7 @@ async def validation_exception_handler(request: Request, exc: Exception) -> JSON
     """Render a request-validation failure as a generic flat error body.
 
     Deliberately drops FastAPI's default per-field `detail` list so the body
-    never echoes request content back to the client (Req 8.5). `exc` is typed
+    never echoes request content back to the client. `exc` is typed
     `Exception` for the same registration-signature reason documented on
     `http_exception_handler`.
 
@@ -131,7 +131,7 @@ def register_error_handlers(app: FastAPI) -> None:
     walking the raised class's MRO *upward*, so a registration on the FastAPI
     subclass is never matched by the base class its router raises for 404 and
     405 - those would fall through to FastAPI's default handler and emit the
-    legacy `{"detail": ...}` body (Req 8.1, 8.4). Registering on the base
+    legacy `{"detail": ...}` body. Registering on the base
     covers both, since every `fastapi.HTTPException` is also one of these.
 
     Args:

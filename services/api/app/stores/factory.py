@@ -126,7 +126,7 @@ async def _dry_run_ollama_vector_store(store: OllamaEmbeddingVectorStore) -> Non
     Uses `store.ping()` rather than `add_documents()` + `clear()`: the latter
     would wipe the entire live corpus, which is harmless at startup (the
     corpus is still empty) but destructive if this same probe is reused by a
-    periodic readiness check against a populated store (Req 13.1's
+    periodic readiness check against a populated store (
     `/health/ready` does exactly that).
 
     Args:

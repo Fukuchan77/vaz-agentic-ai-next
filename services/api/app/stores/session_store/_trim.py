@@ -1,9 +1,7 @@
 """Pure history trimmer shared by every SessionStore implementation.
 
 Cuts only at message boundaries and only where doing so cannot orphan a
-retained tool return (Req 3.1, 3.2). See ADR-4 in
-`.sdd/specs/002-review-roadmap-remediation/research.md` for the full
-derivation of the validity rule and the forward-search direction.
+retained tool return.
 """
 
 from collections.abc import Callable

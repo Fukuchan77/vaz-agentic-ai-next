@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { StreamingStatus } from "@/components/agent-ui/StreamingStatus";
 
 /**
- * Unit tests for `StreamingStatus` (spec 009 task 1.6 / DES-1.4).
+ * Unit tests for `StreamingStatus`.
  *
  * StreamingStatus renders the current streaming state and client-observable
  * finish reason in an aria-live region. Abort state takes priority over

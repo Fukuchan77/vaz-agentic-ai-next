@@ -4,19 +4,19 @@ import { z } from "zod";
 import { assertAllowedRecipient, RECIPIENT_ALLOWLIST } from "./allowlist";
 
 /**
- * Email capability (R3.4) — a representative DESTRUCTIVE tool (external send).
+ * Email capability — a representative DESTRUCTIVE tool (external send).
  *
  * `sendEmail` exists to make the HITL approval flow demonstrable end-to-end:
  * it DECLARES `needsApproval`, the destructiveness marker that `@vaz/agents`'s
  * `createToolApprovalPolicy` reads to return `'user-approval'` —
  * which the durable engine turns into a suspend awaiting a human,
- * then resumes on approval (R3.4/3.5). Ownership split: `@vaz/tools`
+ * then resumes on approval. Ownership split: `@vaz/tools`
  * owns the tool definition, its input schema, the deps closure, the approval
- * DECLARATION, and enforcing the destination allow-list (R5.4,
+ * DECLARATION, and enforcing the destination allow-list (
  * primitive defined in `./allowlist`) in `execute` before the
  * transport runs; the approval DECISION policy lives in `@vaz/agents`.
  *
- * Runtime concerns arrive via `AgentDeps` (ADR-3): `sentAt` is stamped from
+ * Runtime concerns arrive via `AgentDeps`: `sentAt` is stamped from
  * `deps.now()` (never `new Date()`) and the actual delivery is a `transport`
  * seam (default: a no-network stub) so this is unit-testable and a real SMTP /
  * API transport drops in later without touching the tool.
@@ -88,7 +88,7 @@ function createStubTransport(): EmailTransport {
 
 /**
  * `createEmailCapability(deps)` — the destructive external-send capability
- * (R3.4). Returns a `{ sendEmail }` tool bundle following the `@vaz/tools`
+ * Returns a `{ sendEmail }` tool bundle following the `@vaz/tools`
  * pattern (`createTimeCapability`): `execute` reads the clock and logger from
  * the `deps` closure, and delegates delivery to the {@link EmailTransport} seam.
  */
@@ -105,12 +105,12 @@ export function createEmailCapability(deps: AgentDeps, options: CreateEmailCapab
 		// enforcement lives in `@vaz/agents`; here it is purely the declaration.
 		needsApproval: true,
 		execute: async (input): Promise<SendEmailResult> => {
-			// R5.4: the second, independent control (Rule of Two) — a
+			// The second, independent control (Rule of Two) — a
 			// disallowed destination throws here, before the transport ever runs,
 			// regardless of what drove the call or whether it was approved.
 			assertAllowedRecipient(input.to, allowlist);
 			const result = await transport({ ...input, sentAt: deps.now() });
-			// R4.7 privacy contract: do NOT record raw tool input (subject/body =
+			// privacy contract: do NOT record raw tool input (subject/body =
 			// potential PII) at info by default — log only the non-sensitive id.
 			deps.logger.info("email.sent", { messageId: result.messageId });
 			return result;

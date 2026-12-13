@@ -1,11 +1,11 @@
 name: api
 
-# Python API lane quality gate (services/api, spec 006-repo-consolidation Task
-# 6, ADR-0003): uv sync + ruff + ty + pytest(unit/integration/e2e, coverage
+# Python API lane quality gate (services/api,
+# ADR-0003): uv sync + ruff + ty + pytest(unit/integration/e2e, coverage
 # gate) + pip-audit, then the Redis session-store live lane against a real
 # service container. Path-filtered — runs only when this lane (or this
 # pipeline's own inputs) changes, mirroring `api:check`'s stance of being
-# deliberately outside `mise run check` (NFR-1: TS gates stay green without a
+# deliberately outside `mise run check` (: TS gates stay green without a
 # Python toolchain) and python.yml's identical stance for services/agent.
 # NOT part of tests.yml's `gate` aggregation: a path-filtered job is absent on
 # most pushes, which would break the `needs` + `if: always()` required check.
@@ -14,14 +14,14 @@ on:
     branches: [main]
     paths:
       - "services/api/**"
-      # Compared against the live app by tests/unit/test_hub_contract_snapshot.py (spec 008).
+      # Compared against the live app by tests/unit/test_hub_contract_snapshot.py.
       - "packages/schemas/src/generated/api-service.*"
       - "mise.toml"
       - ".github/workflows/api.yml"
   pull_request:
     paths:
       - "services/api/**"
-      # Compared against the live app by tests/unit/test_hub_contract_snapshot.py (spec 008).
+      # Compared against the live app by tests/unit/test_hub_contract_snapshot.py.
       - "packages/schemas/src/generated/api-service.*"
       - "mise.toml"
       - ".github/workflows/api.yml"

@@ -1,7 +1,7 @@
 import { parseAiEnv } from "@vaz/schemas/env";
 
 /**
- * `CHAT_TOKEN_BUDGET` (R1.3): a conservative cumulative input+output token
+ * `CHAT_TOKEN_BUDGET`: a conservative cumulative input+output token
  * ceiling read by `@vaz/agents`' `buildStreamTextOptions` budget predicate.
  * Mirrors the `emptyToUndefined` treatment already applied to other fields
  * in `aiEnvSchema` so a blank `.env` value falls back to the default too.
@@ -28,7 +28,7 @@ describe("aiEnvSchema CHAT_TOKEN_BUDGET", () => {
 	});
 });
 
-describe("aiEnvSchema JOB_TOKEN_BUDGET (C-10 / R7.4)", () => {
+describe("aiEnvSchema JOB_TOKEN_BUDGET (C-10)", () => {
 	test("defaults to 200_000 when unset", () => {
 		expect(parseAiEnv({}).JOB_TOKEN_BUDGET).toBe(200_000);
 	});

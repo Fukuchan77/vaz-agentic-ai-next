@@ -1,4 +1,4 @@
-"""Pydantic-ai API-surface lock (Req 15.1, 15.2, 15.3; L5.4).
+"""Pydantic-ai API-surface lock (L5.4).
 
 Locks the pydantic-ai / `pydantic-ai-litellm` API surface this project
 depends on, independently of application code (no `app/` imports here), so a
@@ -6,7 +6,7 @@ dependency upgrade that removes, renames, or changes the kind of a symbol
 this project uses fails *here* - naming the offending symbol - instead of
 surfacing as an opaque application-test failure.
 
-Four subset-only layers, per ADR-8 in `research.md`:
+Four subset-only layers:
 
 - Layer A - symbol existence per module (`importlib` + `hasattr`).
 - Layer B - parameter-name subsets (`inspect.signature(...).parameters`).

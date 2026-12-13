@@ -3,14 +3,14 @@ import { z } from "zod";
 
 /**
  * Thin hand-written Zod wrapping `services/agent`'s OpenAPI-generated types
- * (Req 3.3, ADR-B). `services/agent/app/schemas.py` (Pydantic) is the sole
- * source of truth for this HTTP boundary (Req 3.1) — these schemas exist only
+ * `services/agent/app/schemas.py` (Pydantic) is the sole
+ * source of truth for this HTTP boundary — these schemas exist only
  * for runtime validation on the TS side (e.g. a nightly job consuming eval
  * results), never for defining the boundary. The `satisfies z.ZodType<...>`
  * clause on each schema keeps its inferred output assignable to the
  * generated type, so a renamed/re-typed field fails `tsc` here; the
  * remaining drift surface (snapshot ↔ generated type ↔ this Zod) is covered
- * by the contract-drift test (Task 6.5).
+ * by the contract-drift test.
  */
 
 export const tokenUsageSchema = z.object({
@@ -23,7 +23,7 @@ export type TokenUsage = z.infer<typeof tokenUsageSchema>;
 
 // `z.strictObject` mirrors Pydantic's `EvalRequest.model_config = ConfigDict(extra="forbid")`
 // (services/agent/app/schemas.py) — unknown fields are rejected here too, not silently stripped.
-// The caps mirror `MAX_EVAL_*` in `services/agent/app/schemas.py` (spec 016 R11); the
+// The caps mirror `MAX_EVAL_*` in `services/agent/app/schemas.py`; the
 // contract-drift test pins them against the OpenAPI snapshot.
 export const evalRequestSchema = z.strictObject({
 	question: z.string().min(1).max(2_000),

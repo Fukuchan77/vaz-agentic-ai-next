@@ -18,7 +18,7 @@ class RequestIDFilter(logging.Filter):
 
     Reads `app.middleware.request_id.request_id_var` (populated per-request
     by `RequestIDMiddleware`) so every log record carries `request_id`
-    without each call site inserting it manually (Req 13.4).
+    without each call site inserting it manually.
     """
 
     def filter(self, record: logging.LogRecord) -> bool:
@@ -38,7 +38,7 @@ class JSONFormatter(logging.Formatter):
     """Formatter that renders each log record as a single-line JSON object.
 
     Emits `timestamp`, `level`, `logger`, `message`, and `request_id`
-    (Req 13.3/13.4) plus `exc_info` when the record carries exception info.
+    plus `exc_info` when the record carries exception info.
     """
 
     def format(self, record: logging.LogRecord) -> str:
@@ -67,8 +67,8 @@ def configure_logging(settings: Settings) -> None:
 
     Sets up the root logger with:
     - Appropriate log level based on environment (DEBUG for development, INFO otherwise)
-    - A console handler emitting structured JSON records (Req 13.3)
-    - A `RequestIDFilter` attaching the current request id to every record (Req 13.4)
+    - A console handler emitting structured JSON records
+    - A `RequestIDFilter` attaching the current request id to every record
 
     This function is idempotent - it's safe to call multiple times.
     The first call configures logging, subsequent calls have no effect.
@@ -105,7 +105,7 @@ def configure_logging(settings: Settings) -> None:
     root_logger.setLevel(log_level)
 
     # Create console handler emitting structured JSON, with request_id attached
-    # via a Filter rather than manual per-call insertion (Req 13.3, 13.4)
+    # via a Filter rather than manual per-call insertion
     console_handler = logging.StreamHandler(sys.stdout)
     console_handler.setLevel(log_level)
     console_handler.setFormatter(JSONFormatter())

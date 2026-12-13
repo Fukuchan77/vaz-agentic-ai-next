@@ -1,4 +1,4 @@
-"""Unit tests for `app.eval.llama` (Req 2.2 / 2.6). Network-zero throughout:
+"""Unit tests for `app.eval.llama`. Network-zero throughout:
 judge calls go through `pydantic_ai.models.test.TestModel`, never a real
 provider — `resolve_judge_llm`'s dispatch to `AnthropicModel`/`OpenAIChatModel`
 is checked structurally (right class, right model name/base_url) without
@@ -53,7 +53,7 @@ class TestPydanticAIJudgeLLMAdapter:
         assert llm.last_usage.input_tokens > 0
 
     async def test_to_token_usage_passes_through_the_runs_reported_values(self) -> None:
-        """`to_token_usage` mirrors the run's own token counts (Req 4.2)
+        """`to_token_usage` mirrors the run's own token counts
         rather than recomputing them, so `total_tokens` in particular is
         `llm.last_usage.total_tokens` itself, not a local `input + output`.
         With cache tokens at 0 (`TestModel`'s usage) the two happen to

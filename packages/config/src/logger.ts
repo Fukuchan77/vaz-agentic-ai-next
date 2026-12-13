@@ -1,9 +1,9 @@
 import type { Logger } from "@vaz/schemas/deps";
 
 /**
- * Console-backed {@link Logger} honoring the R4.7 privacy contract: it records
+ * Console-backed {@link Logger} honoring the privacy contract: it records
  * only the message and explicitly-passed fields — raw prompts / tool I/O are
- * never forwarded here. Single implementation (R3.1) replacing what used to
+ * never forwarded here. Single implementation replacing what used to
  * be four independent copies: `apps/web/src/app/api/chat/route.ts` (inline),
  * `apps/worker/src/start.ts`, `apps/worker/src/main.ts` (`buildWorkerDeps`'s
  * default), and `packages/rag/bin/ingest.ts`.

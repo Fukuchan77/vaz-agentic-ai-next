@@ -19,7 +19,7 @@ export default defineConfig({
 			use: { ...devices["Desktop Chrome"] },
 		},
 		{
-			// Safari engine. Firefox was dropped (spec 013): it could not start in the
+			// Safari engine. Firefox was dropped: it could not start in the
 			// cloud sandbox and crashed under Playwright 1.65 axe runs.
 			name: "webkit",
 			use: { ...devices["Desktop Safari"] },
@@ -44,8 +44,8 @@ export default defineConfig({
 			// deployment secret belongs in TOOL_APPROVAL_SECRET, never here) — see
 			// packages/agents/src/chat-agent.ts's experimental_toolApprovalSecret wiring.
 			TOOL_APPROVAL_SECRET: "e2e-fixed-test-secret-not-for-production-use",
-			// E2E has no IdP tenant, so run the cost-bearing routes anonymously (spec 016
-			// / ADR-0013). The rate limits still apply; they are raised so a whole suite
+			// E2E has no IdP tenant, so run the cost-bearing routes anonymously
+			// (ADR-0013). The rate limits still apply; they are raised so a whole suite
 			// from one IP is not throttled. Production never sets these.
 			AUTH_REQUIRED: "false",
 			// CI serves the build with `next start` (NODE_ENV=production), where AUTH_REQUIRED=false

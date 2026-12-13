@@ -1,4 +1,4 @@
-"""Integration tests: the rate limiter's `limits.aio` storage against a real Redis (Req 11.4).
+"""Integration tests: the rate limiter's `limits.aio` storage against a real Redis.
 
 The limiter reaches Redis through `limits.aio`'s `redispy` implementation
 (`redis.asyncio`), not the synchronous client slowapi used, so this module is

@@ -17,10 +17,10 @@ from app.config import get_settings
 from app.llm.factory import supports_native_output
 
 
-# REQ-031 (spec 009 task 6.2): this class is the NativeOutput schema sent to
+# This class is the NativeOutput schema sent to
 # the model; its docstring is the model-facing description and must contain only
 # production prose. Implementation note: used when the active model profile
-# reports `supports_json_schema_output` (Req 10.2 internal reference).
+# reports `supports_json_schema_output` (internal reference).
 class ChatOutput(BaseModel):
     """Structured chat reply from the AI assistant."""
 
@@ -140,7 +140,7 @@ def build_chat_agent(
     This factory creates an Agent instance configured with:
     - AgentDeps for dependency injection into tools
     - str output when the model's profile doesn't support JSON-schema output,
-      or NativeOutput(ChatOutput) when it does (Req 10.2/10.3)
+      or NativeOutput(ChatOutput) when it does
     - Configurable output retries for validation failures
     - Dynamic instructions builder, re-evaluated every request (not baked
       into persisted session history) and accurate to whether any tool is
@@ -179,7 +179,7 @@ def build_chat_agent(
     # Agent-level model_settings is the only attachment point transparent to
     # FallbackModel: member settings survive selection, but an agent-level value
     # overrides them per key, and this applies uniformly to every model member
-    # actually tried (Req 9.1, 9.3). Do NOT move this to the guardrails install
+    # actually tried. Do NOT move this to the guardrails install
     # idiom (`agent.override(...)`) - overriding model_settings there replaces
     # the agent layer *and* nulls the run layer, silently dropping these values.
     model_settings: ModelSettings = {

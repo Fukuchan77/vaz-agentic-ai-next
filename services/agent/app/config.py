@@ -1,11 +1,11 @@
-"""Environment-validated settings for the agent service (Req 2.6 / NFR-2 / NFR-4).
+"""Environment-validated settings for the agent service.
 
 Judge-model selection is read from the environment and checked against an
 in-file allowlist. This module is the single legitimate place for hardcoded
 judge model-ID literals in `services/**` — `scripts/forbid-model-ids.sh`
-carves it out of its scan (NFR-2); every other module must resolve the model
+carves it out of its scan; every other module must resolve the model
 ID through `Settings.judge_model`, never as a literal. Mirrors the
-`packages/config/src/model-allowlist.ts` pattern on the TS side (ADR-5).
+`packages/config/src/model-allowlist.ts` pattern on the TS side.
 
 Only the `anthropic` and `ollama` providers are supported, matching the
 provider-agnostic, no-OpenAI constitution principle already enforced on the
@@ -50,10 +50,10 @@ class Settings(BaseSettings):
     """Shared secret callers present as `X-API-Key` on `/eval/*` and `/parse`
     (`app.deps.verify_service_key`). Unset means every protected request is
     rejected (fail closed): these routes spend the judge provider's key and run
-    Docling, so they must never be open by omission (spec 016 R10)."""
+    Docling, so they must never be open by omission."""
 
     llamaparse_api_key: str | None = None
-    """Gates `/parse`'s LlamaParse opt-in (Req 4.2): unset means the parse path always
+    """Gates `/parse`'s LlamaParse opt-in: unset means the parse path always
     falls back to Docling with no error, regardless of a request's `use_llamaparse` flag
     (`app.parse.docling.should_use_llamaparse`)."""
 

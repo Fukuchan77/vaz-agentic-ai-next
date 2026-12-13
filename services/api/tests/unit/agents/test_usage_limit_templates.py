@@ -1,4 +1,4 @@
-"""Two-layer assertion of every `UsageLimitExceeded` message template pydantic_ai emits (Req 1.8).
+"""Two-layer assertion of every `UsageLimitExceeded` message template pydantic_ai emits.
 
 `classify_usage_limit_exceeded` (`app/agents/guardrails.py`) derives the
 `StopReason` from the raised exception's message text, because
@@ -11,8 +11,8 @@ raise site directly against the installed library and asserts through
 `assert_usage_limit_message` (`tests.support.usage_limits`) rather than by
 exact string equality: a pinned leading-sentence prefix plus keying-substring
 containment, positive at the sites the classifier keys on and negative
-everywhere else (Req 1.1-1.3), proven not loosened too far by
-`TestAssertionFormProof` (Req 1.6). A silent upstream reword of any raise
+everywhere else, proven not loosened too far by
+`TestAssertionFormProof`. A silent upstream reword of any raise
 site's leading sentence still fails this suite rather than letting
 `classify_usage_limit_exceeded` quietly return the wrong `StopReason`.
 """
@@ -30,12 +30,12 @@ from tests.support.usage_limits import assert_usage_limit_message
 
 
 class TestUsageLimitMessageTemplates:
-    """Drive each of `UsageLimits`' ten raise sites and pin its message (Req 1.1-1.5).
+    """Drive each of `UsageLimits`' ten raise sites and pin its message.
 
     v2 widened the site set from the seven `003` recorded: a `cost_limit`
     branch inside `check_before_request`, and two wholly new methods -
     `check_cost` and `check_per_request_input_tokens` - each with their own
-    raise site (Req 5.4).
+    raise site.
 
     Each assertion goes through `assert_usage_limit_message` rather than exact
     string equality: pinned prefix at every site, plus the keying-substring
@@ -144,7 +144,7 @@ class TestUsageLimitMessageTemplates:
         )
 
     def test_check_before_request_cost_limit(self) -> None:
-        """`check_before_request` raises with the pre-flight cost_limit template (v2, Req 5.4)."""
+        """`check_before_request` raises with the pre-flight cost_limit template (v2)."""
         limits = UsageLimits(request_limit=None, cost_limit=Decimal("5"))
         usage = RunUsage(cost=Decimal("6"))
 
@@ -158,7 +158,7 @@ class TestUsageLimitMessageTemplates:
         )
 
     def test_check_cost_cost_limit(self) -> None:
-        """`check_cost` raises with the post-response cost_limit template (v2, Req 5.4)."""
+        """`check_cost` raises with the post-response cost_limit template (v2)."""
         limits = UsageLimits(cost_limit=Decimal("5"))
         usage = RunUsage(cost=Decimal("6"))
 
@@ -172,7 +172,7 @@ class TestUsageLimitMessageTemplates:
         )
 
     def test_check_per_request_input_tokens_per_request_input_tokens_limit(self) -> None:
-        """`check_per_request_input_tokens` raises with its own template (v2, Req 5.4)."""
+        """`check_per_request_input_tokens` raises with its own template (v2)."""
         limits = UsageLimits(per_request_input_tokens_limit=5)
 
         with pytest.raises(UsageLimitExceeded) as exc_info:
@@ -186,7 +186,7 @@ class TestUsageLimitMessageTemplates:
 
 
 class TestDistinctStopReasonsForDistinctLimits:
-    """Req 7.7: an iteration limit and a token limit map to distinct stop reasons."""
+    """An iteration limit and a token limit map to distinct stop reasons."""
 
     def test_iteration_limit_and_token_limit_classify_distinctly(self) -> None:
         """A request-count breach and a token-budget breach resolve to different `StopReason`s.
@@ -213,13 +213,13 @@ class TestDistinctStopReasonsForDistinctLimits:
 
 
 class TestAssertionFormProof:
-    """Req 1.6: prove the loosened prefix-plus-containment form still has teeth.
+    """Prove the loosened prefix-plus-containment form still has teeth.
 
     Drives `tests.support.usage_limits.assert_usage_limit_message` against
     synthetic messages rather than a real raise site, so what is demonstrated
     is the assertion form the suite runs, not merely the classifier it
     protects. A policy loosened from exact equality without this proof would
-    be indistinguishable from one loosened too far (Req 1.4, 1.5).
+    be indistinguishable from one loosened too far.
     """
 
     _PREFIX = "The next request would exceed the request_limit of 1"
@@ -229,7 +229,7 @@ class TestAssertionFormProof:
     }
 
     def test_appended_suffix_still_passes(self) -> None:
-        """An upstream sentence appended after the pinned prefix must not fail (Req 1.4)."""
+        """An upstream sentence appended after the pinned prefix must not fail."""
         message = f"{self._PREFIX} (retry after the cooldown window)."
 
         assert_usage_limit_message(
@@ -239,7 +239,7 @@ class TestAssertionFormProof:
         )
 
     def test_rewritten_leading_sentence_fails(self) -> None:
-        """A rewritten leading sentence must fail, even keeping the keying substring (Req 1.5)."""
+        """A rewritten leading sentence must fail, even keeping the keying substring."""
         message = "Your allotted request_limit of 1 has already been used up for this run."
 
         with pytest.raises(AssertionError):

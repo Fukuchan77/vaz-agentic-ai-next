@@ -75,7 +75,7 @@ overrides:
 # - @parcel/watcher: works from prebuilt binaries in optionalDependencies.
 # - sharp: works from prebuilt binaries (@img/sharp-*). Only consider flipping to
 #   true if next/image optimization ever needs a native build.
-# - pg (Phase 2 RAG DB driver, R2.2): pg@8.22 has no lifecycle build script
+# - pg (Phase 2 RAG DB driver): pg@8.22 has no lifecycle build script
 #   (audited: scripts is "test" only; the pgpass/pg-pool/pg-types/pg-protocol/
 #   pg-connection-string/pg-cloudflare tree is pure JS, native pg-native unused).
 #   So install is not blocked even under strictDepBuilds (default true), but we
@@ -89,7 +89,7 @@ allowBuilds:
   # inngest (Phase 3 durable-engine SDK): the published package has no install
   # script (only dev release/build). Recorded default-deny as a fail-safe.
   inngest: false
-  # openapi-typescript (Phase C boundary-contract codegen, Req 3.2): published
+  # openapi-typescript (Phase C boundary-contract codegen): published
   # scripts are dev/build/publish-time only ("dev"/"build"/"version"/"prepublish"),
   # no install/preinstall/postinstall. Consumed only via the `openapi:gen` mise
   # task to regenerate committed output (no runtime dependency). Recorded

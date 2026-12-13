@@ -155,7 +155,7 @@ class InMemorySessionStore:
                     # Find the saved session with the oldest _last_access time (LRU).
                     # Selection is drawn from _store's keys, not _last_access's: a
                     # session id can be read (stamping _last_access) but never saved
-                    # (ADR-4, kept deliberately for orphan-lock reclamation), and such
+                    # (kept deliberately for orphan-lock reclamation), and such
                     # a phantom id is never a member of _store so it can never be
                     # chosen here. A saved session missing from _last_access (should
                     # not happen, but selection must not raise if it does) defaults to

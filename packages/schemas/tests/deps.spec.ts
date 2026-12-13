@@ -7,16 +7,16 @@ import {
 
 /**
  * `auditEntrySchema` — the finalized Zod contract for a single tool-execution
- * audit record (R5.5). `AuditEntry` was a plain TS interface since
+ * audit record. `AuditEntry` was a plain TS interface since
  * Phase 1 (no-op auditing allowed); this promotes it to a validated
  * Zod schema now that Phase 5 wires a real DB sink (`apps/worker/src/audit.ts`,
  * `apps/web/src/lib/audit.ts`) that must reject a
  * malformed entry before it reaches the database.
  *
- * `runAuditEntrySchema` — the contract for `AuditSink.recordRun` (ADR-D, Req
+ * `runAuditEntrySchema` — the contract for `AuditSink.recordRun` (Req
  * 1.4). It extends `runMetricsSchema` (stopReason + token counts + stepCount)
  * with the same `userId`/`jobId`/`ts` identity fields as `auditEntrySchema` —
- * no raw prompts or tool args, only the safe aggregate (R4.7).
+ * no raw prompts or tool args, only the safe aggregate.
  */
 
 const JOB_ID = "11111111-1111-4111-8111-111111111111";
@@ -35,7 +35,7 @@ describe("auditEntrySchema", () => {
 		expect(auditEntrySchema.safeParse(validEntry).success).toBe(true);
 	});
 
-	test("accepts a null userId (unauthenticated until Phase 5 auth, R5.5)", () => {
+	test("accepts a null userId (unauthenticated until Phase 5 auth)", () => {
 		expect(auditEntrySchema.safeParse({ ...validEntry, userId: null }).success).toBe(true);
 	});
 

@@ -1,4 +1,4 @@
-"""Live-contract guard for the hub's committed TS snapshots (spec `008` R3).
+"""Live-contract guard for the hub's committed TS snapshots.
 
 `mise run openapi:gen` (hub root) exports this lane's OpenAPI document and SSE
 union into `packages/schemas/src/generated/api-service.*`, and the hub's TS drift

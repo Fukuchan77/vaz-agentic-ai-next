@@ -222,7 +222,7 @@ class InMemoryVectorStore:
         expose identical results. Validates parameters, then captures an
         immutable snapshot of the corpus under `self._lock` and scores that
         snapshot off the event loop (`asyncio.to_thread`), so a concurrent
-        `add_documents()`/`clear()` can never tear the read (Req 6.1-6.6).
+        `add_documents()`/`clear()` can never tear the read.
 
         Args:
             query: The search query string.

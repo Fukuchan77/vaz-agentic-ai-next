@@ -189,7 +189,7 @@
     "/healthz": {
       "get": {
         "summary": "Healthz",
-        "description": "Liveness probe; touches no external dependency (Req 2.3).",
+        "description": "Liveness probe; touches no external dependency.",
         "operationId": "healthz_healthz_get",
         "responses": {
           "200": {
@@ -265,7 +265,7 @@
           "answer"
         ],
         "title": "EvalRequest",
-        "description": "Input shared by `POST /eval/faithfulness` and `POST /eval/relevancy` (Req 2.2).\n\nBoth evaluators consume the same triple, forwarded to LlamaIndex's\nlow-level `evaluate(query=question, response=answer, contexts=contexts)`:\nfaithfulness checks whether `answer` is grounded in `contexts`, relevancy\nchecks whether `answer` (and its supporting `contexts`) actually addresses\n`question`. `contexts` are the retrieved chunks \u2014 at least one is required,\nsince with none there is nothing to evaluate against."
+        "description": "Input shared by `POST /eval/faithfulness` and `POST /eval/relevancy`.\n\nBoth evaluators consume the same triple, forwarded to LlamaIndex's\nlow-level `evaluate(query=question, response=answer, contexts=contexts)`:\nfaithfulness checks whether `answer` is grounded in `contexts`, relevancy\nchecks whether `answer` (and its supporting `contexts`) actually addresses\n`question`. `contexts` are the retrieved chunks \u2014 at least one is required,\nsince with none there is nothing to evaluate against."
       },
       "EvalResponse": {
         "properties": {
@@ -296,7 +296,7 @@
           "usage"
         ],
         "title": "EvalResponse",
-        "description": "Output shared by both `/eval/*` endpoints (Req 2.2).\n\n`score` is LlamaIndex's `EvaluationResult.score` normalized to [0, 1];\n`verdict` is its pass/fail (`passing`); `judge_model` is the model resolved\nfrom `config.Settings.judge_model` (Req 2.6), echoed back so callers can\nattribute the score to a specific judge; `usage` is that judge call's token\ncost."
+        "description": "Output shared by both `/eval/*` endpoints.\n\n`score` is LlamaIndex's `EvaluationResult.score` normalized to [0, 1];\n`verdict` is its pass/fail (`passing`); `judge_model` is the model resolved\nfrom `config.Settings.judge_model`, echoed back so callers can\nattribute the score to a specific judge; `usage` is that judge call's token\ncost."
       },
       "HTTPValidationError": {
         "properties": {
@@ -348,7 +348,7 @@
           "text"
         ],
         "title": "ParsedChunk",
-        "description": "A single structure-preserving chunk returned by `POST /parse` (Req 4.1/4.3).\n\n`source` is the human-readable document identifier (mirrors\n`retrievedChunkSchema.source` on the TS side, `packages/schemas/src/rag.ts`).\n`locator` follows the page\u2192section\u2192char convention (sandbox ADR-4) built\nfrom Docling's chunk metadata (`app.parse.docling`, Task 7.2); it is\noptional because the ingest CLI's `--via-parser` path (Req 4.4) persists\nit into a **nullable** `chunk.locator` column, and non-paginated sources\nmay not resolve one. `ordinal` is the chunk's position within the\ndocument, `text` its content \u2014 named `text` rather than the TS side's\n`content` because this is a distinct wire boundary the ingest CLI maps\nexplicitly. `/parse` is covered by the same generated-boundary + thin-Zod\n(`parsedChunkSchema`, `@vaz/schemas/agent-service`) contract as `/eval/*`."
+        "description": "A single structure-preserving chunk returned by `POST /parse`.\n\n`source` is the human-readable document identifier (mirrors\n`retrievedChunkSchema.source` on the TS side, `packages/schemas/src/rag.ts`).\n`locator` follows the page\u2192section\u2192char convention (sandbox) built\nfrom Docling's chunk metadata (`app.parse.docling`); it is\noptional because the ingest CLI's `--via-parser` path persists\nit into a **nullable** `chunk.locator` column, and non-paginated sources\nmay not resolve one. `ordinal` is the chunk's position within the\ndocument, `text` its content \u2014 named `text` rather than the TS side's\n`content` because this is a distinct wire boundary the ingest CLI maps\nexplicitly. `/parse` is covered by the same generated-boundary + thin-Zod\n(`parsedChunkSchema`, `@vaz/schemas/agent-service`) contract as `/eval/*`."
       },
       "TokenUsage": {
         "properties": {
@@ -375,7 +375,7 @@
           "total_tokens"
         ],
         "title": "TokenUsage",
-        "description": "Judge-LLM token consumption for a single eval call.\n\nMirrors the run-usage triple on the TS side (`@vaz/schemas`'s\n`runUsageSchema`: input/output/total) so eval cost aggregates the same way\nchat/supervisor run cost does, but named in snake_case for this Python\nboundary (the generated TS type adopts these names, ADR-B)."
+        "description": "Judge-LLM token consumption for a single eval call.\n\nMirrors the run-usage triple on the TS side (`@vaz/schemas`'s\n`runUsageSchema`: input/output/total) so eval cost aggregates the same way\nchat/supervisor run cost does, but named in snake_case for this Python\nboundary (the generated TS type adopts these names)."
       },
       "ValidationError": {
         "properties": {

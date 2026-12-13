@@ -1,12 +1,12 @@
 #!/bin/sh
-# services/api leg of the hub's pre-commit hook (spec 008 Task 2).
+# services/api leg of the hub's pre-commit hook.
 #
-# Restores the checks this lane's own `.pre-commit-config.yaml` ran before spec 006
-# imported it into the hub, minus the two the hub already runs for every commit
+# Restores the checks this lane's own `.pre-commit-config.yaml` ran before this lane
+# was imported into the hub, minus the two the hub already runs for every commit
 # (gitleaks via `secret-scan:staged`, the model-id gate via `lint:model-ids`, whose
 # scan covers `services/**/*.py`). Invoked by `.githooks/pre-commit` at the hub root;
 # a no-op unless a staged path sits under `services/api/`, so a TS-only commit never
-# needs a Python toolchain (NFR-1).
+# needs a Python toolchain.
 #
 #   1. api:lint            ruff + ty (staged change touches services/api/)
 #   2. tool-conventions    a non-mock `@agent.tool` under app/agents/ fails the commit

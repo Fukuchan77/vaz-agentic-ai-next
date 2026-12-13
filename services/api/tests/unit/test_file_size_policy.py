@@ -1,19 +1,15 @@
 """Constitution Principle 6 file-size guard (`.sdd/steering/file-size-policy.md`).
 
-Not tied to a spec requirement ID - enforces the steering doc's hard cap given
-`app/config.py`'s cumulative growth across this spec's settings-adding tasks
-(3, 6, 8, 10). Per plan.md's own Data Model description ("fails if any
-`app/**`/`tests/**` file ... reaches the 1000-line hard cap"), only the
->=1000-line PROHIBITED tier is a hard failure; the 500-999 line "review"
-tier is reported (not failed) here, since asserting a hard-coded
+Enforces the steering doc's hard cap given `app/config.py`'s cumulative growth
+as settings are added. Only the >=1000-line PROHIBITED tier is a hard failure;
+the 500-999 line "review" tier is reported (not failed) here, since asserting a hard-coded
 justification-comment convention that doesn't exist yet in this codebase
 would fail on every pre-existing file already in that band
 (`app/config.py`, `app/stores/vector_store.py`,
 `app/workflows/corrective_rag.py`, ...) - none of which are in this task's
 own boundary to annotate or split. Per the task's own instruction, a flagged
 file without a justification note requires a follow-up task, not a doctored
-test: see this task's Implementation Notes in tasks.md for the current
-review-band file list and the corresponding follow-up.
+test.
 """
 
 import warnings

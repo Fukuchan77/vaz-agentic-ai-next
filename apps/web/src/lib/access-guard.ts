@@ -5,7 +5,7 @@ import { getRateLimitStore, type RateLimitStore } from "@/lib/rate-limit";
 
 /**
  * Access guard for the public, cost-bearing routes `POST /api/chat` and
- * `POST /api/jobs` (spec 016 R1–R3, ADR-0013, CWE-306 / CWE-770).
+ * `POST /api/jobs` (ADR-0013, CWE-306 / CWE-770).
  *
  * Order matters and is cheapest-first: session (`401`) → rate limit (`429`) →
  * bounded body read (`413`/`400`). Each gate returns a ready `Response`, so a

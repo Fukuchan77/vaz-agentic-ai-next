@@ -23,7 +23,7 @@ class TestAuthentication:
         # Assert: Should return 401 Unauthorized
         assert response.status_code == 401, "Requests without X-API-Key should be rejected with 401"
 
-        # Assert: flat error envelope (Req 8.1, 8.4) - message at top level,
+        # Assert: flat error envelope - message at top level,
         # no legacy nested 'detail' key.
         data = response.json()
         assert "message" in data, "Error response should have a message field"
@@ -120,7 +120,7 @@ class TestAuthentication:
 
         A fixed X-Request-ID is sent on every request so the middleware echoes
         the same value back, keeping response headers directly comparable
-        (Req 5.6).
+
         """
         fixed_request_id = b"fixed-test-request-id"
 

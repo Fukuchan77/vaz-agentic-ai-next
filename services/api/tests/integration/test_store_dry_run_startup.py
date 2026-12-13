@@ -1,4 +1,4 @@
-"""Integration tests: a failing store dry-run aborts application startup (Req 5.4, 5.5).
+"""Integration tests: a failing store dry-run aborts application startup.
 
 Uses a real `OllamaEmbeddingVectorStore` pointed at an unreachable local port
 (nothing listens there, so the connection is refused immediately - hermetic,

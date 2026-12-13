@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { ApprovalCard } from "@/components/agent-ui/ApprovalCard";
 
 /**
- * Unit tests for `ApprovalCard` (spec 009 task 1.4 / DES-1.2).
+ * Unit tests for `ApprovalCard`.
  *
  * ApprovalCard is a pure presentation component that maps neutral props
  * (tool name, optional arguments, status) into an accessible approval UI.

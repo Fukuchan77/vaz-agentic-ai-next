@@ -1,6 +1,6 @@
 """Shared HTTP client: retrying transport and the `httpx.AsyncClient` builder.
 
-Split out of `app/main.py` (Req 4.3) so the composition root stays focused on
+Split out of `app/main.py` so the composition root stays focused on
 wiring; `RetryTransport` moved verbatim, and `build_http_client()` follows the
 `app/stores/factory.py` builder pattern (settings -> instance, no logging).
 """

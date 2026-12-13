@@ -1,11 +1,11 @@
 import type { AgentDeps } from "@vaz/schemas/deps";
 
 /**
- * `apps/web/src/lib/audit.ts` (R5.5) — web-path `deps.audit` DB sink.
+ * `apps/web/src/lib/audit.ts` — web-path `deps.audit` DB sink.
  *
  * Rather than duplicate the row-mapping/insert logic, this module reuses
  * `@vaz/worker`'s already-tested `AuditLogStore` port (`createAuditLogStore`)
- * and `createAuditSink` (fail-loud persistence + R4.7-safe failure
+ * and `createAuditSink` (fail-loud persistence + privacy-safe failure
  * logging) — `apps/web` already treats `@vaz/worker` as a reusable
  * engine-side library for this (`api/jobs/route.ts`/`.../stream/route.ts`,
  * reuse `@vaz/worker/src/inngest`/`main`/`publisher` the same
@@ -45,7 +45,7 @@ beforeEach(() => {
 	vi.clearAllMocks();
 });
 
-describe("createAuditSink (web) — composes @vaz/worker's port over a lazily-built Postgres client (R5.5)", () => {
+describe("createAuditSink (web) — composes @vaz/worker's port over a lazily-built Postgres client", () => {
 	const env = { DATABASE_URL: "postgres://vaz:vaz@db:5432/vaz" };
 
 	test("rejects when DATABASE_URL is missing (never touches Postgres)", async () => {

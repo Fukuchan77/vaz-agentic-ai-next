@@ -3,7 +3,7 @@ import { registerTelemetry } from "ai";
 
 /**
  * Guards one-shot initialization: once the OpenTelemetry bridge is registered,
- * the "not configured" warning happens at most once per process (NFR-4 fail-soft
+ * the "not configured" warning happens at most once per process (fail-soft
  * — warn once, then quiet). Set only *after* a successful `registerTelemetry` so
  * that a failed registration can be retried on a later call.
  */
@@ -11,7 +11,7 @@ let initialized = false;
 
 /**
  * The `runtimeContext` shape AI SDK call sites pass through `generateText`/
- * `streamText`/agent options (R4.2). All fields are optional: `jobId` is null
+ * `streamText`/agent options. All fields are optional: `jobId` is null
  * on the synchronous chat path (no durable job, Phase 1–2), and `userId` is
  * omitted/anonymous until auth lands (Phase 5).
  */
@@ -23,7 +23,7 @@ export interface TelemetryRuntimeContext {
 
 /**
  * Lift `jobId`/`userId`/`agentName` from a call's `runtimeContext` onto `vaz.*`
- * span attributes (R4.2), so every span in a workflow — not just the
+ * span attributes, so every span in a workflow — not just the
  * `functionId`-derived root span — carries the same identifiers and the whole
  * workflow is followable as a single trace in Langfuse.
  *
@@ -51,7 +51,7 @@ export function buildTelemetryAttributes(
 }
 
 /**
- * Initialize observability for every AI SDK call (R4.1 / NFR-7).
+ * Initialize observability for every AI SDK call.
  *
  * Registers the AI SDK ↔ OpenTelemetry bridge so all `generateText` /
  * `streamText` / agent calls emit spans to whatever OTel provider the host set
@@ -60,17 +60,17 @@ export function buildTelemetryAttributes(
  *
  * `enrichSpan` is wired to {@link buildTelemetryAttributes} so any call that
  * passes `jobId`/`userId`/`agentName` via `runtimeContext` gets those lifted
- * onto every span (operation, step, languageModel, tool) it emits (R4.2) —
+ * onto every span (operation, step, languageModel, tool) it emits —
  * making a whole multi-step, multi-tool workflow filterable as a single trace
  * in Langfuse. Callers opt in per call; this module only wires the mechanism.
  *
- * Langfuse OTLP export is opt-in via env (R4.3): `LANGFUSE_PUBLIC_KEY` /
+ * Langfuse OTLP export is opt-in via env: `LANGFUSE_PUBLIC_KEY` /
  * `LANGFUSE_SECRET_KEY` are the credentials, but spans only leave the process
  * through an OTLP exporter the host configures from `OTEL_EXPORTER_OTLP_*`
  * (e.g. `registerOTel()` in `apps/web/instrumentation.ts`). We warn exactly once
  * when the credentials are unset, or when they are set without an OTLP endpoint
  * (which would otherwise look like a working export), and keep running
- * (fail-soft, NFR-4); this function never throws.
+ * (fail-soft); this function never throws.
  *
  * Idempotent: safe to call multiple times (registers and warns at most once).
  *
@@ -81,8 +81,8 @@ export function initTelemetry(env: Record<string, string | undefined> = process.
 		return;
 	}
 
-	// NFR-7: OpenTelemetry span collection is enabled from Phase 1, unconditionally.
-	// NFR-4 fail-soft: a wiring error here must never break server startup, so we
+	// OpenTelemetry span collection is enabled from Phase 1, unconditionally.
+	// fail-soft: a wiring error here must never break server startup, so we
 	// swallow it (warn once) and leave `initialized` false so a later call retries.
 	try {
 		registerTelemetry(
@@ -101,7 +101,7 @@ export function initTelemetry(env: Record<string, string | undefined> = process.
 
 	initialized = true;
 
-	// R4.3: Langfuse OTLP export is only expected when its credentials are present.
+	// Langfuse OTLP export is only expected when its credentials are present.
 	const langfuseConfigured = Boolean(env.LANGFUSE_PUBLIC_KEY && env.LANGFUSE_SECRET_KEY);
 	if (!langfuseConfigured) {
 		console.warn(

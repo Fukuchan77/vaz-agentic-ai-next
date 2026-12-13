@@ -1,4 +1,4 @@
-"""Fail-soft OpenTelemetry initialization and sanitized logging (Req 2.7 / NFR-3).
+"""Fail-soft OpenTelemetry initialization and sanitized logging.
 
 `services/agent` ships with only `opentelemetry-api` (a transitive dependency
 of `pydantic-ai-slim`) in this phase — no SDK or OTLP exporter is bundled.
@@ -7,12 +7,12 @@ the `opentelemetry-instrument` launcher, or a future exporter dependency),
 `get_tracer_provider()` returns the API's default `ProxyTracerProvider`,
 whose spans are no-ops: attributes can be set and spans started without
 error, simply not exported anywhere. That is exactly the fail-soft contract
-Req 2.7 asks for ("service starts without collector config") and mirrors
+asks for ("service starts without collector config") and mirrors
 `packages/config/src/telemetry.ts`'s "warn once, then quiet" shape on the TS
 side — `init_telemetry` never raises, so a missing collector can never break
 service startup.
 
-NFR-3: `get_logger()` is the only logger `services/agent` should use for
+`get_logger()` is the only logger `services/agent` should use for
 eval/parse request handling. Call sites must log identifiers only
 (`case_id`/`job_id`, model names, counts) — never raw question/answer/context
 bodies. Audit persistence stays with the TS callers' `deps.audit` (no second
@@ -36,7 +36,7 @@ _initialized = False
 
 
 def init_telemetry() -> None:
-    """Detect an unconfigured OTel provider and warn once (Req 2.7, fail-soft).
+    """Detect an unconfigured OTel provider and warn once (fail-soft).
 
     Idempotent: a second call is a no-op, so callers (e.g. `main.py` startup)
     can invoke it unconditionally without double-warning.
@@ -48,7 +48,7 @@ def init_telemetry() -> None:
     if isinstance(trace.get_tracer_provider(), trace.ProxyTracerProvider):
         get_logger().warning(
             "No OpenTelemetry SDK/exporter configured; spans are no-ops "
-            "(fail-soft, Req 2.7). Configure a TracerProvider (e.g. via "
+            "(fail-soft). Configure a TracerProvider (e.g. via "
             "opentelemetry-instrument) to export spans."
         )
 
@@ -59,7 +59,7 @@ def get_tracer() -> Tracer:
 
 
 def get_logger() -> logging.Logger:
-    """Return the shared, identifier-only service logger (NFR-3)."""
+    """Return the shared, identifier-only service logger."""
     return logging.getLogger(_SERVICE_LOGGER_NAME)
 
 
@@ -71,11 +71,11 @@ def traced_span(
     job_id: str | None = None,
     **gen_ai_attributes: str | int | float | bool,
 ) -> Generator[Span]:
-    """Start a span carrying only sanitized correlation attributes (NFR-3).
+    """Start a span carrying only sanitized correlation attributes.
 
     `case_id`/`job_id` become the `caseId`/`jobId` correlation keys shared
     with the TS side; `**gen_ai_attributes` are namespaced under `gen_ai.*`
-    (Req 2.7, e.g. `model=settings.judge_model` -> `gen_ai.model`). Callers
+    (e.g. `model=settings.judge_model` -> `gen_ai.model`). Callers
     must pass identifiers and enumerated metadata only here — never raw
     question/answer/context text.
     """

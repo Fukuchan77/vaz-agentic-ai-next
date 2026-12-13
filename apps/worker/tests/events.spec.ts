@@ -3,7 +3,7 @@ import type { JobEvent } from "@vaz/schemas/workflows";
 import { createJobEventSink, type JobEventPublisher, type JobEventStore } from "../src/events";
 
 /**
- * progress-event persistence (R3.6).
+ * progress-event persistence.
  *
  * `createJobEventSink` is the worker-side producer: it validates each
  * {@link JobEvent} against the 11.2 contract, appends it to a durable store
@@ -96,7 +96,7 @@ function recordingPublisher(fail = false): { publisher: JobEventPublisher; publi
 	};
 }
 
-describe("createJobEventSink — persist + publish (R3.6)", () => {
+describe("createJobEventSink — persist + publish", () => {
 	test("appends to the store and publishes to the pub/sub channel", async () => {
 		const { deps } = makeDeps();
 		const { store, appended } = recordingStore();
@@ -178,7 +178,7 @@ describe("createJobEventSink — fail-soft (observability must not crash the job
 		expect(logs.some((l) => l.level === "error")).toBe(true);
 	});
 
-	test("failure logs carry no raw event payload (R4.7 privacy)", async () => {
+	test("failure logs carry no raw event payload (privacy)", async () => {
 		const { deps, logs } = makeDeps();
 		const { store } = recordingStore(true);
 		const { publisher } = recordingPublisher(true);

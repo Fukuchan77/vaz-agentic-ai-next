@@ -1,7 +1,7 @@
 """Unit tests for logging configuration module.
 
-Covers structured JSON log records (Req 13.3) and `request_id` attachment
-via a logging `Filter` rather than manual per-call insertion (Req 13.4).
+Covers structured JSON log records and `request_id` attachment
+via a logging `Filter` rather than manual per-call insertion.
 """
 
 import json
@@ -144,7 +144,7 @@ def test_configure_logging_is_idempotent(monkeypatch: pytest.MonkeyPatch) -> Non
 
 
 # ---------------------------------------------------------------------------
-# Structured JSON log records (Req 13.3)
+# Structured JSON log records
 # ---------------------------------------------------------------------------
 
 
@@ -216,7 +216,7 @@ def test_configure_logging_json_records_include_exception_info(
 
 
 # ---------------------------------------------------------------------------
-# request_id attached via a logging Filter (Req 13.4)
+# request_id attached via a logging Filter
 # ---------------------------------------------------------------------------
 
 

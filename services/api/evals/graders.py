@@ -1,10 +1,10 @@
-"""Two-axis LLM-judge grader for the offline evals harness (Req 6.1-6.4).
+"""Two-axis LLM-judge grader for the offline evals harness.
 
 Grades an agent output on two axes - Outcome (correctness, completeness) and
 Behavior (tool-use discipline, faithfulness) - each on a 1-5 scale or
 `"Unknown"`, with a required rationale. `Judge[T]` is a structural protocol
 so a golden-set run can inject an independent judge model, avoiding
-self-evaluation bias (Req 6.4); `LLMJudge` is the default implementation,
+self-evaluation bias; `LLMJudge` is the default implementation,
 backed by a dedicated pydantic-ai `Agent`.
 """
 
@@ -20,7 +20,7 @@ from pydantic_ai.models import Model
 
 
 Axis = Literal["outcome", "behavior"]
-"""The two grading axes (Req 6.1): outcome = correctness/completeness,
+"""The two grading axes: outcome = correctness/completeness,
 behavior = tool-use discipline/faithfulness."""
 
 _AXIS_DESCRIPTIONS: dict[Axis, str] = {
@@ -32,7 +32,7 @@ _JUDGE_OUTPUT_RETRIES = 2
 
 
 class Rating(BaseModel):
-    """A single 1-5 (or `Unknown`) rating with a required rationale (Req 6.2/6.3)."""
+    """A single 1-5 (or `Unknown`) rating with a required rationale."""
 
     score: Literal[1, 2, 3, 4, 5, "Unknown"]
     rationale: str = Field(min_length=1)
@@ -46,7 +46,7 @@ class Rating(BaseModel):
         stringified digit rather than an integer. Only the exact strings
         `"1"`-`"5"` are coerced; every other value - including `"Unknown"`
         and out-of-range or malformed strings - passes through unchanged,
-        so the closed `Literal` domain still rejects it (Req 3.1, 3.2).
+        so the closed `Literal` domain still rejects it.
         """
         if isinstance(value, str) and value in {"1", "2", "3", "4", "5"}:
             return int(value)
@@ -54,14 +54,14 @@ class Rating(BaseModel):
 
 
 class TwoAxisResult(BaseModel):
-    """Outcome + Behavior ratings for one graded agent output (Req 6.1)."""
+    """Outcome + Behavior ratings for one graded agent output."""
 
     outcome: Rating
     behavior: Rating
 
 
 class Judge[T](Protocol):
-    """Independent grading judge, injectable to avoid self-evaluation bias (Req 6.4)."""
+    """Independent grading judge, injectable to avoid self-evaluation bias."""
 
     async def grade(self, axis: Axis, case: T, agent_output: str) -> Rating:
         """Grade one axis of one case's agent output.
@@ -78,7 +78,7 @@ class Judge[T](Protocol):
 
 
 async def grade_case[T](judge: Judge[T], case: T, agent_output: str) -> TwoAxisResult:
-    """Grade both axes of one case's agent output concurrently (Req 6.1).
+    """Grade both axes of one case's agent output concurrently.
 
     Args:
         judge: The independent judge to grade with.
@@ -96,7 +96,7 @@ async def grade_case[T](judge: Judge[T], case: T, agent_output: str) -> TwoAxisR
 
 
 def aggregate_ratings(ratings: list[Rating]) -> float | None:
-    """Average numeric scores, excluding `Unknown` ratings (Req 6.2).
+    """Average numeric scores, excluding `Unknown` ratings.
 
     Args:
         ratings: Ratings to aggregate.
@@ -115,7 +115,7 @@ class LLMJudge[T]:
     """Default `Judge[T]` implementation, backed by a pydantic-ai `Agent`.
 
     Wraps `model` in a dedicated grading agent so the caller can inject a
-    model distinct from the agent under test (Req 6.4) - e.g. a stronger or
+    model distinct from the agent under test - e.g. a stronger or
     otherwise independent model, to avoid self-evaluation bias.
     """
 
@@ -124,7 +124,7 @@ class LLMJudge[T]:
 
         Args:
             model: The model used to grade - independent of the agent under
-                test, per Req 6.4.
+                test,.
         """
         self._agent = Agent[object, Rating](
             model=model,

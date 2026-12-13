@@ -130,7 +130,7 @@ class TestRAGErrorFactoryMethods:
         assert error.cause is auth_error
 
     def test_classify_error_as_transient_or_permanent(self):
-        """Should classify exceptions by structured signal, not builtin type (Req 7.1)."""
+        """Should classify exceptions by structured signal, not builtin type."""
         # A leaked httpx.TimeoutException is transient defence-in-depth.
         timeout = httpx.TimeoutException("timeout")
         assert RAGWorkflowError.is_error_transient(timeout) is True

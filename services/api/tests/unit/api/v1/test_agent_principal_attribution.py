@@ -1,4 +1,4 @@
-"""Tests that agent routes attribute their audit trail to a principal (Req 4.7).
+"""Tests that agent routes attribute their audit trail to a principal.
 
 `AgentDeps.principal` existed but was never populated: `get_agent_deps()` builds
 deps from `app.state` alone, and no route set the field afterwards. Every

@@ -126,7 +126,7 @@ class TestTFIDFRanking:
     """Test TF-IDF ranking correctness.
 
     These tests verify that the TF-IDF algorithm correctly ranks documents
-    by relevance, which is the core requirement from tasks.md section 12.8.
+    by relevance, which is the core requirement.
     """
 
     @pytest.mark.asyncio

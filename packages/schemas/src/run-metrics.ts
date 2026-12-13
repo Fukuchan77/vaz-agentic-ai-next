@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * Closed run-termination vocabulary (ADR-A, Req 1.4).
+ * Closed run-termination vocabulary.
  *
  * AI SDK v7's `finishReason` does not surface a distinct value when a run
  * stops because of the cumulative token-budget predicate (it just reports the
@@ -19,7 +19,7 @@ export type RunStopReason = z.infer<typeof runStopReasonSchema>;
 
 /**
  * Token-usage fields shared by {@link runMetricsSchema} and a single
- * `document-generation` specialist result's `usage` (ADR-E, Req 1.5): the
+ * `document-generation` specialist result's `usage`: the
  * supervisor sums one of these per document-generation step to build the
  * job-level `runMetricsSchema` it attaches to the final `JobEvent`
  * completion. Fields mirror the v7 `usage` shape (`inputTokens`/
@@ -35,11 +35,10 @@ export const runUsageSchema = z.object({
 export type RunUsage = z.infer<typeof runUsageSchema>;
 
 /**
- * Aggregate metrics for one completed chat/supervisor run (ADR-D/E, Req
- * 1.4/1.5). Token fields ({@link runUsageSchema}) are the run's cumulative
+ * Aggregate metrics for one completed chat/supervisor run. Token fields ({@link runUsageSchema}) are the run's cumulative
  * total, not a single step's. This shape is consumed both by
- * `deps.audit.recordRun` (ADR-D, no raw prompts/tool args — R4.7) and by
- * `JobEvent`'s `completion.metrics` (ADR-E, optional field kept SSE
+ * `deps.audit.recordRun` (no raw prompts/tool args) and by
+ * `JobEvent`'s `completion.metrics` (optional field kept SSE
  * wire-backward-compatible).
  */
 export const runMetricsSchema = runUsageSchema.extend({

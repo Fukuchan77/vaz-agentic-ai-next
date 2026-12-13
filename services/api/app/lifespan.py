@@ -1,6 +1,6 @@
 """FastAPI lifespan: startup wiring and shutdown teardown.
 
-Split out of `app/main.py::create_app` (Req 4.2, 4.3) so `settings` and the
+Split out of `app/main.py::create_app` so `settings` and the
 test-injected model override are explicit parameters instead of variables the
 nested `lifespan` closure captured. `create_app` still owns middleware
 registration, routing, and the store/model/observability factories
@@ -101,7 +101,7 @@ async def _startup(app: FastAPI, settings: Settings, model: Model | str | None) 
 
     Each resource is assigned to `app.state` as soon as it is built, so a
     failure partway through leaves every already-built resource discoverable
-    there for the caller to release (Req 4.1) - the caller (`lifespan`) wraps
+    there for the caller to release - the caller (`lifespan`) wraps
     this whole function in a `try`/`except` that calls `_shutdown(app)` on
     any exception, then re-raises unchanged.
 
@@ -111,7 +111,7 @@ async def _startup(app: FastAPI, settings: Settings, model: Model | str | None) 
         settings: Application settings.
         model: LLM model for the chat agent. Forwarded to `build_chat_agent()`
             as-is; when `None`, an eager `FallbackModel` chain is built from
-            `settings` instead (Req 10.1).
+            `settings` instead.
     """
     app.state.settings = settings
 
@@ -190,14 +190,14 @@ async def _startup(app: FastAPI, settings: Settings, model: Model | str | None) 
     app.state.cleanup_task = asyncio.create_task(cleanup_loop())
 
     # Build the FallbackModel chain eagerly so a misconfigured provider
-    # chain fails startup instead of the first request (Req 10.1). A
+    # chain fails startup instead of the first request. A
     # test-injected `model` override bypasses this entirely, matching the
     # existing store/session-store test-isolation contract.
     resolved_model = model if model is not None else build_fallback_model(settings)
 
     # Publish the resolved model - the test-injected override when one was
     # supplied, otherwise the eagerly built chain - so chat and RAG share
-    # exactly one model instance (Req 3.1, 3.2). Placed between the resolve
+    # exactly one model instance. Placed between the resolve
     # step and the chat-agent build so a later chat-agent build failure still
     # leaves it discoverable to shutdown.
     app.state.llm_model = resolved_model
@@ -231,7 +231,7 @@ async def _startup(app: FastAPI, settings: Settings, model: Model | str | None) 
         )
 
     # Warn when the deployment and application halves could silently disagree
-    # about the client-facing scheme (Req 11.4, ADR-5). SecurityHeadersMiddleware
+    # about the client-facing scheme. SecurityHeadersMiddleware
     # (L4.5) emits Strict-Transport-Security only when `request.url.scheme ==
     # "https"`, which is resolved by the ASGI server, not read from a forwarded
     # header here. Outside development that resolution requires the server to
@@ -261,7 +261,7 @@ def build_lifespan(
             building the app.
         model: LLM model for the chat agent. Forwarded to `build_chat_agent()`
             as-is; when `None`, an eager `FallbackModel` chain is built from
-            `settings` during startup instead (Req 10.1).
+            `settings` during startup instead.
 
     Returns:
         An async context manager function suitable for `FastAPI(lifespan=...)`.
@@ -282,7 +282,7 @@ def build_lifespan(
         A failure anywhere in `_startup` releases every resource `_startup`
         had already built - through the same `_shutdown` helper the normal
         path uses - before the original exception propagates unchanged
-        (Req 4.1, 4.4, 4.5).
+
 
         Args:
             app: FastAPI application instance

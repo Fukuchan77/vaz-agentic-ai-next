@@ -1,4 +1,4 @@
-"""Integration tests: `query_with_scores` on a real `ChromaVectorStore` (Req 3.3, 3.8).
+"""Integration tests: `query_with_scores` on a real `ChromaVectorStore`.
 
 Uses a real Chroma in-memory client and the sentence-transformers embedding
 model - matching `mise run test:integration`'s "real stores" tier, per the
@@ -6,7 +6,7 @@ precedent in `tests/integration/test_store_dry_run_startup.py` for real store
 construction. Each test uses a unique collection name to avoid cross-test
 pollution from Chroma's shared in-memory client.
 
-Gated behind `RUN_CHROMA_INTEGRATION_TESTS` (Req 13.3-13.5): the model is
+Gated behind `RUN_CHROMA_INTEGRATION_TESTS`: the model is
 fetched from Hugging Face on first use, so this module must not run in the
 default blocking lanes on an offline or proxied machine merely because the
 model happens to be cached locally already.

@@ -54,7 +54,7 @@ class TestAgentChatEndpoint:
     ) -> None:
         """Chat endpoint should handle session_id for conversation history.
 
-        Session ids are now server-issued (Req 11.1) - the first request omits
+        Session ids are now server-issued - the first request omits
         session_id and the server mints one, which the second request reuses
         to continue the conversation.
         """
@@ -90,7 +90,7 @@ class TestAgentChatEndpoint:
         client: AsyncClient,
         auth_headers: dict[str, str],
     ) -> None:
-        """Presenting a client-supplied (unsigned) session_id is rejected with 403 (Req 11.2)."""
+        """Presenting a client-supplied (unsigned) session_id is rejected with 403."""
         response = await client.post(
             "/v1/agent/chat",
             json={"message": "Hello", "session_id": "test-session-123"},
@@ -105,7 +105,7 @@ class TestAgentChatEndpoint:
         client: AsyncClient,
         auth_headers: dict[str, str],
     ) -> None:
-        """Chat endpoint should mint a new session_id when none is provided (Req 11.1)."""
+        """Chat endpoint should mint a new session_id when none is provided."""
         # Arrange: Request without session_id
         request_data = {"message": "Hello"}
 

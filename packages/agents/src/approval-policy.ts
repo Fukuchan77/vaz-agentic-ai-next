@@ -3,20 +3,20 @@ import type { ModelMessage, ToolApprovalStatus, ToolSet } from "ai";
 import { RETRIEVED_CONTEXT_BEGIN } from "./prompt";
 
 /**
- * Tool approval policy (R3.4 / R5.3) — the agent-level HITL decision point.
+ * Tool approval policy — the agent-level HITL decision point.
  *
  * The AI SDK models human-in-the-loop as a `toolApproval` callback on
  * `streamText` / `generateText` / `ToolLoopAgent` that returns a
  * {@link ToolApprovalStatus}. The status `'user-approval'` emits an approval
  * request and pauses the run; in VAZ the durable engine (Inngest, Phase 3
  * spike) turns that pause into a suspend-and-resume (`step.waitForEvent`)
- * so a workflow can wait for a human across restarts (R3.4/3.5/3.8).
+ * so a workflow can wait for a human across restarts.
  *
  * OWNERSHIP SPLIT: `@vaz/tools` DECLARES a tool destructive via
  * `needsApproval` (email tool); this module — `@vaz/agents` — owns
  * the DECISION policy that reads that declaration and returns `'user-approval'`,
  * suspending the workflow. Keeping the policy here (not on the tool) is what
- * lets Phase 5 escalate it (R5.3, lethal trifecta / Rule of Two):
+ * lets Phase 5 escalate it (lethal trifecta / Rule of Two):
  * a `needsApproval` predicate is written assuming its input can be trusted.
  * When the turn was driven by externally-read, untrusted content (the
  * retrieved-context block `./prompt` wraps RAG results in), that
@@ -27,7 +27,7 @@ import { RETRIEVED_CONTEXT_BEGIN } from "./prompt";
  *
  * NOTE on `needsApproval`: the AI SDK deprecated the tool-level `needsApproval`
  * field in favor of exactly this call-level `toolApproval` mechanism. VAZ keeps
- * `needsApproval` as the tool's *destructiveness marker* (per R3.4) and does the
+ * `needsApproval` as the tool's *destructiveness marker* () and does the
  * enforcement here, so the deprecation is honored rather than fought.
  */
 
@@ -70,7 +70,7 @@ export interface CreateToolApprovalPolicyOptions {
 	 */
 	destructiveTools?: Iterable<string>;
 	/**
-	 * Additional destructiveness classifier (test seam + R5.3 escalation hook).
+	 * Additional destructiveness classifier (test seam + escalation hook).
 	 * ADDITIVE: returning `true` forces approval; returning `false`/`undefined`
 	 * does NOT suppress a tool's own `needsApproval` declaration — nothing this
 	 * policy does can make a declared-destructive tool run without approval.
@@ -84,7 +84,7 @@ export interface CreateToolApprovalPolicyOptions {
 		messages?: ModelMessage[],
 	) => boolean | Promise<boolean>;
 	/**
-	 * ADDITIVE taint source (R5.3): an EXTRA "this turn was driven by
+	 * ADDITIVE taint source: an EXTRA "this turn was driven by
 	 * externally-read, untrusted content" signal, OR-ed with the built-in
 	 * {@link isExternallyDrivenTurn} delimiter scan. Like {@link isDestructive},
 	 * it can only ADD taint — returning `false` NEVER suppresses the default
@@ -149,7 +149,7 @@ function messageText(message: ModelMessage): string {
  * ({@link RETRIEVED_CONTEXT_BEGIN}). A `needsApproval` predicate is written
  * assuming its input can be trusted; under prompt injection that assumption
  * doesn't hold, so {@link createToolApprovalPolicy} uses this to force
- * approval regardless of what the predicate returns (R5.3, lethal trifecta /
+ * approval regardless of what the predicate returns (lethal trifecta /
  * Rule of Two).
  */
 export function isExternallyDrivenTurn(messages: readonly ModelMessage[]): boolean {
@@ -159,7 +159,7 @@ export function isExternallyDrivenTurn(messages: readonly ModelMessage[]): boole
 /**
  * True when `toolCall`'s tool declares a `needsApproval` field at all — a
  * boolean or a predicate — regardless of what it evaluates to for this call.
- * The R5.3 "approval-capable" signal: a predicate's per-call verdict can be
+ * The "approval-capable" signal: a predicate's per-call verdict can be
  * overridden by {@link isExternallyDrivenTurn}, but a tool with no
  * `needsApproval` field at all was never meant to require approval.
  */
@@ -169,7 +169,7 @@ function isApprovalCapable(toolCall: ApprovalToolCall, tools?: ToolSet): boolean
 
 /**
  * `createToolApprovalPolicy(options)` — build the HITL `toolApproval` policy
- * (R3.4). Returns `'user-approval'` (suspend for a human) when a tool call is
+ * Returns `'user-approval'` (suspend for a human) when a tool call is
  * destructive by ANY signal — an `isDestructive` classifier, the
  * `destructiveTools` name set, or the tool's own `needsApproval` declaration —
  * and `'not-applicable'` (run normally) otherwise. Unknown tools (no matching
@@ -181,7 +181,7 @@ export function createToolApprovalPolicy(
 ): ToolApprovalPolicy {
 	const destructiveNames = new Set(options.destructiveTools ?? []);
 	// Additive: the built-in delimiter scan OR any caller-supplied extra signal.
-	// A caller can only ADD taint, never suppress the default (R5.3 never weakens).
+	// A caller can only ADD taint, never suppress the default (never weakens).
 	const externallyDriven = (msgs: readonly ModelMessage[]): boolean =>
 		isExternallyDrivenTurn(msgs) || (options.isExternallyDriven?.(msgs) ?? false);
 
@@ -193,7 +193,7 @@ export function createToolApprovalPolicy(
 
 		if (destructive) return "user-approval";
 
-		// R5.3: a needsApproval predicate above may have evaluated to false, but
+		// A needsApproval predicate above may have evaluated to false, but
 		// that verdict assumed trustworthy input. Force approval anyway when this
 		// turn was driven by externally-read, untrusted content.
 		if (isApprovalCapable(toolCall, tools) && externallyDriven(messages ?? [])) {
@@ -205,7 +205,7 @@ export function createToolApprovalPolicy(
 }
 
 /**
- * Worker approval policy (spec 010, X-9): whether a supervisor-plan step of each
+ * Worker approval policy (X-9): whether a supervisor-plan step of each
  * specialist kind must be approved by a human before it runs. `apps/worker`
  * passes {@link requiresApprovalForSpecialist} as `requiresApprovalForKind`.
  *

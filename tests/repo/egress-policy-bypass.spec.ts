@@ -4,7 +4,6 @@ import { fileURLToPath } from "node:url";
 
 // D6 - Egress policy bypass regression scan.
 //
-// Spec `007-cross-repo-adoption-closeout` REQ-010, DES-3.6, tasks 11.1-11.3.
 //
 // Adapted from `pydantic-ai-sandbox/patterns/hitl/tests/test_egress_policy.py`
 // (reference: CVE-2026-46678 - hardcoded recipient bypass in agent email tools).
@@ -20,13 +19,13 @@ import { fileURLToPath } from "node:url";
 //   2. Single audit firing point - within apps/web/src/app/api/jobs/ and
 //      apps/web/src/lib/, the call `audit.record(` must appear exclusively in
 //      apps/web/src/lib/approvals.ts. A second firing point in the approval route itself
-//      would violate the "single fail-soft boundary" invariant (R8.2, D4).
+//      would violate the "single fail-soft boundary" invariant (D4).
 //      Scope deliberately excludes packages/agents/ (the tool-execution audit path at
-//      packages/agents/src/audit-hook.ts remains fail-loud per R8.5 and is not subject to
+//      packages/agents/src/audit-hook.ts remains fail-loud and is not subject to
 //      the single-boundary constraint applied here).
 //
 // Each check is preceded by a non-empty pre-assertion so a scan of 0 files cannot
-// silently stay green (constitution principle 3 / non-vacuity, REQ-010.2).
+// silently stay green (constitution principle 3 / non-vacuity.2).
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -142,13 +141,13 @@ async function collectAuditScanFiles(): Promise<string[]> {
 // Test suite
 // ---------------------------------------------------------------------------
 
-describe("egress policy bypass regression scan (D6, REQ-010, CVE-2026-46678)", () => {
+describe("egress policy bypass regression scan (D6, CVE-2026-46678)", () => {
 	// -------------------------------------------------------------------------
 	// Pre-flight: exception list integrity
 	// -------------------------------------------------------------------------
 
 	// -------------------------------------------------------------------------
-	// Pre-flight: the detectors themselves must be able to detect (REQ-010.2)
+	// Pre-flight: the detectors themselves must be able to detect (.2)
 	// -------------------------------------------------------------------------
 	//
 	// "No violations found" is only evidence when a violation WOULD have been
@@ -317,7 +316,7 @@ describe("egress policy bypass regression scan (D6, REQ-010, CVE-2026-46678)", (
 
 		expect(
 			unauthorisedFiringPoints,
-			`audit.record() must only be called from "${AUDIT_FIRING_POINT}" (R8.2, D4). ` +
+			`audit.record() must only be called from "${AUDIT_FIRING_POINT}" (D4). ` +
 				"Adding a second firing point in the job/approval route violates the " +
 				"single fail-soft boundary invariant. " +
 				"Note: packages/agents/src/audit-hook.ts (fail-loud) is excluded from this scan by design.",

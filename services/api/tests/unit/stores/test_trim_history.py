@@ -1,10 +1,10 @@
-"""Unit tests for the pure history trimmer (Req 3.1, 3.2).
+"""Unit tests for the pure history trimmer.
 
 Drives task 4.1's implementation (`app/stores/session_store/_trim.py`).
-Task 4.1 seeded the subset needed to prove the algorithm correct while
+seeded the subset needed to prove the algorithm correct while
 building it: under-cap no-op, pairing preservation, retry-prompt closure,
-head retention, and empty-parts dropping. Task 4.2 widens this file with the
-remaining invariants from plan.md's "Trimming invariants (Req 3.2)" table
+head retention, and empty-parts dropping. widens this file with the
+remaining trimming invariants
 that 4.1 did not yet assert directly: forward-search termination (proving the
 scan always finds a valid cut, including the fully-empty tail), idempotence,
 order preservation, and the degenerate cap case.
@@ -210,7 +210,7 @@ class TestForwardSearchTermination:
     Advancing (dropping more, never less) shrinks the closer set
     monotonically, so a valid `k` always exists — at worst the empty tail,
     where both the opener and closer sets are empty. These tests prove the
-    search actually reaches that point rather than assuming it, per ADR-4.
+    search actually reaches that point rather than assuming it,.
     """
 
     def test_search_advances_past_multiple_invalid_candidates_before_terminating(
@@ -255,7 +255,7 @@ class TestForwardSearchTermination:
 
 
 class TestIdempotence:
-    """Re-trimming an already-trimmed history changes nothing (ADR-4)."""
+    """Re-trimming an already-trimmed history changes nothing."""
 
     def test_trimming_a_trimmed_history_is_a_no_op(self) -> None:
         """A second pass at the same cap returns the first pass's result unchanged."""
@@ -313,7 +313,7 @@ class TestOrderPreservation:
 
 
 class TestDegenerateCap:
-    """At `max_messages <= 1` the head pin outranks the cap itself (ADR-4)."""
+    """At `max_messages <= 1` the head pin outranks the cap itself."""
 
     @pytest.mark.parametrize("max_messages", [0, 1])
     def test_drops_entire_tail_regardless_of_pairing(self, max_messages: int) -> None:

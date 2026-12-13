@@ -1,7 +1,7 @@
 r"""Unit tests for the SSE heartbeat wrapper (app/api/v1/agent.py::_with_heartbeat).
 
 `_with_heartbeat()` interleaves `: heartbeat\n\n` comments while the wrapped
-generator is idle, without ever cancelling the in-flight upstream call (Req 2.8).
+generator is idle, without ever cancelling the in-flight upstream call.
 """
 
 import asyncio

@@ -78,7 +78,7 @@ test.describe("/api/chat — malformed tool-approval-response (X-9, no model cal
 		// `AI_InvalidToolApprovalSignatureError` ("missing signature") before the
 		// tool ever executes or the model is ever called.
 		// The stream's error chunk carries only a generic "An error occurred."
-		// (the route never leaks internal exception text to the client — R4.7
+		// (the route never leaks internal exception text to the client
 		// privacy contract), so the signature-verification failure itself is
 		// only observable server-side, not in this response body.
 		const res = await request.post("/api/chat", {

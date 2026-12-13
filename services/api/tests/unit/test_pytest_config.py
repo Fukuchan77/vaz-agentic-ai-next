@@ -1,6 +1,6 @@
 """Repo-guard test pinning pytest's asyncio collection settings.
 
-Req 13.1/13.2: task 1.1's `asyncio_mode = "auto"` setting is measured as
+Task 1.1's `asyncio_mode = "auto"` setting is measured as
 byte-identical in effect on today's suite (no test observing suite behaviour
 changed pass/fail counts). That means no test exercising suite *behaviour*
 could ever catch this setting being reverted or dropped in a later merge —
@@ -25,7 +25,7 @@ def test_asyncio_mode_is_auto() -> None:
 
     assert ini_options["asyncio_mode"] == "auto", (
         "pyproject.toml's [tool.pytest.ini_options] must set asyncio_mode = "
-        '"auto" (Req 13.1/13.2) so an unmarked coroutine test cannot pass '
+        '"auto" so an unmarked coroutine test cannot pass '
         "without being awaited."
     )
 
@@ -45,14 +45,14 @@ def test_asyncio_default_fixture_loop_scope_is_function() -> None:
 
     assert ini_options["asyncio_default_fixture_loop_scope"] == "function", (
         "pyproject.toml's [tool.pytest.ini_options] must set "
-        'asyncio_default_fixture_loop_scope = "function" (Req 13.1/13.2).'
+        'asyncio_default_fixture_loop_scope = "function".'
     )
 
 
 def test_filterwarnings_declares_error_on_deprecation_warning() -> None:
     """Verify [tool.pytest.ini_options] declares the deprecation-warning filter.
 
-    Req 7.2: without `error::DeprecationWarning`, a `pydantic_ai` deprecation
+    Without `error::DeprecationWarning`, a `pydantic_ai` deprecation
     warning collects as a passing test instead of failing the session. The
     filter is demonstrated (not merely declared) by
     tests/unit/test_deprecation_filter.py; this guard only pins that the key
@@ -66,5 +66,5 @@ def test_filterwarnings_declares_error_on_deprecation_warning() -> None:
 
     assert "error::DeprecationWarning" in ini_options["filterwarnings"], (
         "pyproject.toml's [tool.pytest.ini_options] must declare "
-        '"error::DeprecationWarning" in filterwarnings (Req 7.2).'
+        '"error::DeprecationWarning" in filterwarnings.'
     )

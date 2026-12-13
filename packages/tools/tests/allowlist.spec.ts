@@ -6,7 +6,7 @@ import {
 } from "../src/allowlist";
 
 /**
- * Unit tests for the recipient allow-list enforcement primitive (R5.4).
+ * Unit tests for the recipient allow-list enforcement primitive.
  * External-send tools (e.g. `createEmailCapability`) are expected to call
  * this before delivery so a destination outside the allow-list never sends,
  * regardless of what drove the tool call. Pure functions, network-free.

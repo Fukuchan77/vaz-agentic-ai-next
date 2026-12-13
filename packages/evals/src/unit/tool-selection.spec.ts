@@ -7,14 +7,14 @@ import { simulateReadableStream } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 
 /**
- * Tier1 unit eval (R4.4): tool selection + loop control, driven by
+ * Tier1 unit eval: tool selection + loop control, driven by
  * `MockLanguageModelV4` (`ai/test`, no network/real LLM — runs every CI). This
  * is the `@vaz/evals` golden set that exercises `createChatAgent` (`@vaz/agents`)
  * with BOTH registered tools present (`getCurrentTime` + the injected RAG
  * `searchDocuments`), so "selection" actually discriminates between candidates
  * rather than trivially calling the only tool available.
  *
- * Loop control locks the `isStepCount(5)` cap (R1.7 migration-equivalence
+ * Loop control locks the `isStepCount(5)` cap (migration-equivalence
  * value in `chat-agent.ts`'s private `MAX_STEPS`) — a cross-cutting behavior
  * `packages/agents/tests/**` never exercises at the cap boundary.
  */
@@ -90,7 +90,7 @@ function textTurn(id: string, text: string) {
 	};
 }
 
-describe("tier1 golden set — tool selection (R4.4)", () => {
+describe("tier1 golden set — tool selection", () => {
 	test("a time query routes to getCurrentTime, not searchDocuments", async () => {
 		const model = new MockLanguageModelV4({
 			doStream: [
@@ -132,7 +132,7 @@ describe("tier1 golden set — tool selection (R4.4)", () => {
 	});
 });
 
-describe("tier1 golden set — loop control at the isStepCount(5) cap (R1.7/R4.4)", () => {
+describe("tier1 golden set — loop control at the isStepCount(5) cap", () => {
 	test("stops after exactly 5 model turns even when every turn keeps calling a tool", async () => {
 		// 6 identical tool-call turns scripted, one more than the cap: if the loop
 		// stopped merely because the mock ran out of turns, doStreamCalls would be

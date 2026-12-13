@@ -1,4 +1,4 @@
-"""Server-issued, principal-bound chat session ids (Req 11.1/11.2).
+"""Server-issued, principal-bound chat session ids.
 
 Ownership is embedded in the id itself via an HMAC signature
 (`{principal.id}.{token}.{signature}`), so verifying it requires no
@@ -42,7 +42,7 @@ def _forbidden() -> HTTPException:
 
     `detail` is an `ErrorResponse.model_dump()` mapping, not a bare string -
     `app/api/errors.py::http_exception_handler` reads a mapping `detail`'s
-    `message`/`code` back verbatim into the flat response body (Req 8.2), so
+    `message`/`code` back verbatim into the flat response body, so
     the caller must never receive a nested `{"detail": {...}}` shape.
 
     Returns:
@@ -58,7 +58,7 @@ def _forbidden() -> HTTPException:
 
 
 async def start_session(principal: Principal, settings: Settings) -> str:
-    """Mint a new signed session_id bound to `principal` (Req 11.1).
+    """Mint a new signed session_id bound to `principal`.
 
     Args:
         principal: The authenticated caller starting a new conversation.
@@ -73,7 +73,7 @@ async def start_session(principal: Principal, settings: Settings) -> str:
 
 
 async def authorize_session(principal: Principal, session_id: str, settings: Settings) -> None:
-    """Verify `session_id` is well-formed, signed, and owned by `principal` (Req 11.2).
+    """Verify `session_id` is well-formed, signed, and owned by `principal`.
 
     Args:
         principal: The authenticated caller presenting `session_id`.

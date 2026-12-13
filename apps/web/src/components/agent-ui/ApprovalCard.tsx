@@ -38,7 +38,7 @@ export interface ApprovalCardProps {
 }
 
 /**
- * ApprovalCard — pure presentation component (DES-1.2).
+ * ApprovalCard — pure presentation component.
  *
  * Renders the neutral approval UI for both chat and jobs screens.
  * Owns: accessible labels, local button-disabled state, arguments display.

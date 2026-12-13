@@ -55,7 +55,7 @@ async def ingest(
     # catches the case where the configured store enforces a *lower* limit than
     # the wire contract (e.g. an `InMemoryVectorStore(max_chunk_size=...)` built
     # with a tighter bound). That is still a client input error and belongs in
-    # the flat 422 envelope (Req 8), not the 500 an uncaught ValueError produces.
+    # the flat 422 envelope, not the 500 an uncaught ValueError produces.
     try:
         await vector_store.add_documents(request.chunks)
     except ValueError as exc:
@@ -86,7 +86,7 @@ async def query(
     3. Synthesizes a final answer from relevant context
 
     RAG queries are session-less (Req 11's session ownership does not apply
-    here); only the stricter per-endpoint rate limit (Req 11.3) does.
+    here); only the stricter per-endpoint rate limit does.
 
     Args:
         rag_request: RAGQueryRequest with query string and optional max_retries.

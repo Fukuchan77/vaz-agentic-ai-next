@@ -8,14 +8,13 @@ import openapiTS, { astToString, COMMENT_HEADER } from "openapi-typescript";
 import { z } from "zod";
 
 /**
- * Single-point contract-drift test (Req 3.4, ADR-B). `services/agent/app/schemas.py`
+ * Single-point contract-drift test. `services/agent/app/schemas.py`
  * (Pydantic) is this HTTP boundary's sole source of truth; three derived artifacts must
  * still agree with each other and with it: the committed OpenAPI snapshot, the committed
  * openapi-typescript output generated from that snapshot, and the thin hand-written Zod
  * schemas. Regenerating the snapshot without re-running `openapi:gen`, hand-editing the
  * generated file, or leaving a thin Zod schema behind after a Pydantic change all surface
- * as this one test failing (mirrors the sandbox `test_contract_drift.py` shape referenced
- * in research.md).
+ * as this one test failing (mirrors the sandbox `test_contract_drift.py` shape).
  */
 
 const GENERATED_DIR = new URL("../src/generated/", import.meta.url);

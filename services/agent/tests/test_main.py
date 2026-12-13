@@ -1,4 +1,4 @@
-"""Unit tests for `app.main` (Req 2.1 / 2.3). Network-zero: in-process ASGI via `TestClient`."""
+"""Unit tests for `app.main`. Network-zero: in-process ASGI via `TestClient`."""
 
 from __future__ import annotations
 

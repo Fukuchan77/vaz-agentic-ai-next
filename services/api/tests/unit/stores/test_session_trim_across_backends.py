@@ -1,16 +1,16 @@
 """Cross-backend proof that session-history capacity degrades by trimming.
 
-Task 4.7 owns the full parametrized proof (in-memory + Redis, tool-call
-pairing intact, session usable on the following turn — Req 3.5, 3.6, 3.7).
+owns the full parametrized proof (in-memory + Redis, tool-call
+pairing intact, session usable on the following turn).
 The minimal Redis-only test below was created ahead of that task, per the
-4.1/4.2 precedent (`.sdd/specs/002-review-roadmap-remediation/tasks.md`), to
+4.1/4.2 precedent, to
 drive task 4.4's Redis-side implementation: proof that
 `RedisSessionStore.save_history()` trims to its configured cap instead of
 storing the full oversized history. It is widened here, not replaced.
 
 The parametrized tests below use a small stateful fake for the Redis
 client's `get`/`set` surface (a plain dict behind `AsyncMock(side_effect=...)`)
-rather than pre-computing expected serialized bytes by hand, because Req 3.5
+rather than pre-computing expected serialized bytes by hand, because
 requires proving an actual save-then-read round trip across *two* successive
 turns — call-argument inspection alone (the 4.4-era test's approach) cannot
 show that a session stays readable and writable after trimming. This is
@@ -45,7 +45,7 @@ CAP = 5
 
 @pytest.mark.asyncio
 async def test_redis_store_save_history_trims_to_max_messages() -> None:
-    """RedisSessionStore trims to max_messages on save instead of raising (Req 3.3, 3.6)."""
+    """RedisSessionStore trims to max_messages on save instead of raising."""
     mock_redis = AsyncMock()
     with patch("redis.asyncio.from_url", return_value=mock_redis):
         store = RedisSessionStore(redis_url="redis://localhost:6379/0", max_messages=5)
@@ -137,10 +137,7 @@ def _assert_pairing_intact(messages: Sequence[ModelMessage]) -> None:
 async def test_save_past_cap_persists_within_head_pin_bound_and_keeps_pairing(
     capacity_session_store: SessionStore,
 ) -> None:
-    """A session driven past the cap persists what the shared trimmer computes.
-
-    Req 3.1, 3.2, 3.6, 3.7.
-    """
+    """A session driven past the cap persists what the shared trimmer computes."""
     session_id = "cap-session"
     history = _build_history_with_pairing(n_turns=10)  # far exceeds CAP
 
@@ -148,11 +145,10 @@ async def test_save_past_cap_persists_within_head_pin_bound_and_keeps_pairing(
     saved = await capacity_session_store.get_history(session_id)
 
     # Identical to what the shared trimmer would compute directly — the
-    # store adds no backend-specific behaviour on top of it (Req 3.6).
+    # store adds no backend-specific behaviour on top of it.
     assert saved == trim_history(history, CAP)
-    # 3.1/3.7 slack: the pinned head can push the result one message past
-    # the cap (spec.md Recorded Deviations, "3.1 / 3.7 allow one message of
-    # slack") — never more.
+    # Slack: the pinned head can push the result one message past
+    # the cap — never more.
     assert len(saved) <= CAP + 1
     assert saved[0] == history[0]
     _assert_pairing_intact(saved)
@@ -162,10 +158,7 @@ async def test_save_past_cap_persists_within_head_pin_bound_and_keeps_pairing(
 async def test_session_stays_readable_and_writable_after_hitting_cap(
     capacity_session_store: SessionStore,
 ) -> None:
-    """A session at its cap completes, and stays usable, on the following turn.
-
-    Req 3.3, 3.4, 3.5.
-    """
+    """A session at its cap completes, and stays usable, on the following turn."""
     session_id = "cap-session-next-turn"
     history = _build_history_with_pairing(n_turns=10)  # far exceeds CAP
 
@@ -197,7 +190,7 @@ async def test_session_stays_readable_and_writable_after_hitting_cap(
 
 @pytest.mark.asyncio
 async def test_trimmed_content_is_identical_across_backends() -> None:
-    """The same over-cap history trims to identical content on both backends (Req 3.6)."""
+    """The same over-cap history trims to identical content on both backends."""
     history = _build_history_with_pairing(n_turns=10)
 
     in_memory_store = InMemorySessionStore(max_messages=CAP)

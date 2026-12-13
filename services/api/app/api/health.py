@@ -42,7 +42,7 @@ class ReadinessProbeCache:
     outbound provider request, bounded only by the global 1000/minute default -
     which `create_app()` sets that high precisely so health routes are
     effectively exempt. That is an unauthenticated cost amplifier sitting
-    entirely outside `llm_rate_limit` (Req 11.3), the control that bounds LLM
+    entirely outside `llm_rate_limit`, the control that bounds LLM
     spend on every *authenticated* route.
 
     Caching the probe outcome for a few seconds bounds provider traffic to a
@@ -113,7 +113,7 @@ async def health_check() -> dict[str, str]:
 async def _probe_session_store(session_store: SessionStore) -> str:
     """Probe the session store's connectivity, iff it is Redis-backed.
 
-    In-memory session stores have no external dependency to probe (Req 13.1
+    In-memory session stores have no external dependency to probe (
     scopes the Redis probe to "only when the Redis session store is
     enabled") and are reported as "skipped" rather than "healthy".
 
@@ -137,7 +137,7 @@ async def _probe_vector_store(vector_store: VectorStore) -> str:
     """Probe the active vector store backend's connectivity.
 
     In-memory and embedded-Chroma backends have no network dependency to
-    probe (same reasoning as the startup dry-run, Task 3) and are reported
+    probe (same reasoning as the startup dry-run) and are reported
     as "skipped" rather than "healthy"; only the Ollama-embedding backend
     makes a real round-trip.
 
@@ -182,7 +182,7 @@ async def readiness_check(request: Request) -> JSONResponse:
     Performs live connectivity probes against every store or provider
     currently selected by configuration: the Redis session store (only when
     enabled), the active vector store backend, and the LLM provider
-    (Req 13.1). Probes run concurrently to minimize added latency.
+    Probes run concurrently to minimize added latency.
 
     This endpoint is intended for Kubernetes readiness probes and load
     balancer health checks. No authentication is required - which is why the
@@ -199,7 +199,7 @@ async def readiness_check(request: Request) -> JSONResponse:
     Returns:
         JSONResponse: 200 with `{"status": "ready", "checks": {...}}` when
             every probe passes; 503 with `{"status": "not_ready", "checks":
-            {...}}` naming the failed dependency otherwise (Req 13.2).
+            {...}}` naming the failed dependency otherwise.
     """
     state = request.app.state
 

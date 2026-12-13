@@ -18,16 +18,16 @@ test) is picked up automatically with no further edit here.
 
 The count constant this guard pins is `tests/support/ollama.py::
 OLLAMA_LIVE_TEST_COUNT`. The guard was written deliberately ahead of that
-constant (Req 9.3 - the test must demonstrably fail before the change it
+constant ( - the test must demonstrably fail before the change it
 verifies exists, not merely land alongside it), so its red phase was an
 `ImportError` at collection rather than an `AssertionError`; the constant
 has since landed and this module collects normally.
 
 The guard also asserts the constant against every place that restates it
-outside `tests/local/` itself (Req 6.7's "with the drift guard asserting both
+outside `tests/local/` itself ("with the drift guard asserting both
 restatements green"): the pre-push hook's `EXPECT_LIVE_TESTS` literal, and its
 prose restatements in `CLAUDE.md` and `AGENTS.md`. `docs/adapter-probe-report*.md`
-also states a count and is deliberately excluded - Req 6.8 forbids editing a
+also states a count and is deliberately excluded - forbids editing a
 gate-evidence artifact when this count rises.
 
 Boundary correction: the raise of those three restatements is declared
@@ -36,17 +36,17 @@ requires a failing test written before the raise - the same "boundary
 correction" precedent already used by `test_chroma_test_gating.py` and
 `test_redis_test_gating.py` for their own restatement guards.
 
-Path note (2026-09-21, spec `006-repo-consolidation` Task 6): this repo now
+Path note (2026-09-21): this repo now
 lives at `services/api` of the `vaz-agentic-ai-next` hub, and
 `test_ollama_live_test_count_matches_pre_push_hook_literal` was removed
 (rather than repointed) along with it. This lane's `.githooks/pre-push` was
 not carried over in the move - the hub's single shared pre-push hook (at the
 hub's actual root) runs Playwright E2E only, and folding this lane's
-Ollama-gated probe into it is a deliberate follow-up, not part of Task 6 (see
+Ollama-gated probe into it is a deliberate follow-up, not part of (see
 the note at the top of this repo's `CLAUDE.md`). The two restatement guards
 below, against this lane's own `CLAUDE.md`/`AGENTS.md`, are unaffected.
 
-Path note (2026-10-03, spec `008`): the follow-up above has landed. This
+Path note (2026-10-03): the follow-up above has landed. This
 lane's pre-push leg now lives at `scripts/hooks/pre-push.sh` (invoked by the
 hub's `.githooks/pre-push`), so the hook-literal guard is restored below
 against that file. Its literal reads `mise run api:test:local` (the hub task

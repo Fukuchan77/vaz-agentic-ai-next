@@ -5,13 +5,13 @@ import type { Logger } from "@vaz/schemas/deps";
 import { Pool, type PoolClient } from "pg";
 
 /**
- * `@vaz/db` migrate CLI (R2.3) — `mise run db:migrate` /
+ * `@vaz/db` migrate CLI — `mise run db:migrate` /
  * `pnpm --filter @vaz/db run migrate`.
  *
  * The composition root for DDL application: it owns the `pg` Pool (mirrors
  * `packages/rag/bin/ingest.ts`'s composition-root style — `pg` stays a
  * `devDependency` here, matching the intent that `@vaz/db`'s `src/**` stays
- * pg-free, R2.2/004 R2.2). Applies every `packages/db/drizzle/*.sql` file not
+ * pg-free). Applies every `packages/db/drizzle/*.sql` file not
  * yet recorded in the `_vaz_migration` tracking table, in lexical filename
  * order, one file per transaction.
  *
@@ -75,11 +75,11 @@ export function pendingMigrations(files: string[], applied: string[]): string[] 
 
 /**
  * Resolve the PostgreSQL connection string from the environment (fail-fast).
- * Intentionally not `@vaz/schemas/infra-env`'s shared `parseInfraEnv` (R3.2's
- * single schema): same dep-graph-leaf constraint as {@link createConsoleLogger}
+ * Intentionally not `@vaz/schemas/infra-env`'s shared `parseInfraEnv` (the
+ * workspace's single schema): same dep-graph-leaf constraint as {@link createConsoleLogger}
  * below — `@vaz/db` must not carry a runtime import of `@vaz/schemas` either,
- * so this duplicates the fail-fast check locally. Out of Task 3's boundary for
- * this reason — recorded in specs/005-baseline-recovery-refactor.
+ * so this duplicates the fail-fast check locally. It therefore stays
+ * outside the shared implementation.
  */
 export function resolveDatabaseUrl(env: Record<string, string | undefined> = process.env): string {
 	const url = env.DATABASE_URL?.trim();
@@ -93,10 +93,10 @@ export function resolveDatabaseUrl(env: Record<string, string | undefined> = pro
 
 /**
  * A minimal console-backed {@link Logger} for the CLI. Intentionally not the
- * shared `@vaz/config#createConsoleLogger` (R3.1's single implementation):
+ * shared `@vaz/config#createConsoleLogger` (the single shared implementation):
  * `@vaz/db` is a dep-graph leaf and must not import `@vaz/config`, a
- * consumer-side layer (see AGENTS.md's one-way dep graph). Out of Task 3's
- * boundary for this reason — recorded in specs/005-baseline-recovery-refactor.
+ * consumer-side layer (see AGENTS.md's one-way dep graph). It therefore
+ * stays outside the shared implementation.
  */
 export function createConsoleLogger(): Logger {
 	return {
@@ -274,7 +274,7 @@ export async function applyMigrations(
 	}
 }
 
-/** CLI entry: apply every pending `packages/db/drizzle/*.sql` file (R2.3). */
+/** CLI entry: apply every pending `packages/db/drizzle/*.sql` file. */
 export async function main(env: Record<string, string | undefined> = process.env): Promise<void> {
 	const databaseUrl = resolveDatabaseUrl(env);
 	const logger = createConsoleLogger();

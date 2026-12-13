@@ -4,7 +4,7 @@ import openapiTS, { astToString, COMMENT_HEADER } from "openapi-typescript";
 import { z } from "zod";
 
 /**
- * Contract-drift test for `services/api` (spec 008 R3), the counterpart of
+ * Contract-drift test for `services/api`, the counterpart of
  * `contract-drift.spec.ts` for `services/agent`. Three legs:
  *
  * 1. OpenAPI snapshot <-> generated TS types (byte-match on regeneration).

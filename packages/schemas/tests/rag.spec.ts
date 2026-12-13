@@ -7,7 +7,7 @@ import {
 } from "@vaz/schemas/rag";
 
 /**
- * Typed RAG citation contracts (R2.4). `RetrievedChunk` is the retrieve path's
+ * Typed RAG citation contracts. `RetrievedChunk` is the retrieve path's
  * (9.3) unit of a vector-search hit; `Citation` is the answer-facing reference
  * the chat agent (9.6) surfaces. `toCitation` single-sources the projection so
  * the retrieval tool (9.4) never re-implements it. UUID typing mirrors the

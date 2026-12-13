@@ -2,7 +2,7 @@ import type { components } from "@vaz/schemas/generated/api-service";
 import { z } from "zod";
 
 /**
- * Thin hand-written Zod for `services/api`'s HTTP boundary (spec 008 R3), the
+ * Thin hand-written Zod for `services/api`'s HTTP boundary, the
  * same pattern as `agent-service.ts` for `services/agent`. Pydantic in
  * `services/api` is the sole source of truth; these schemas exist only for
  * runtime validation on the TS side. `satisfies z.ZodType<...>` pins each one

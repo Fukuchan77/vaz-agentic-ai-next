@@ -29,7 +29,7 @@ jobs:
     timeout-minutes: 20
 
     steps:
-      # GitHub Secrets gate (R4.6), same mechanism as eval-nightly.yml: without a
+      # GitHub Secrets gate, same mechanism as eval-nightly.yml: without a
       # provider API key (e.g. PRs from a fork) real models cannot be called, so
       # skip the following steps (treated as not-run, not failed).
       - name: Gate on provider API key
@@ -59,8 +59,8 @@ jobs:
         if: steps.gate.outputs.enabled == 'true'
         run: pnpm install --frozen-lockfile
 
-      # Baseline transport (Task 10.3's design decision — left open by
-      # `pr-gate.ts`'s module doc / Task 10.1-10.2): a mutable GitHub Actions
+      # Baseline transport (design decision — left open by
+      # `pr-gate.ts`'s module doc): a mutable GitHub Actions
       # cache entry holds the most recent PR-gate run's `PrGateRunSample` JSON.
       # `key` is unique per run so the save step below never collides with an
       # existing entry; `restore-keys` prefix-matches the most recently saved
@@ -81,9 +81,9 @@ jobs:
 
       - name: PR Eval Gate
         # `packages/evals/src/pr-gate.ts` runs the golden set, computes the 3
-        # Req 5.3 metrics (pass-rate delta, over/under-trigger balance,
+        # metrics (pass-rate delta, over/under-trigger balance,
         # per-case cost/latency) against the restored baseline (if any), and
-        # exits non-zero when `shouldBlock` is true (Req 5.4: golden set size
+        # exits non-zero when `shouldBlock` is true (: golden set size
         # >= `PR_GATE_MIN_CASES_FOR_BLOCKING` (20) AND a regression or
         # case-failure was detected). Below that threshold the run is
         # report-only and always exits 0. Tier2 (faithfulness/relevancy) rides
@@ -97,7 +97,7 @@ jobs:
           LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
           EVAL_NIGHTLY_COST_CAP_TOKENS: ${{ vars.EVAL_NIGHTLY_COST_CAP_TOKENS }}
           AGENT_SERVICE_URL: ${{ vars.AGENT_SERVICE_URL }}
-          # services/agent requires X-API-Key on /eval/* (spec 016 R10); without it every
+          # services/agent requires X-API-Key on /eval/*; without it every
           # tier2 call is a 401 that is reported as a skipped case.
           AGENT_SERVICE_KEY: ${{ secrets.AGENT_SERVICE_KEY }}
           PR_GATE_BASELINE_PATH: pr-gate-baseline.json

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# up.sh — one-command local start for the hub (spec 017 R2, ADR-0014 C0).
+# up.sh — one-command local start for the hub (ADR-0014 C0).
 #
 # Runs the three README quick-start steps in order: compose infra (db / redis /
 # engine / worker), the idempotent DB migration, then the Next.js dev server in

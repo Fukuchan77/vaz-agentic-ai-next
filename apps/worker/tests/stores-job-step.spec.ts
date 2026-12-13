@@ -3,8 +3,8 @@ import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { createJobStepStore } from "../src/stores";
 
 /**
- * JobStepStore (Task 7, C-9): Drizzle-backed `registerPending` /
- * `recordStepUsage` / `claimPending` over the `job_step` table (R6.1 / R7.1).
+ * JobStepStore (C-9): Drizzle-backed `registerPending` /
+ * `recordStepUsage` / `claimPending` over the `job_step` table.
  *
  * All three methods are tested against a fake Drizzle client — no Postgres
  * required. Key invariants pinned here:
@@ -19,7 +19,7 @@ import { createJobStepStore } from "../src/stores";
  *   `consumed_at` is taken from the injected `at` argument (never from SQL
  *   `now()`) so the timestamp is deterministic and testable without time
  *   mocking. Returns the number of rows updated.
- * - `claimPending` is all-or-nothing across `stepIds` (R9.2/9.6, adversarial-
+ * - `claimPending` is all-or-nothing across `stepIds` (adversarial-
  *   review fix): if fewer rows matched than were requested (some `stepId`
  *   was unknown / already consumed / in-flight elsewhere), the transaction
  *   callback throws to force a real ROLLBACK — nothing is left consumed —
@@ -164,7 +164,7 @@ function fakeTransactionDb(
 /* registerPending                                                             */
 /* -------------------------------------------------------------------------- */
 
-describe("createJobStepStore.registerPending — idempotent pending registration (R7.1)", () => {
+describe("createJobStepStore.registerPending — idempotent pending registration", () => {
 	test("inserts into the job_step table with approval_state = 'pending'", async () => {
 		const { db, inserts } = fakeInsertDb();
 		await createJobStepStore(db).registerPending(JOB_ID, STEP_ID, AT);
@@ -194,7 +194,7 @@ describe("createJobStepStore.registerPending — idempotent pending registration
 /* recordStepUsage                                                             */
 /* -------------------------------------------------------------------------- */
 
-describe("createJobStepStore.recordStepUsage — absolute-value usage upsert (R7.5)", () => {
+describe("createJobStepStore.recordStepUsage — absolute-value usage upsert", () => {
 	test("inserts into the job_step table with the supplied totalTokens", async () => {
 		const { db, inserts } = fakeInsertDb();
 		await createJobStepStore(db).recordStepUsage(JOB_ID, STEP_ID, 1234);
@@ -226,7 +226,7 @@ describe("createJobStepStore.recordStepUsage — absolute-value usage upsert (R7
 /* claimPending                                                                */
 /* -------------------------------------------------------------------------- */
 
-describe("createJobStepStore.claimPending — atomic consume (R6.1 / R9.2 / R9.6)", () => {
+describe("createJobStepStore.claimPending — atomic consume", () => {
 	test("runs inside a single transaction", async () => {
 		const fake = fakeTransactionDb([{ total: 100 }], 1);
 		// Replace the ref so we can count calls
@@ -295,13 +295,13 @@ describe("createJobStepStore.claimPending — atomic consume (R6.1 / R9.2 / R9.6
 	});
 
 	/* ------------------------------------------------------------------------ */
-	/* R9.2 / R9.6 — all-or-nothing atomicity across the requested stepIds      */
+	/* — all-or-nothing atomicity across the requested stepIds      */
 	/* (adversarial-review fix: the original implementation ignored `stepIds`   */
 	/* entirely and consumed every pending row for the job, regardless of      */
 	/* whether it was in the caller's decision set.)                           */
 	/* ------------------------------------------------------------------------ */
 
-	test("R9.2/9.6: a partial match forces the transaction callback to throw (real ROLLBACK) instead of silently committing a partial claim", async () => {
+	test("a partial match forces the transaction callback to throw (real ROLLBACK) instead of silently committing a partial claim", async () => {
 		// Only 1 of the 2 requested stepIds was actually pending.
 		const fake = fakeTransactionDb([{ total: 500 }], 1);
 		let callbackThrew = false;
@@ -325,7 +325,7 @@ describe("createJobStepStore.claimPending — atomic consume (R6.1 / R9.2 / R9.6
 		expect(result).toEqual({ rowCount: 1, totalTokens: 500 });
 	});
 
-	test("R9.2/9.6: a full match does NOT throw (no rollback) and resolves with rowCount === stepIds.length", async () => {
+	test("a full match does NOT throw (no rollback) and resolves with rowCount === stepIds.length", async () => {
 		const fake = fakeTransactionDb([{ total: 500 }], 2);
 		let callbackThrew = false;
 		const originalTransaction = fake.db.transaction.bind(fake.db);

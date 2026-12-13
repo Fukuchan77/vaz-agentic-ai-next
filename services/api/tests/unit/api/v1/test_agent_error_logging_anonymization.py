@@ -171,7 +171,7 @@ def test_info_log_for_client_disconnect_also_anonymized(
     sensitive_message = "DELETE FROM users WHERE password='admin123'"
 
     # The CancelledError propagates out of the response body iterator
-    # (Req 2.6); the ASGI transport may surface this as a client-side
+    # The ASGI transport may surface this as a client-side
     # exception once headers are already sent — only the log content
     # anonymization matters for this test, not how the connection ends.
     with caplog.at_level(logging.INFO), contextlib.suppress(Exception):

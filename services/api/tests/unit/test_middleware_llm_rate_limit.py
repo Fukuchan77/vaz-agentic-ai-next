@@ -1,4 +1,4 @@
-"""Unit tests for the stricter, per-route LLM rate limit dependency (Req 11.3)."""
+"""Unit tests for the stricter, per-route LLM rate limit dependency."""
 
 from fastapi import Depends
 from fastapi import FastAPI

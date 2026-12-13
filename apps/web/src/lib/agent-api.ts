@@ -2,7 +2,7 @@ import { type ApiStreamEvent, apiStreamEventSchema } from "@vaz/schemas/api-serv
 import { parseApiServiceEnv } from "@vaz/schemas/api-service-env";
 
 /**
- * Server-side client for `services/api`'s `POST /v1/agent/stream` (spec 008 R3).
+ * Server-side client for `services/api`'s `POST /v1/agent/stream`.
  *
  * Yields the 5 typed SSE events (`@vaz/schemas/api-service`), validated one by
  * one, so a caller never sees a frame the contract does not allow. The frame

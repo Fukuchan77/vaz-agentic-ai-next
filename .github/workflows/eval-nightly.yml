@@ -26,7 +26,7 @@ jobs:
     timeout-minutes: 20
 
     steps:
-      # GitHub Secrets gate (R4.6): without a provider API key (ANTHROPIC_API_KEY
+      # GitHub Secrets gate: without a provider API key (ANTHROPIC_API_KEY
       # for the default AI_PROVIDER=anthropic) — e.g. runs from a fork — real models
       # cannot be called, so skip the following steps (treated as not-run, not failed).
       # NOTE: a job-level `if` cannot reference the `secrets` context (it is a
@@ -62,10 +62,10 @@ jobs:
       - name: Nightly Eval
         # `packages/evals/src/nightly.ts` runs the golden set, enforces the cost cap,
         # and checks for score regressions, exiting non-zero on detected regressions
-        # (R4.6). This step only wires the secrets through and allows the cost cap to
+        # This step only wires the secrets through and allows the cost cap to
         # be overridden via a repository variable.
         #
-        # Tier2 (Req 5.2, faithfulness/relevancy via `services/agent`) rides the same
+        # Tier2 (faithfulness/relevancy via `services/agent`) rides the same
         # step and the same provider-key gate above — no separate CI-level gate is
         # added. `nightly.ts#resolveTier2BaseUrlFromEnv` treats an unset/blank
         # `AGENT_SERVICE_URL` as "tier2 disabled" and skips it for the whole run
@@ -79,6 +79,6 @@ jobs:
           LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
           EVAL_NIGHTLY_COST_CAP_TOKENS: ${{ vars.EVAL_NIGHTLY_COST_CAP_TOKENS }}
           AGENT_SERVICE_URL: ${{ vars.AGENT_SERVICE_URL }}
-          # services/agent requires X-API-Key on /eval/* (spec 016 R10); without it every
+          # services/agent requires X-API-Key on /eval/*; without it every
           # tier2 call is a 401 that is reported as a skipped case.
           AGENT_SERVICE_KEY: ${{ secrets.AGENT_SERVICE_KEY }}

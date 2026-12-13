@@ -7,7 +7,7 @@ import type { AiEnv } from "@vaz/schemas/env";
 type AiProvider = AiEnv["AI_PROVIDER"];
 
 /**
- * The single legitimate location for hardcoded LLM model identifiers (R1.8 / ADR-5).
+ * The single legitimate location for hardcoded LLM model identifiers.
  *
  * Every other file under `packages/` and `apps/` must derive model IDs from env
  * (via `resolveModel()`), never from literals — the `scripts/forbid-model-ids.sh`
@@ -17,7 +17,7 @@ type AiProvider = AiEnv["AI_PROVIDER"];
  * Note on the env-schema duplication: `@vaz/schemas/src/env.ts` also carries these
  * defaults as Zod `.default()` values because it is the dependency-graph leaf and
  * cannot import `@vaz/config` (that would invert the `config → schemas` direction).
- * ADR-5 accepts this by exempting both `@vaz/config` and the env schema from the
+ * accepts this by exempting both `@vaz/config` and the env schema from the
  * grep gate; keep the two in sync (this file is the canonical allow-list).
  *
  * `readonly [string, ...string[]]` enforces at least one model per provider, so

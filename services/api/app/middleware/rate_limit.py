@@ -7,11 +7,11 @@ Two enforcement paths share one `RateLimiter`:
   `app.routes` - the route walk is what let fastapi 0.137's `_IncludedRouter`
   silently switch slowapi's global limit off.
 - `enforce_llm_rate_limit` is a route dependency adding the stricter,
-  configurable `llm_rate_limit` (Req 11.3) on LLM-invoking routes.
+  configurable `llm_rate_limit` on LLM-invoking routes.
 
 Both reach the same `RateLimiter.exceeded_response`, the only place a 429 is
-built, so the flat `{message, code}` envelope (Req 1.1, 1.2) and its
-`X-RateLimit-*` / delay-seconds `Retry-After` headers (Req 1.3) cannot diverge
+built, so the flat `{message, code}` envelope and its
+`X-RateLimit-*` / delay-seconds `Retry-After` headers cannot diverge
 between them. There is no handler-shape trap left either: slowapi swapped an
 `async def` exception handler for its own `{"error": ...}` one, and nothing here
 inspects the handler.
@@ -66,7 +66,7 @@ RATE_LIMIT_MESSAGE = "Rate limit exceeded. Please try again later."
 RATE_LIMIT_CODE = "RATE_LIMIT_EXCEEDED"
 
 # How long the limiter stays on the in-memory fallback after the primary
-# storage fails before it tries the primary again (Req 11.4).
+# storage fails before it tries the primary again.
 _DEFAULT_RECOVERY_SECONDS = 30.0
 
 # Extra key component for the per-route LLM limit, so its bucket can never be
@@ -234,7 +234,7 @@ class RateLimiter:
     """Count hits on `limits` storage and render the one shared 429.
 
     Owns what slowapi's `Limiter` used to: storage selection (Redis when
-    configured, degrading to memory - Req 11.4), the fixed-window strategy
+    configured, degrading to memory -), the fixed-window strategy
     slowapi defaulted to, and the 429 response itself.
 
     Args:
@@ -326,7 +326,7 @@ class RateLimiter:
         return headers
 
     def exceeded_response(self, decision: RateLimitDecision) -> JSONResponse:
-        """Build the 429 both enforcement paths return (Req 1.1-1.3).
+        """Build the 429 both enforcement paths return.
 
         Args:
             decision: The hit that did not fit.
@@ -483,7 +483,7 @@ def add_rate_limiting(
         key_func: Function to extract the client identifier from a request
             (default: `get_client_identifier`).
         storage_uri: Storage backend URI (e.g. a Redis URL) so limits are
-            shared across processes (Req 11.4). `None` uses in-memory storage,
+            shared across processes. `None` uses in-memory storage,
             suitable for single-instance/development deployments. An
             unreachable store degrades to memory instead of failing requests.
 
@@ -545,14 +545,14 @@ def get_rate_limiter(request: Request) -> RateLimiter:
 
 
 async def enforce_llm_rate_limit(request: Request) -> None:
-    """Apply the stricter, configurable per-route limit to LLM-invoking endpoints (Req 11.3).
+    """Apply the stricter, configurable per-route limit to LLM-invoking endpoints.
 
     Used as a route `dependencies=[Depends(enforce_llm_rate_limit)]` entry on
     `chat`/`stream_agent` (app/api/v1/agent.py) and `query` (app/api/v1/rag.py).
 
     Reuses `request.app.state.rate_limiter` - the same per-app limiter and
     storage `add_rate_limiting()` already wires to Redis when configured
-    (Req 11.4) - rather than a second, independently-configured one. Its
+    - rather than a second, independently-configured one. Its
     bucket is scoped apart from the global one, so the two never share a
     counter even when configured to the same limit.
 

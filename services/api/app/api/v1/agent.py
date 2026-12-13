@@ -60,18 +60,18 @@ async def chat(
     Issues a server-side session_id bound to the caller when none is
     presented, or authorizes an existing one before loading history - a
     session_id bound to a different principal is rejected with 403
-    (Req 11.1/11.2). Runs the agent with the user's message under
-    `run_guarded` (Req 4.1: native `UsageLimits`; Req 4.4-4.6: tool
+    Runs the agent with the user's message under
+    `run_guarded` (: native `UsageLimits`;: tool
     allow-list/approval/budget checks), saves the updated history on a
     completed run, and returns the agent's response. The whole request is
-    bounded by `chat_request_timeout` (Req 4.2): a timeout aborts with a 504
+    bounded by `chat_request_timeout`: a timeout aborts with a 504
     rather than hanging indefinitely.
 
     Args:
         chat_request: ChatRequest with message and optional session_id.
         request: FastAPI Request object for accessing app.state.
         deps: AgentDeps with session_store and other dependencies.
-        principal: Authenticated caller (validates X-API-Key header, Req 11.1/11.2).
+        principal: Authenticated caller (validates X-API-Key header).
 
     Returns:
         ChatResponse with the agent's reply, session_id, tool call count,
@@ -146,8 +146,8 @@ async def chat(
     if guarded.stop_reason != "completed":
         reply = f"Request stopped: {guarded.stop_reason}"
     else:
-        # NativeOutput-capable models (Req 10.2) produce a ChatOutput instance;
-        # other models produce plain str (Req 10.3) - see build_chat_agent().
+        # NativeOutput-capable models produce a ChatOutput instance;
+        # other models produce plain str - see build_chat_agent().
         reply = (
             guarded.output.reply if isinstance(guarded.output, ChatOutput) else str(guarded.output)
         )
@@ -165,7 +165,7 @@ async def _with_heartbeat(
     agen: AsyncIterator[str],
     interval: float,
 ) -> AsyncIterator[str]:
-    """Interleave SSE heartbeat comments while `agen` is idle (Req 2.8).
+    """Interleave SSE heartbeat comments while `agen` is idle.
 
     Uses `asyncio.wait()` (never `asyncio.wait_for()`) around the pending
     upstream call, so a heartbeat tick only checks readiness — it never
@@ -216,14 +216,14 @@ async def stream_agent(
     only wires headers and the idle heartbeat. Unlike `/agent/chat`, this
     endpoint has no wire channel to mint and return a new session_id (the
     SSE contract carries no such field), so it only authorizes an existing
-    session_id (403 on cross-principal access, Req 11.2) and otherwise runs
+    session_id (403 on cross-principal access) and otherwise runs
     statelessly, exactly as before.
 
     Args:
         chat_request: ChatRequest with message and optional session_id.
         request: FastAPI Request object for accessing app.state.
         deps: AgentDeps with session_store and other dependencies.
-        principal: Authenticated caller (validates X-API-Key header, Req 11.2).
+        principal: Authenticated caller (validates X-API-Key header).
 
     Returns:
         StreamingResponse with text/event-stream media type.

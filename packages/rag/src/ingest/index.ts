@@ -15,7 +15,7 @@ import { eq, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 
 /**
- * RAG ingest path (R2.1/2.6): loader → chunk → embed → upsert.
+ * RAG ingest path: loader → chunk → embed → upsert.
  *
  * The pipeline is expressed over injected seams — a persistence {@link IngestStore},
  * an {@link EmbedBatch} embedder, and (optionally) a {@link CorpusLoader} and
@@ -25,7 +25,7 @@ import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
  *
  * The provider/dim guard lives here (not in the DB): the `vector(N)` CHECK pins
  * the dimension, but mixing two providers at the *same* dimension is only
- * detectable at runtime, which {@link assertNoProviderMixing} does (R2.2/2.3).
+ * detectable at runtime, which {@link assertNoProviderMixing} does.
  */
 
 // ── Chunking ────────────────────────────────────────────────────────────────
@@ -39,7 +39,7 @@ export interface ChunkOptions {
 
 /**
  * Split text into fixed-size character windows with overlap (MVP strategy;
- * no reranker per R2.7). Deterministic and total: every character of the
+ * no reranker). Deterministic and total: every character of the
  * trimmed input lands in at least one window, and consecutive windows share
  * exactly `overlap` characters. Returns `[]` for empty/whitespace-only input.
  */
@@ -69,7 +69,7 @@ export function chunkText(text: string, options: ChunkOptions = {}): string[] {
 	return chunks;
 }
 
-// ── Guards (R2.2/2.3) ─────────────────────────────────────────────────────────
+// ── Guards ─────────────────────────────────────────────────────────
 
 /** The embedding provenance recorded alongside every vector. */
 export interface EmbeddingProfile {
@@ -111,7 +111,7 @@ export function assertEmbeddingConsistency(
 
 /**
  * Refuse to write embeddings that would mix providers/models/dimensions within
- * one corpus (R2.2/2.3). A same-dimension provider *or model* swap corrupts
+ * one corpus. A same-dimension provider *or model* swap corrupts
  * similarity search yet passes the DDL CHECK (which only pins the dimension),
  * so it must be caught at ingest time — the model, not just the provider label,
  * identifies the embedding space.
@@ -162,7 +162,7 @@ export interface DocumentUpsert {
 		ordinal: number;
 		content: string;
 		embedding: number[];
-		/** Page→section→char position anchor (Req 4.3); set only by the `--via-parser` path. */
+		/** Page→section→char position anchor; set only by the `--via-parser` path. */
 		locator?: string;
 	}>;
 }
@@ -171,7 +171,7 @@ export interface DocumentUpsert {
 export interface IngestStore {
 	/**
 	 * The corpus's embedding provenance, or `null` when empty (for the mixing guard).
-	 * Throws when the corpus already holds more than one profile (10R.4).
+	 * Throws when the corpus already holds more than one profile.
 	 */
 	getEmbeddingProfile(): Promise<EmbeddingProfile | null>;
 	/** Persist a document with its chunks + embeddings, replacing any prior copy of the same source. */
@@ -198,7 +198,7 @@ export interface IngestSummary {
 }
 
 /**
- * Ingest a corpus end-to-end (R2.6): load → chunk → embed → guard → upsert.
+ * Ingest a corpus end-to-end: load → chunk → embed → guard → upsert.
  * Documents that chunk to nothing (empty/whitespace) are skipped.
  */
 export async function ingest(corpusPath: string, deps: IngestDeps): Promise<IngestSummary> {
@@ -240,12 +240,12 @@ export async function ingest(corpusPath: string, deps: IngestDeps): Promise<Inge
 	return { documents, chunks };
 }
 
-// ── `--via-parser` orchestrator (Req 4.4/4.6) ────────────────────────────────
+// ── `--via-parser` orchestrator ────────────────────────────────
 
-/** A chunk returned by `services/agent`'s `POST /parse` (Req 4.1). */
+/** A chunk returned by `services/agent`'s `POST /parse`. */
 export interface ParsedChunk {
 	source: string;
-	/** Page→section→char position anchor (Req 4.3); absent for formats Docling can't anchor. */
+	/** Page→section→char position anchor; absent for formats Docling can't anchor. */
 	locator?: string;
 	ordinal: number;
 	text: string;
@@ -265,7 +265,7 @@ export interface IngestViaParserDeps {
 }
 
 /**
- * Ingest a corpus via `services/agent`'s `/parse` (Req 4.4): list files → parse
+ * Ingest a corpus via `services/agent`'s `/parse`: list files → parse
  * (structure-preserving chunking + `locator`) → the same embed+upsert path
  * `ingest()` uses, so the provenance guard ({@link assertNoProviderMixing}) and
  * persistence stay single-writer. A file that parses to zero chunks is skipped,
@@ -319,8 +319,8 @@ export async function ingestViaParser(
  * misconfiguration and throws. Deliberately not unified with
  * `@vaz/evals/tier2`'s `resolveTier2BaseUrlFromEnv`, which instead returns
  * `undefined` so the whole nightly tier2 stage can skip rather than fail
- * (Req 5.2, `@vaz/evals/src/tier2.ts` documents the same asymmetry from its
- * side) — R3.6.
+ * (`@vaz/evals/src/tier2.ts` documents the same asymmetry from its
+ * side).
  */
 export function resolveAgentServiceUrl(
 	env: Record<string, string | undefined> = process.env,
@@ -362,7 +362,7 @@ export const defaultParserFileLister = async (corpusPath: string): Promise<strin
 
 /**
  * Build an {@link AgentServiceParser} that POSTs a file as multipart form data
- * to `<agentServiceUrl>/parse` (Req 4.1/4.4). Fails loudly (Req 4.6) on a network
+ * to `<agentServiceUrl>/parse`. Fails loudly on a network
  * error, a non-2xx response, or a boundary-shape mismatch (validated via the
  * generated-type-conforming `parsedChunksSchema`, `@vaz/schemas/agent-service`,
  * mirroring the tier2 eval client's response validation) — never returns a
@@ -380,7 +380,7 @@ export function createAgentServiceParser(
 		try {
 			response = await fetch(`${agentServiceUrl}/parse`, {
 				method: "POST",
-				// Spec 016 R10: the sidecar requires the shared `X-API-Key`.
+				// The sidecar requires the shared `X-API-Key`.
 				headers: agentServiceAuthHeaders(env),
 				body,
 			});
@@ -405,7 +405,7 @@ export function createAgentServiceParser(
 // ── Adapters (composition-root wiring; runtime-verified via 9.5 CLI / live DB) ──
 
 /**
- * Build an {@link EmbedBatch} from an AI SDK `EmbeddingModel` (R2.3). The
+ * Build an {@link EmbedBatch} from an AI SDK `EmbeddingModel`. The
  * dimension is read from the returned vectors so it always reflects the model
  * that produced them. Construction is lazy — no network until invoked.
  */
@@ -413,12 +413,12 @@ export function createEmbedder(model: EmbeddingModel, provider: string): EmbedBa
 	return async (values) => {
 		const { embeddings } = await embedMany({ model, values });
 		// `model.modelId` identifies the embedding space so the mixing guard can
-		// reject a same-provider/same-dimension model swap (R2.2/2.3).
+		// reject a same-provider/same-dimension model swap.
 		return { embeddings, provider, model: model.modelId, dim: embeddings[0]?.length ?? 0 };
 	};
 }
 
-/** Resolve the default (env-driven) embedder via `@vaz/config` (R2.3). */
+/** Resolve the default (env-driven) embedder via `@vaz/config`. */
 export function createDefaultEmbedder(
 	env: Record<string, string | undefined> = process.env,
 ): EmbedBatch {
@@ -431,7 +431,7 @@ const TEXT_EXTENSIONS = [".md", ".mdx", ".txt"];
 
 /**
  * Recursively load UTF-8 text files ({@link TEXT_EXTENSIONS}) under a directory,
- * using each file's path relative to the root as its `source` (R2.6). Exercised
+ * using each file's path relative to the root as its `source`. Exercised
  * end-to-end by the CLI.
  */
 export const defaultFileCorpusLoader: CorpusLoader = async (corpusPath) => {
@@ -469,7 +469,7 @@ export function createDrizzleIngestStore(db: PgDatabase<PgQueryResultHKT>): Inge
 		},
 		async upsertDocument(doc) {
 			return db.transaction(async (tx) => {
-				// Idempotent re-ingest, backed by `document_source_uq` (10R.3): claim the
+				// Idempotent re-ingest, backed by `document_source_uq`: claim the
 				// source's single row (insert, or update in place under its row lock), then
 				// replace its chunks (cascading their embeddings). A concurrent ingest of the
 				// same source blocks on that row lock until this transaction commits, then

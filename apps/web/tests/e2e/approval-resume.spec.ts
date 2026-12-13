@@ -22,7 +22,7 @@ import {
 
 /**
  * Durable E2E for HITL suspend → (day-later) approval → resume → complete
- * (R3.5/R3.7/R3.8).
+ *
  *
  * SCOPE / FIDELITY (read before touching this file):
  *
@@ -33,8 +33,8 @@ import {
  * `apps/worker/src/start.ts` passes `requiresApprovalForKind:
  * requiresApprovalForSpecialist`, which reads the committed
  * `SPECIALIST_APPROVAL_POLICY` table in `@vaz/agents`, and every entry there
- * is `false` because no specialist performs an irreversible action (spec
- * 010). Approval is deliberately never read from the client-supplied plan:
+ * is `false` because no specialist performs an irreversible action.
+ * Approval is deliberately never read from the client-supplied plan:
  * constitution §7 forbids an approval flag on `workflowStepSchema`. A future
  * destructive specialist flips its table entry; this spec does not need to
  * change for that.
@@ -55,13 +55,13 @@ import {
  * `POST /api/jobs/:id/approve` approves it, actually round-trips through
  * suspend/resume end to end. That is what this spec adds.
  *
- * "Approved the next day" (R3.8) is proven via the ADR-3 injected clock
+ * "Approved the next day" is proven via the injected clock
  * (`deps.now`): the suspend itself is a plain unresolved Promise (faithful to
  * `step.waitForEvent`'s real suspend semantics — nothing time-based holds it
  * open), and the clock is advanced by 24h before the approval event arrives,
  * so the emitted `JobEvent` timestamps demonstrably span a full day.
  *
- * The worker-restart-crossing scenario (R3.7) is included below because the
+ * The worker-restart-crossing scenario is included below because the
  * harness makes it a small, non-redundant addition at the `DurableEngine`
  * layer (the unit test never calls `registerWorker`/`submitJob`).
  */
@@ -105,7 +105,7 @@ function countingDataProcessingSpecialist(calls: Map<string, number>) {
 	};
 }
 
-/** A clock (ADR-3 `Clock`) whose reading can be advanced deterministically, so
+/** A clock (`Clock`) whose reading can be advanced deterministically, so
  * "approved the next day" is proven without a real 24h sleep in CI. */
 function createControllableClock(initial: Date) {
 	let current = initial;
@@ -184,7 +184,7 @@ function createFakeDurableEngine() {
 	return engine;
 }
 
-test.describe("approval interrupt → day-later approval → resume completes (R3.5/R3.8)", () => {
+test.describe("approval interrupt → day-later approval → resume completes", () => {
 	test("a destructive step suspends for approval and resumes to completion after a simulated day", async () => {
 		const engine = createFakeDurableEngine();
 		const clock = createControllableClock(new Date("2026-07-09T09:00:00.000Z"));
@@ -212,7 +212,7 @@ test.describe("approval interrupt → day-later approval → resume completes (R
 		const jobPromise = submitJob(engine, request) as Promise<WorkflowStepResult[]>;
 
 		// The non-destructive step runs to completion; the destructive step
-		// suspends before its specialist ever runs (R3.4).
+		// suspends before its specialist ever runs.
 		await expect
 			.poll(() => events.some((e) => e.type === "step-start" && e.stepId === STEP_DESTRUCTIVE))
 			.toBe(true);
@@ -226,7 +226,7 @@ test.describe("approval interrupt → day-later approval → resume completes (R
 			(e) => e.type === "step-start" && e.stepId === STEP_DESTRUCTIVE,
 		)?.ts;
 
-		// R3.8: the approval arrives a simulated day later — nothing about the
+		// The approval arrives a simulated day later — nothing about the
 		// suspend depends on real elapsed time, only on when the approval event
 		// arrives (`step.waitForEvent`'s real semantics).
 		clock.advanceHours(24);
@@ -252,7 +252,7 @@ test.describe("approval interrupt → day-later approval → resume completes (R
 			new Date(suspendedAt as string).getTime();
 		expect(elapsedMs).toBeGreaterThanOrEqual(24 * 60 * 60 * 1000);
 
-		// The job-level completion (no stepId) closes out the event stream (R3.6).
+		// The job-level completion (no stepId) closes out the event stream.
 		const finalEvent = events.at(-1);
 		expect(finalEvent?.type).toBe("completion");
 		expect(finalEvent && "stepId" in finalEvent ? finalEvent.stepId : undefined).toBeUndefined();
@@ -298,7 +298,7 @@ test.describe("approval interrupt → day-later approval → resume completes (R
 	});
 });
 
-test.describe("approval interrupt survives a worker restart (R3.7)", () => {
+test.describe("approval interrupt survives a worker restart", () => {
 	test("a suspended job resumes and completes across a simulated worker restart without re-running completed steps", async () => {
 		const engine = createFakeDurableEngine();
 		const calls = new Map<string, number>();

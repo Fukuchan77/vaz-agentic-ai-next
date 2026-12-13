@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * LLM-as-judge grading contract (R4.5, Phase 4).
+ * LLM-as-judge grading contract (Phase 4).
  *
  * The tier3 judge (`@vaz/evals#judge.ts`) grades a run on two
  * INDEPENDENT axes rather than one blended score:
@@ -9,8 +9,8 @@ import { z } from "zod";
  *   - `behavior` — the process that produced it (right tools, right order, no
  *     unsafe/needless steps), mirroring the sandbox `eval-graders` pattern.
  *
- * Keeping them separate lets the evaluator-optimizer loop (R4.4/4.5) and the
- * nightly regression check (R4.6) tell "wrong answer" apart from "right answer,
+ * Keeping them separate lets the evaluator-optimizer loop and the
+ * nightly regression check tell "wrong answer" apart from "right answer,
  * bad process" — the latter is a real defect (wasted tool calls, skipped
  * safety checks) that a single combined score would hide.
  */
@@ -30,7 +30,7 @@ export const gradeAxisSchema = z.object({
 export type GradeAxis = z.infer<typeof gradeAxisSchema>;
 
 /**
- * The LLM-as-judge output contract (R4.5): `outcome` and `behavior`, each a
+ * The LLM-as-judge output contract: `outcome` and `behavior`, each a
  * {@link gradeAxisSchema}, scored independently of one another.
  */
 export const gradeReportSchema = z.object({

@@ -36,12 +36,12 @@ def _make_request(app: FastAPI) -> Request:
 
 
 def test_get_rag_workflow_reads_settings_and_model_from_app_state() -> None:
-    """Req 3.3: the workflow dependency must resolve settings and model from `app.state`.
+    """The workflow dependency must resolve settings and model from `app.state`.
 
     Not from process-global `get_settings()` or a model cache keyed on model
     name and base URL.
 
-    RED today (Req 13.5): `get_rag_workflow` calls `get_settings()` for
+    RED today: `get_rag_workflow` calls `get_settings()` for
     settings, so the distinguishable settings object below never reaches the
     workflow, and it builds a model via `_get_cached_model` (deleted later in
     this unit), so the distinguishable model below never reaches it either.
@@ -64,12 +64,12 @@ def test_get_rag_workflow_reads_settings_and_model_from_app_state() -> None:
 
 
 def test_get_rag_workflow_503s_when_settings_singleton_absent() -> None:
-    """Req 3.4: an absent `app.state.settings` must fail the request, never fall back.
+    """An absent `app.state.settings` must fail the request, never fall back.
 
     Fails in the flat envelope with `code="DEPENDENCY_NOT_INITIALIZED"`,
     never falling back to process-global settings.
 
-    RED today (Req 13.5): `get_rag_workflow` falls back to `get_settings()`
+    RED today: `get_rag_workflow` falls back to `get_settings()`
     and the request succeeds instead of failing - precisely the bug this
     unit removes.
     """
@@ -89,9 +89,9 @@ def test_get_rag_workflow_503s_when_settings_singleton_absent() -> None:
 
 
 def test_get_rag_workflow_503s_when_model_singleton_absent() -> None:
-    """Req 3.4, the `app.state.llm_model`-absent half of the same contract.
+    """, the `app.state.llm_model`-absent half of the same contract.
 
-    RED today (Req 13.5): `get_rag_workflow` never reads `app.state.llm_model`
+    RED today: `get_rag_workflow` never reads `app.state.llm_model`
     at all - it builds its own model via `_get_cached_model` - so the request
     succeeds instead of failing.
     """
@@ -113,7 +113,7 @@ def test_get_rag_workflow_503s_when_model_singleton_absent() -> None:
 def test_get_rag_workflow_returns_workflow_instance() -> None:
     """`get_rag_workflow` returns a `CorrectiveRAGWorkflow` instance.
 
-    Reworked (Req 3.3, 3.7) to build the real model via `build_model()` and
+    Reworked to build the real model via `build_model()` and
     inject it through `app.state` - the deleted `_get_cached_model` this
     test used to exercise indirectly (via a bare `Mock()` request, whose
     auto-vivifying attributes could never represent the dependency's actual
@@ -136,7 +136,7 @@ def test_get_rag_workflow_returns_workflow_instance() -> None:
 
 
 def test_get_rag_workflow_uses_app_state_vector_store() -> None:
-    """`get_rag_workflow` uses the vector store from `app.state` (Req 3.3)."""
+    """`get_rag_workflow` uses the vector store from `app.state`."""
     from app.agents.chat_agent import build_model
     from app.deps.workflow import get_rag_workflow
     from app.stores.vector_store import InMemoryVectorStore
@@ -154,7 +154,7 @@ def test_get_rag_workflow_uses_app_state_vector_store() -> None:
 
 
 def test_get_rag_workflow_uses_app_state_settings() -> None:
-    """`get_rag_workflow` passes `app.state.settings` through to the workflow (Req 3.3).
+    """`get_rag_workflow` passes `app.state.settings` through to the workflow.
 
     Not process-global `get_settings()`.
     """

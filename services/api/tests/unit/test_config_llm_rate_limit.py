@@ -1,4 +1,4 @@
-"""Unit tests for the llm_rate_limit setting (Req 11.3)."""
+"""Unit tests for the llm_rate_limit setting."""
 
 import pytest
 from pydantic import ValidationError

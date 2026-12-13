@@ -3,11 +3,11 @@ import type { GradeReport } from "@vaz/schemas/eval";
 import { MockLanguageModelV4 } from "ai/test";
 
 /**
- * Tier3 LLM-as-judge (R4.4/4.5): `gradeRun` grades a completed agent run
+ * Tier3 LLM-as-judge: `gradeRun` grades a completed agent run
  * against the `GradeReport` contract (`@vaz/schemas/eval`). These specs
  * exercise the grading wiring itself (prompt construction, schema
  * validation) with an injected `MockLanguageModelV4` — no network — the same
- * test seam `createChatAgent` uses (ADR-3/R1.6). The nightly harness (Task
+ * test seam `createChatAgent` uses. The nightly harness (Task
  * 17.4) is what actually points this at a real model.
  */
 
@@ -32,7 +32,7 @@ function modelReturning(text: string) {
 	});
 }
 
-describe("gradeRun (tier3 LLM-as-judge, R4.4/4.5)", () => {
+describe("gradeRun (tier3 LLM-as-judge)", () => {
 	test("returns a schema-valid GradeReport parsed from the model's output", async () => {
 		const model = modelReturning(JSON.stringify(validReport));
 
@@ -48,7 +48,7 @@ describe("gradeRun (tier3 LLM-as-judge, R4.4/4.5)", () => {
 		expect(report).toEqual(validReport);
 	});
 
-	test("keeps outcome and behavior independently scored (R4.5)", async () => {
+	test("keeps outcome and behavior independently scored", async () => {
 		const model = modelReturning(JSON.stringify(validReport));
 
 		const { report } = await gradeRun(

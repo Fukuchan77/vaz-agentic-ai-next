@@ -44,7 +44,7 @@ export interface paths {
          *     Performs live connectivity probes against every store or provider
          *     currently selected by configuration: the Redis session store (only when
          *     enabled), the active vector store backend, and the LLM provider
-         *     (Req 13.1). Probes run concurrently to minimize added latency.
+         *     Probes run concurrently to minimize added latency.
          *
          *     This endpoint is intended for Kubernetes readiness probes and load
          *     balancer health checks. No authentication is required - which is why the
@@ -61,7 +61,7 @@ export interface paths {
          *     Returns:
          *         JSONResponse: 200 with `{"status": "ready", "checks": {...}}` when
          *             every probe passes; 503 with `{"status": "not_ready", "checks":
-         *             {...}}` naming the failed dependency otherwise (Req 13.2).
+         *             {...}}` naming the failed dependency otherwise.
          */
         get: operations["readiness_check_health_ready_get"];
         put?: never;
@@ -88,18 +88,18 @@ export interface paths {
          *     Issues a server-side session_id bound to the caller when none is
          *     presented, or authorizes an existing one before loading history - a
          *     session_id bound to a different principal is rejected with 403
-         *     (Req 11.1/11.2). Runs the agent with the user's message under
-         *     `run_guarded` (Req 4.1: native `UsageLimits`; Req 4.4-4.6: tool
+         *     Runs the agent with the user's message under
+         *     `run_guarded` (: native `UsageLimits`;: tool
          *     allow-list/approval/budget checks), saves the updated history on a
          *     completed run, and returns the agent's response. The whole request is
-         *     bounded by `chat_request_timeout` (Req 4.2): a timeout aborts with a 504
+         *     bounded by `chat_request_timeout`: a timeout aborts with a 504
          *     rather than hanging indefinitely.
          *
          *     Args:
          *         chat_request: ChatRequest with message and optional session_id.
          *         request: FastAPI Request object for accessing app.state.
          *         deps: AgentDeps with session_store and other dependencies.
-         *         principal: Authenticated caller (validates X-API-Key header, Req 11.1/11.2).
+         *         principal: Authenticated caller (validates X-API-Key header).
          *
          *     Returns:
          *         ChatResponse with the agent's reply, session_id, tool call count,
@@ -135,14 +135,14 @@ export interface paths {
          *     only wires headers and the idle heartbeat. Unlike `/agent/chat`, this
          *     endpoint has no wire channel to mint and return a new session_id (the
          *     SSE contract carries no such field), so it only authorizes an existing
-         *     session_id (403 on cross-principal access, Req 11.2) and otherwise runs
+         *     session_id (403 on cross-principal access) and otherwise runs
          *     statelessly, exactly as before.
          *
          *     Args:
          *         chat_request: ChatRequest with message and optional session_id.
          *         request: FastAPI Request object for accessing app.state.
          *         deps: AgentDeps with session_store and other dependencies.
-         *         principal: Authenticated caller (validates X-API-Key header, Req 11.2).
+         *         principal: Authenticated caller (validates X-API-Key header).
          *
          *     Returns:
          *         StreamingResponse with text/event-stream media type.
@@ -210,7 +210,7 @@ export interface paths {
          *     3. Synthesizes a final answer from relevant context
          *
          *     RAG queries are session-less (Req 11's session ownership does not apply
-         *     here); only the stricter per-endpoint rate limit (Req 11.3) does.
+         *     here); only the stricter per-endpoint rate limit does.
          *
          *     Args:
          *         rag_request: RAGQueryRequest with query string and optional max_retries.
@@ -233,9 +233,9 @@ export interface components {
     schemas: {
         /**
          * AuditRecord
-         * @description A single refused, denied, or budget-blocked attempt (Req 4.7).
+         * @description A single refused, denied, or budget-blocked attempt.
          *
-         *     `tool_name` is empty for a native `UsageLimitExceeded` stop (Req 9.6):
+         *     `tool_name` is empty for a native `UsageLimitExceeded` stop:
          *     the request-count/tool-call-count/token-count check that raised fires
          *     before any specific tool call is attempted, so there is no tool name to
          *     record.
@@ -279,8 +279,8 @@ export interface components {
          *         message: User message to send to the agent (1-32000 chars).
          *         session_id: Server-issued session ID from a previous response, for
          *             conversation continuity. If omitted, the server mints a new one
-         *             (Req 11.1). Presenting a session_id bound to another principal
-         *             is rejected with 403 (Req 11.2).
+         *             Presenting a session_id bound to another principal
+         *             is rejected with 403.
          */
         ChatRequest: {
             /**
@@ -302,7 +302,7 @@ export interface components {
          *         reply: Agent's response to the user message.
          *         session_id: The server-issued session ID for this conversation - the
          *             minted id for a new conversation, or the same id echoed back
-         *             when continuing one (Req 11.1).
+         *             when continuing one.
          *         tool_calls_made: Number of tool calls executed during this conversation turn.
          */
         ChatResponse: {
@@ -313,7 +313,7 @@ export interface components {
             reply: string;
             /**
              * Session Id
-             * @description Server-issued session ID for this conversation (Req 11.1)
+             * @description Server-issued session ID for this conversation
              */
             session_id: string | null;
             /**
@@ -323,14 +323,14 @@ export interface components {
             tool_calls_made: number;
             /**
              * Stop Reason
-             * @description Why the guarded agent run stopped (Req 4.3)
+             * @description Why the guarded agent run stopped
              * @default completed
              * @enum {string}
              */
             stop_reason: "completed" | "max_iterations" | "budget_exceeded" | "denied" | "disallowed_tool";
             /**
              * Audit
-             * @description Refused, denied, or budget-blocked tool attempts recorded during this turn (Req 4.7)
+             * @description Refused, denied, or budget-blocked tool attempts recorded during this turn
              */
             audit?: components["schemas"]["AuditRecord"][];
         };

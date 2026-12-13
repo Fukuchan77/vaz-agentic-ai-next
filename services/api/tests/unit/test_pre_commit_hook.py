@@ -1,7 +1,7 @@
-"""Behavioral tests for this lane's leg of the hub pre-commit hook (spec `008`).
+"""Behavioral tests for this lane's leg of the hub pre-commit hook.
 
 `scripts/hooks/pre-commit.sh` restores what this lane's `.pre-commit-config.yaml`
-enforced before spec `006` imported it into the hub (Req 12.1, Req 15): the
+enforced before this lane was imported into the hub: the
 `real-tool-conventions-guard` and the `pip-audit` leg. gitleaks and the model-id
 guard are not repeated here because the hub's own pre-commit runs both for every
 commit. Each test builds a throwaway git repo shaped like the hub (paths under
@@ -63,7 +63,7 @@ def _run_hook(repo: Path, call_log: Path, tmp_path: Path) -> subprocess.Complete
 def test_skips_when_nothing_under_services_api_is_staged(
     hub: Path, call_log: Path, tmp_path: Path
 ) -> None:
-    """A TS-only commit must not need a Python toolchain (NFR-1)."""
+    """A TS-only commit must not need a Python toolchain."""
     _stage(hub, "apps/web/page.tsx", "export {}\n")
 
     result = _run_hook(hub, call_log, tmp_path)
@@ -88,7 +88,7 @@ def test_lints_but_does_not_audit_a_code_only_change(
 
 @pytest.mark.parametrize("rel", ["services/api/pyproject.toml", "services/api/uv.lock"])
 def test_audits_a_dependency_change(hub: Path, call_log: Path, tmp_path: Path, rel: str) -> None:
-    """A staged pyproject.toml / uv.lock runs pip-audit (Req 12.1)."""
+    """A staged pyproject.toml / uv.lock runs pip-audit."""
     _stage(hub, rel, "# changed\n")
 
     result = _run_hook(hub, call_log, tmp_path)
@@ -98,7 +98,7 @@ def test_audits_a_dependency_change(hub: Path, call_log: Path, tmp_path: Path, r
 
 
 def test_blocks_a_real_agent_tool(hub: Path, call_log: Path, tmp_path: Path) -> None:
-    """Req 15: a non-mock `@agent.tool` under app/agents/ fails the commit."""
+    """A non-mock `@agent.tool` under app/agents/ fails the commit."""
     _stage(hub, "services/api/app/agents/search.py", "@agent.tool\ndef search(): ...\n")
 
     result = _run_hook(hub, call_log, tmp_path)

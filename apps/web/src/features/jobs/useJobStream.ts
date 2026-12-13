@@ -16,7 +16,7 @@ export interface UseJobStreamResult {
 /**
  * `useJobStream(jobId)` — client hook consuming `GET /api/jobs/:id/stream`
  * and accumulating the typed `JobEvent` discriminated union
- * (R3.6).
+ *
  *
  * Reuses the AI SDK's `parseJsonEventStream` (`ai` → `@ai-sdk/provider-utils`,
  * already a project dependency) to parse the `data: <json>\n\n` SSE frames

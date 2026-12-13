@@ -1,4 +1,4 @@
--- Req 6.6 / 7.1 / 7.5: add approval_state enum and job_step table.
+-- Add approval_state enum and job_step table.
 -- Backs per-step approval tracking and observed usage accumulation.
 -- Foreign key cascades on job deletion. No extra index added since composite PK
 -- (job_id, step_id) backs both sum(total_tokens) and conditional state updates.

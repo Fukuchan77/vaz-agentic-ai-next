@@ -1,16 +1,16 @@
-"""`POST /eval/faithfulness` and `POST /eval/relevancy` (Req 2.2).
+"""`POST /eval/faithfulness` and `POST /eval/relevancy`.
 
 Both routes share the same `EvalRequest`/`EvalResponse` boundary
 (`app.schemas`) and judge resolution: `get_judge_llm` builds a
-`PydanticAIJudgeLLM` from the current `Settings` (Req 2.6) as a FastAPI
-dependency, so route tests (Task 5.5) can substitute a deterministic fake via
+`PydanticAIJudgeLLM` from the current `Settings` as a FastAPI
+dependency, so route tests can substitute a deterministic fake via
 `app.dependency_overrides[get_judge_llm]` instead of ever resolving a real
-provider (Req 2.4, network-zero).
+provider (network-zero).
 
 Faithfulness checks whether `answer` is grounded in `contexts` alone
 (`query` is not part of that judgment); relevancy checks whether `answer`
 (given `contexts`) actually addresses `question`, so it is passed as
-`query` (plan.md's `/eval/*` interface table).
+`query`.
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ router = APIRouter(prefix="/eval", tags=["eval"], dependencies=[Depends(verify_s
 
 
 def get_judge_llm() -> PydanticAIJudgeLLM:
-    """Resolve the judge LLM for the current request (Req 2.6).
+    """Resolve the judge LLM for the current request.
 
     Overridable via `app.dependency_overrides[get_judge_llm]` in tests.
     """

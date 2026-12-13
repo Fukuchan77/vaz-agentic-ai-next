@@ -114,7 +114,7 @@ jobs:
   # hid 365 findings for months (services/api/AGENTS.md records it). A separate job
   # cannot be masked that way.
   #
-  # This closes spec 006 Task 6's known gap: `services/api` was imported with its
+  # This closes a known gap: `services/api` was imported with its
   # gitleaks wiring left behind, so until 2026-09-22 this repo had no secret scanning
   # anywhere — not in CI, not in .githooks/pre-commit (which runs
   # biome/tsc/vitest/audit/model-ids only).

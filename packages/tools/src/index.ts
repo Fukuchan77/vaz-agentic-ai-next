@@ -1,5 +1,5 @@
 /**
- * `@vaz/tools` public surface (R1.4): the aggregation point for capability
+ * `@vaz/tools` public surface: the aggregation point for capability
  * factories. Each capability bundles one or more `tool(...)` definitions whose
  * `execute` reads runtime concerns from an injected `AgentDeps` closure.
  * Consumers (e.g. `@vaz/agents#createChatAgent`) import capabilities from here

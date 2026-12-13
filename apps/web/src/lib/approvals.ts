@@ -4,10 +4,10 @@ import type { ApprovalDecision, ApprovalRequest } from "@vaz/schemas/workflows";
 import type { JobStepStore } from "@vaz/worker/src/stores";
 
 /**
- * Approval decision logic for `POST /api/jobs/:id/approve` (Task 9, C-8).
+ * Approval decision logic for `POST /api/jobs/:id/approve` (C-8).
  *
  * Six pure-function utilities that implement the defence-in-depth properties
- * required by spec §7.3:
+ * required for the approval route:
  *
  *   D2 — consume-once + existence concealment (`claimApprovalTargets`)
  *   D3 — cross-boundary usage budget (`resolveJobTokenBudget`, `claimApprovalTargets`)
@@ -19,14 +19,14 @@ import type { JobStepStore } from "@vaz/worker/src/stores";
  * - no `new Date()` calls (clock injected via `now`)
  * - no direct DB access (Drizzle port injected via `store`)
  *
- * The route in `apps/web/src/app/api/jobs/[id]/approve/route.ts` (Task 10)
+ * The route in `apps/web/src/app/api/jobs/[id]/approve/route.ts`
  * wires these together with the request lifecycle.
  *
- * ADR-3: deps-closure pattern. All external concerns are injected so every
+ * Deps-closure pattern. All external concerns are injected so every
  * unit here is testable without network, DB, or clock mocking.
  *
- * R4.7 privacy: `maskedArgKeys` ensures args values never enter logger output.
- * R8.5: the existing tool-execution audit path (`@vaz/agents`'s audit-hook) is
+ * privacy: `maskedArgKeys` ensures args values never enter logger output.
+ * The existing tool-execution audit path (`@vaz/agents`'s audit-hook) is
  * unchanged; fail-soft applies ONLY to the approval-decision boundary here.
  */
 
@@ -37,7 +37,7 @@ import type { JobStepStore } from "@vaz/worker/src/stores";
 /**
  * Internal normalised form shared between all pure helpers.
  * `submittedAs` preserves the original request shape for response routing
- * (single → 404/202, set → 409/202 — Task 10 produces the HTTP responses).
+ * (single → 404/202, set → 409/202 produces the HTTP responses).
  */
 export interface NormalizedApprovalRequest {
 	decisions: ApprovalDecision[];
@@ -47,7 +47,7 @@ export interface NormalizedApprovalRequest {
 /**
  * Discriminated union from `claimApprovalTargets`.
  *
- * Existence concealment (D2, R6.2, R6.4): the three unclaimable sub-cases
+ * Existence concealment (D2): the three unclaimable sub-cases
  * (unknown / in-flight / consumed) are intentionally collapsed into a
  * single `not-claimable` variant. The caller MUST NOT distinguish them —
  * mapping them to different HTTP responses would reveal job state to callers
@@ -86,7 +86,7 @@ export function normalizeApprovalRequest(body: ApprovalRequest): NormalizedAppro
 /* -------------------------------------------------------------------------- */
 
 /**
- * Detect a duplicate `toolCallId` within a decision set (R9.3, D5).
+ * Detect a duplicate `toolCallId` within a decision set (D5).
  *
  * Called before any DB access so a malformed set is rejected cheaply,
  * without consuming any pending rows in the DB.
@@ -107,11 +107,11 @@ export function findDuplicateTarget(decisions: ApprovalDecision[]): string | nul
 /* -------------------------------------------------------------------------- */
 
 /**
- * Return the **key names** of an `args` object, never the values (R4.7 / D4).
+ * Return the **key names** of an `args` object, never the values (D4).
  *
  * Used in `recordApprovalDecisions` to produce audit records that contain
  * which fields were edited, but not what they were edited to.  This satisfies
- * R8.1 (key names only) and prevents the privacy contract (R4.7) from being
+ * (key names only) and prevents the privacy contract from being
  * violated by audit log entries.
  */
 export function maskedArgKeys(args: unknown): string[] {
@@ -128,7 +128,7 @@ export function maskedArgKeys(args: unknown): string[] {
 /**
  * Read `JOB_TOKEN_BUDGET` from `env`, returning the parsed positive integer
  * (default 200 000 when unset).  Delegates to `parseAiEnv` so the coerce /
- * positive-int / default logic lives in one place (R7.4, C-10).
+ * positive-int / default logic lives in one place (C-10).
  *
  * Throws when the env value is invalid (zero, negative, non-numeric).
  */
@@ -158,17 +158,17 @@ export interface ClaimApprovalTargetsOptions {
  *
  * A single `store.claimPending` call, given the requested `stepIds`
  * (`decisions.map(d => d.toolCallId)`), performs all three of:
- *   1. the cumulative-token read (budget gate — D3, R7.1–R7.3),
+ *   1. the cumulative-token read (budget gate — D3),
  *   2. the conditional, all-or-nothing UPDATE from `pending` → `consumed`
  *      across the whole requested set (consume-once + pending-set atomicity
- *      — D2/D5, R6.1/9.2/9.6), and
+ *      — D2/D5), and
  *   3. the mismatch check ("did every requested stepId match a pending row").
  *
  * Decision tree:
  *   - `rowCount !== decisions.length` → `not-claimable` (existence concealed
- *     — R6.2/6.4; covers "zero pending" AND "some but not all pending" alike,
+ * Covers "zero pending" AND "some but not all pending" alike,
  *     so a caller can never learn *which* target in a mixed set was invalid).
- *   - `totalTokens >= budget` → `budget-exceeded`; rows remain consumed (R7.3).
+ *   - `totalTokens >= budget` → `budget-exceeded`; rows remain consumed.
  *   - Otherwise → `claimed`.
  *
  * IMPORTANT: the rows are ALWAYS consumed when the full set matched, even
@@ -195,8 +195,8 @@ export async function claimApprovalTargets(
 
 	if (totalTokens >= budget) {
 		// Rows already consumed (committed inside claimPending's transaction).
-		// Do NOT reverse the consume — the spec requires the rows stay consumed
-		// so a retry cannot bypass the budget gate (R7.3, D3).
+		// Do NOT reverse the consume — the rows must stay consumed
+		// so a retry cannot bypass the budget gate (D3).
 		return { kind: "budget-exceeded" };
 	}
 
@@ -218,19 +218,19 @@ export interface RecordApprovalDecisionsOptions {
 }
 
 /**
- * Single fail-soft audit firing point for the approval path (D4, R8.1–R8.6).
+ * Single fail-soft audit firing point for the approval path (D4).
  *
  * Records one `AuditEntry` per decision with:
  *   - `tool: "approval:decision"`
- *   - `args: { stepId, decision, editedArgKeys }` — key names only, never values (R8.1)
- *   - `userId: callerId` and `jobId` for traceability (R8.6)
+ *   - `args: { stepId, decision, editedArgKeys }` — key names only, never values
+ *   - `userId: callerId` and `jobId` for traceability
  *
- * Fail-soft behaviour (R8.3): if the audit sink throws, the error is
+ * Fail-soft behaviour: if the audit sink throws, the error is
  * swallowed after logging correlation fields only (jobId / stepId /
- * error.message — never raw args values, R8.4).  The caller proceeds as if
+ * error.message — never raw args values).  The caller proceeds as if
  * the audit succeeded.
  *
- * R8.5 reminder: the existing tool-execution audit path (fired from
+ * reminder: the existing tool-execution audit path (fired from
  * `@vaz/agents`'s audit-hook at `packages/agents/src/audit-hook.ts`) is
  * UNCHANGED and remains fail-loud.  Fail-soft applies only to this boundary.
  *
@@ -256,7 +256,7 @@ export async function recordApprovalDecisions(
 				ts: now(),
 			});
 		} catch (error) {
-			// Fail-soft: log correlation only (never raw args values — R4.7/R8.4),
+			// Fail-soft: log correlation only (never raw args values),
 			// then continue so the approval resume is not blocked by an audit failure.
 			logger.error("Failed to record approval decision to audit log", {
 				jobId,

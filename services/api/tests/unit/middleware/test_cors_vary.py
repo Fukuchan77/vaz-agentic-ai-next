@@ -1,6 +1,6 @@
 """Unit tests for Vary header preservation in CORSMiddleware.
 
-Covers Requirement 11.7: when a response already carries a Vary header
+Covers: when a response already carries a Vary header
 (set by an upstream handler), the CORS middleware must append "Origin" to
 the existing value rather than replacing it, and must not duplicate
 "Origin" when it is already present.

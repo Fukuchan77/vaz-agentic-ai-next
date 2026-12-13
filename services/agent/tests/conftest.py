@@ -1,8 +1,8 @@
-"""Shared pytest fixtures for `services/agent` tests (Req 2.4).
+"""Shared pytest fixtures for `services/agent` tests.
 
 `async_client` wires an `httpx.AsyncClient` to `app.main.app` via
 `httpx.ASGITransport`: requests are dispatched in-process through the ASGI
-app itself, so `/eval/*` route tests (Task 5.5) exercise the real FastAPI
+app itself, so `/eval/*` route tests exercise the real FastAPI
 routing/validation stack without ever opening a socket (network-zero).
 
 `judge_llm_factory`/`deterministic_judge_llm` build a `PydanticAIJudgeLLM`
@@ -35,7 +35,7 @@ TEST_SERVICE_KEY = "test-agent-service-key-0123456789"
 
 @pytest.fixture(autouse=True)
 def _agent_service_key(monkeypatch: pytest.MonkeyPatch) -> None:  # pyright: ignore[reportUnusedFunction]
-    """Configure the shared secret `/eval/*` and `/parse` require (spec 016 R10)."""
+    """Configure the shared secret `/eval/*` and `/parse` require."""
     monkeypatch.setenv("AGENT_SERVICE_KEY", TEST_SERVICE_KEY)
 
 

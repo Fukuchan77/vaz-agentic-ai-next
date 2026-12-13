@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 from app.middleware.rate_limit import add_rate_limiting
 
 
-# The configured window's duration (Req 1.11): once `Limiter._inject_headers`
+# The configured window's duration: once `Limiter._inject_headers`
 # actually runs, `Retry-After` is derived from the real window rather than
 # hardcoded, and its delay-seconds computation can land on the window's
 # duration or one second above it (an off-by-one from the reset-time ->

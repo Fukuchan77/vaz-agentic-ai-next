@@ -1,4 +1,4 @@
-"""Unit tests for the `judge_model` Settings field (Req 6.4: independent eval judge).
+"""Unit tests for the `judge_model` Settings field (: independent eval judge).
 
 Format validation only - `_build_judge_model()`'s runtime behavior (fallback
 to `llm_model`, cross-provider base_url handling, cloud-provider API key

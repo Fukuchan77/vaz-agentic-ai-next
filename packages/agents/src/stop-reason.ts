@@ -12,7 +12,7 @@ export interface DeriveStopReasonInput {
 
 /**
  * Out-of-hook pure derivation of the closed `RunStopReason` vocabulary
- * (ADR-A, Req 1.4): AI SDK v7's `stopWhen` array can't distinguish "hit the
+ * AI SDK v7's `stopWhen` array can't distinguish "hit the
  * step cap" from "hit the token budget" via `finishReason` alone, so this
  * reconstructs it from the same signals `onEnd` already has. Priority order
  * `error` → `budget-exceeded` → `step-cap` → `natural` — see

@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 /**
- * R6.4/R6.5 guard (spec `006-repo-consolidation`, ADR-0003): `scripts/forbid-model-ids.sh`
+ * Guard (ADR-0003): `scripts/forbid-model-ids.sh`
  * was refined from a bare vendor-substring match to an assignment-form-only match
  * (`[:=]\s*"..."`) specifically so bringing in `services/api` — whose docstrings
  * legitimately write `(e.g., "openai:gpt-4o")` to explain the "provider:model" →
@@ -46,7 +46,7 @@ function copyScriptInto(dir: string): string {
 	return scriptCopy;
 }
 
-describe("scripts/forbid-model-ids.sh precision (R6.4/R6.5)", () => {
+describe("scripts/forbid-model-ids.sh precision", () => {
 	test("the deployed gate is green against the real repo right now", () => {
 		// Documents the expectation this refinement exists to satisfy: with
 		// services/api present, the gate must be green without needing new

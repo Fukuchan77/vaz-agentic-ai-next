@@ -1,4 +1,4 @@
-"""Print services/api's HTTP boundary as JSON for the hub's TS codegen (spec 008 R3).
+"""Print services/api's HTTP boundary as JSON for the hub's TS codegen.
 
 Usage (from services/api, with a valid Settings environment — see the hub's
 `openapi:gen` task, which supplies throwaway values):

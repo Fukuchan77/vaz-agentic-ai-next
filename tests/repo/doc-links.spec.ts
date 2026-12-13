@@ -39,8 +39,8 @@ const SKIP_DIRS = new Set([
 
 /**
  * Subtrees imported verbatim from another repository and still owned upstream,
- * whose Markdown it is not this repo's job to keep correct. Empty since spec 008:
- * `services/api` (imported via `git subtree add --squash` in spec 006 Task 6) is
+ * whose Markdown it is not this repo's job to keep correct. Empty since the hub consolidation:
+ * `services/api` (imported via `git subtree add --squash`) is
  * now this repo's own source of truth (`docs/adr/0007-fastapi-single-source-of-truth.md`),
  * so its docs are checked like any other, and the upstream-era broken links it
  * carried were repointed. Add an entry only for a future import that is genuinely

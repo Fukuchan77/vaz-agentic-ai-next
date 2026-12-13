@@ -1,5 +1,5 @@
 /**
- * Fail-soft contract for `initTelemetry` (NFR-4 / R4.3).
+ * Fail-soft contract for `initTelemetry`.
  *
  * `ai#registerTelemetry` and `@ai-sdk/otel#OpenTelemetry` are mocked so we can
  * (a) assert one-shot registration + single Langfuse warning, and (b) force a
@@ -101,7 +101,7 @@ test("registration failure is fail-soft (no throw) and retryable", async () => {
 	warn.mockRestore();
 });
 
-test("registers the OpenTelemetry integration with an enrichSpan callback (R4.2)", async () => {
+test("registers the OpenTelemetry integration with an enrichSpan callback", async () => {
 	const { initTelemetry } = await import("@vaz/config/telemetry");
 
 	initTelemetry({});
@@ -111,7 +111,7 @@ test("registers the OpenTelemetry integration with an enrichSpan callback (R4.2)
 	expect(options?.enrichSpan).toBeInstanceOf(Function);
 });
 
-test("buildTelemetryAttributes lifts jobId/userId/agentName onto span attributes (R4.2)", async () => {
+test("buildTelemetryAttributes lifts jobId/userId/agentName onto span attributes", async () => {
 	const { buildTelemetryAttributes } = await import("@vaz/config/telemetry");
 
 	expect(
@@ -123,7 +123,7 @@ test("buildTelemetryAttributes lifts jobId/userId/agentName onto span attributes
 	});
 });
 
-test("buildTelemetryAttributes omits null/undefined/missing fields instead of stringifying them (R4.2)", async () => {
+test("buildTelemetryAttributes omits null/undefined/missing fields instead of stringifying them", async () => {
 	const { buildTelemetryAttributes } = await import("@vaz/config/telemetry");
 
 	// Sync chat path: no durable jobId, pre-auth userId.
@@ -131,7 +131,7 @@ test("buildTelemetryAttributes omits null/undefined/missing fields instead of st
 	expect(buildTelemetryAttributes(undefined)).toEqual({});
 });
 
-test("enrichSpan registered on OpenTelemetry delegates to buildTelemetryAttributes (R4.2)", async () => {
+test("enrichSpan registered on OpenTelemetry delegates to buildTelemetryAttributes", async () => {
 	const { initTelemetry, buildTelemetryAttributes } = await import("@vaz/config/telemetry");
 
 	initTelemetry({});

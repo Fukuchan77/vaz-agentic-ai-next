@@ -10,7 +10,7 @@ vi.mock("@/lib/auth", () => ({
 	}),
 }));
 
-/** Spec 016 R1-R3: the gate order is session -> rate limit -> bounded body. */
+/** The gate order is session -> rate limit -> bounded body. */
 
 const post = (body: BodyInit, headers: Record<string, string> = {}) =>
 	new Request("http://localhost/x", { method: "POST", body, headers });

@@ -22,7 +22,7 @@ import pytest
 from tests.support.docker import probe_docker_daemon
 
 
-# Probe daemon reachability, not just CLI presence on PATH (Req 13.8, 13.9):
+# Probe daemon reachability, not just CLI presence on PATH:
 # a machine with the CLI installed but no running daemon (e.g. Docker
 # Desktop/Rancher Desktop present but not started) must skip cleanly rather
 # than a real `docker build` call erroring out.
@@ -288,7 +288,7 @@ def test_forwarded_allow_ips_default_configured(running_container: str) -> None:
     uses to decide whether to rewrite `scope["scheme"]` from `X-Forwarded-Proto`).
     Leaving it unset falls back to uvicorn's own implicit "127.0.0.1" default,
     which silently never matches a real reverse proxy - Strict-Transport-Security
-    (Req 11.4) would then never be emitted in a TLS-terminating deployment. The
+    would then never be emitted in a TLS-terminating deployment. The
     Dockerfile makes that default explicit so it is documented and overridable
     via `docker run -e FORWARDED_ALLOW_IPS=...` rather than implicit.
 

@@ -117,7 +117,7 @@ class CorrectiveRAGWorkflow(ResultCacheMixin, LLMCallMixin, Workflow):  # ty: ig
         # instead of recreating them on every LLM call (which happens in retry loops)
         # This reduces overhead from max_retries x 2 instances to just 2 instances total
         #
-        # Req 11.1/11.2: an unsupplied model must resolve through build_model(),
+        # An unsupplied model must resolve through build_model(),
         # the same builder the chat path uses, so LiteLLM provider routing and
         # Ollama base-URL handling stay identical. Passing llm_settings.llm_model
         # (a raw "provider:model" string) straight to Agent() would bypass both,
@@ -132,7 +132,7 @@ class CorrectiveRAGWorkflow(ResultCacheMixin, LLMCallMixin, Workflow):  # ty: ig
             "max_tokens": llm_settings.llm_max_output_tokens,
             "temperature": llm_settings.llm_temperature,
         }
-        # Req 10.1/10.3: the sufficiency decision is a validated model, not
+        # The sufficiency decision is a validated model, not
         # prose, with its own output-retry budget (distinct from
         # `_run_agent_with_retry`'s transient-retry loop - see the nested
         # retry budgets note in `rag_llm.py`).

@@ -42,7 +42,7 @@ _UNIT_TESTS_ROOT = Path(__file__).resolve().parent / "unit"
 
 
 class LiveTestCountGuard:
-    """Counts tests that actually executed (phase `call`) this session (Req 14.3)."""
+    """Counts tests that actually executed (phase `call`) this session."""
 
     def __init__(self) -> None:
         """Initialize the guard with a zero call count."""
@@ -67,7 +67,7 @@ _live_test_count_guard = LiveTestCountGuard()
 
 
 def pytest_runtest_logreport(report: pytest.TestReport) -> None:
-    """Feed every test report's phase into the anti-false-green guard (Req 14.3)."""
+    """Feed every test report's phase into the anti-false-green guard."""
     _live_test_count_guard.record(report.when)
 
 
@@ -91,7 +91,7 @@ def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:
 
 @pytest.fixture(autouse=True)
 def _hermetic_unit_network(request: pytest.FixtureRequest) -> Iterator[None]:
-    """Block real network egress for tests under `tests/unit/` (Req 9.1-9.3).
+    """Block real network egress for tests under `tests/unit/`.
 
     Scoped to the unit tier only via the test file's own path: integration,
     e2e, benchmark, and local tests intentionally exercise real stores/
@@ -229,8 +229,8 @@ def simple_llm_function(messages: list, agent_info: AgentInfo) -> ModelResponse:
     """Simple LLM function for testing that returns predictable responses.
 
     Discriminates on `agent_info.output_tools` - whether the agent asked for
-    structured output - rather than on prompt text (Req 10.8, 15.4): prompt
-    sniffing is exactly what Req 10.2 deletes from production code, so this
+    structured output - rather than on prompt text: prompt
+    sniffing is exactly what deletes from production code, so this
     fixture must not reintroduce it. The RAG relevance evaluator is the only
     structured-output caller here; a terminal tool-call part answers it
     directly, with no dependence on prompt wording.
@@ -339,11 +339,11 @@ def test_model() -> FunctionModel:
 
     `simple_llm_function`/`simple_llm_stream_function` return plain text, not
     JSON matching `ChatOutput` - an explicit `supports_json_schema_output=False`
-    profile keeps this fixture on the plain-output path (Req 10.3) regardless
+    profile keeps this fixture on the plain-output path regardless
     of `FunctionModel`'s own default profile (which reports `True`). The RAG
     relevance evaluator is a separate, tool-based structured-output agent;
     `simple_llm_function` answers it with a terminal tool-call part instead
-    (Req 10.8), unaffected by this profile setting.
+    Unaffected by this profile setting.
 
     Returns:
         FunctionModel configured with simple_llm_function and stream support.
@@ -384,8 +384,8 @@ async def client(test_model: FunctionModel) -> AsyncIterator[AsyncClient]:
 
     Builds an isolated app via `create_app(settings=..., model=test_model)` so the
     chat agent is wired directly with the `FunctionModel`. `app/lifespan.py`
-    publishes that same model on `app.state.llm_model` (Req 3.1), and
-    `get_rag_workflow` now reads it from there (Req 3.3) - no dependency
+    publishes that same model on `app.state.llm_model`, and
+    `get_rag_workflow` now reads it from there - no dependency
     override is needed for RAG to see the injected model either.
 
     Args:

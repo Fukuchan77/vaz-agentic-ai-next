@@ -2,7 +2,7 @@ import type { LanguageModelUsage } from "ai";
 import { deriveStopReason } from "../src/stop-reason";
 
 /**
- * `deriveStopReason` (ADR-A, Req 1.4/1.6): out-of-hook pure derivation of the
+ * `deriveStopReason`: out-of-hook pure derivation of the
  * closed run-termination vocabulary from `onEnd`'s `{finishReason, totalUsage,
  * steps}` plus the run's `budget`/`maxSteps`. Fixes the priority order
  * `error` → `budget-exceeded` → `step-cap` → `natural`, and that native

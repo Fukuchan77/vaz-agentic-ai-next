@@ -4,7 +4,7 @@ import {
 	createRedisRateLimitStore,
 } from "@/lib/rate-limit";
 
-/** Spec 016 R2: fixed-window counters, and a Redis outage must not open the limit. */
+/** Fixed-window counters, and a Redis outage must not open the limit. */
 
 describe("createMemoryRateLimitStore", () => {
 	test("counts within a window and restarts it after the window passes", async () => {

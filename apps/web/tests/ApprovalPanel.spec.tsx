@@ -4,7 +4,7 @@ import type { JobEvent } from "@vaz/schemas/workflows";
 import { ApprovalPanel } from "@/features/jobs/ApprovalPanel";
 
 /**
- * Unit coverage for `ApprovalPanel` (R3.4): the HITL approve / reject /
+ * Unit coverage for `ApprovalPanel`: the HITL approve / reject /
  * edit-args UI. `useJobStream` is mocked so this exercises only the panel's
  * own event→UI derivation and its POST to `/api/jobs/:id/approve` — no real
  * SSE stream, no real Route Handler, no network.

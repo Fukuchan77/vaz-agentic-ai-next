@@ -1,4 +1,4 @@
-"""Unit tests for Content-Security-Policy path scoping (Req 11.5, 11.6, 11.8).
+"""Unit tests for Content-Security-Policy path scoping.
 
 Documentation routes need `'unsafe-inline'` and the Swagger/ReDoc CDN hosts;
 every other path -- including the schema document and all `/v1/*` API
@@ -63,7 +63,7 @@ def test_paths_resembling_documentation_stay_strict(client: TestClient, path: st
 
     Guards `_is_documentation_path`'s exact-set check against regressing into a
     prefix or substring match, which would leak the relaxed policy to routes
-    that only happen to start with "/docs" or "/redoc" (Req 11.6/11.8).
+    that only happen to start with "/docs" or "/redoc".
     """
     response = client.get(path)
 
@@ -73,7 +73,7 @@ def test_paths_resembling_documentation_stay_strict(client: TestClient, path: st
 
 
 def test_docs_and_api_csp_both_terminate_every_directive(client: TestClient) -> None:
-    """Both the relaxed and strict policies contain no trailing/duplicated whitespace (Req 11.5)."""
+    """Both the relaxed and strict policies contain no trailing/duplicated whitespace."""
     relaxed_csp = client.get("/docs").headers["Content-Security-Policy"]
     strict_csp = client.get("/openapi.json").headers["Content-Security-Policy"]
 

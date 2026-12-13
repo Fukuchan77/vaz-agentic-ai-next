@@ -27,7 +27,7 @@ class TestRAGWorkflowError:
         assert str(error) == "Test error"
 
     def test_base_error_is_not_transient_and_is_permanent_by_default(self) -> None:
-        """The base class answers both properties from its own default (Req 7.1)."""
+        """The base class answers both properties from its own default."""
         error = RAGWorkflowError("Test error")
         assert error.is_transient is False
         assert error.is_permanent is True
@@ -38,17 +38,17 @@ class TestRAGWorkflowError:
         assert RAGWorkflowError.is_error_transient(transient) is True
 
     def test_is_error_transient_detects_leaked_httpx_timeout_exception(self) -> None:
-        """An unwrapped httpx.TimeoutException is transient defence-in-depth (Req 7.1)."""
+        """An unwrapped httpx.TimeoutException is transient defence-in-depth."""
         timeout = httpx.TimeoutException("Operation timed out")
         assert RAGWorkflowError.is_error_transient(timeout) is True
 
     def test_is_error_transient_detects_leaked_httpx_network_error(self) -> None:
-        """An unwrapped httpx.NetworkError is transient defence-in-depth (Req 7.1)."""
+        """An unwrapped httpx.NetworkError is transient defence-in-depth."""
         connection = httpx.ConnectError("Connection failed")
         assert RAGWorkflowError.is_error_transient(connection) is True
 
     def test_is_error_transient_ignores_builtin_timeout_and_connection_errors(self) -> None:
-        """Builtin TimeoutError/ConnectionError carry no structured signal (Req 7.1)."""
+        """Builtin TimeoutError/ConnectionError carry no structured signal."""
         assert RAGWorkflowError.is_error_transient(TimeoutError("Operation timed out")) is False
         assert RAGWorkflowError.is_error_transient(ConnectionError("Connection failed")) is False
 

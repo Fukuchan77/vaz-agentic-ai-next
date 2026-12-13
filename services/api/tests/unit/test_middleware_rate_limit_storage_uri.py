@@ -1,4 +1,4 @@
-"""Unit tests for rate limiter storage_uri wiring and graceful fallback (Req 11.4)."""
+"""Unit tests for rate limiter storage_uri wiring and graceful fallback."""
 
 import pytest
 from fastapi import FastAPI
@@ -69,7 +69,7 @@ class _FlakyStorage(MemoryStorage):
 
 
 async def test_limiter_degrades_then_retries_primary_after_cooldown() -> None:
-    """A failing primary moves counting to memory until the cooldown elapses (Req 11.4).
+    """A failing primary moves counting to memory until the cooldown elapses.
 
     Within the cooldown the primary is not touched at all (no per-request
     reconnect storm); after it, the next hit goes back to the primary.

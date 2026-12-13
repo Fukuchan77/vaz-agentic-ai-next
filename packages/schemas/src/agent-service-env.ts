@@ -4,7 +4,7 @@ import { z } from "zod";
 /**
  * `AGENT_SERVICE_KEY` — the shared secret TS callers of `services/agent`
  * (`@vaz/rag`'s `--via-parser` ingest, `@vaz/evals`' tier2) send as `X-API-Key`
- * (spec 016 R10). The sidecar rejects `/eval/*` and `/parse` without it, and
+ * The sidecar rejects `/eval/*` and `/parse` without it, and
  * rejects everything when it has no key configured itself.
  *
  * Optional here so a caller can still be constructed without it (the sidecar's
