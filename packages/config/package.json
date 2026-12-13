@@ -11,11 +11,11 @@
 		"typecheck": "echo '[@vaz/config] source-only package: type-checked transitively by consumers (@vaz/agents + apps/web); no standalone tsc (no per-package tsconfig per plan)'"
 	},
 	"dependencies": {
-		"@ai-sdk/anthropic": "^4.0.115",
-		"@ai-sdk/openai": "^4.0.130",
-		"@ai-sdk/openai-compatible": "^3.0.100",
-		"@ai-sdk/otel": "^1.0.194",
+		"@ai-sdk/anthropic": "^4.0.120",
+		"@ai-sdk/openai": "^4.0.134",
+		"@ai-sdk/openai-compatible": "^3.0.105",
+		"@ai-sdk/otel": "^1.0.196",
 		"@vaz/schemas": "workspace:*",
-		"ai": "^7.1.4"
+		"ai": "^7.1.5"
 	}
 }

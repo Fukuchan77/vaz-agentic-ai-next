@@ -9,7 +9,7 @@ pnpm = "12.29.0"
 # (GHSA-hq85-5cpj-mr62 / PYSEC-2026-4321, fixed in 0.13.4). The 0.12 line never got
 # the fix, so the minor had to move; both lane gates were re-run on 0.13.8 and the
 # committed uv.lock files resolve unchanged (`uv lock --check`).
-uv = "0.13.13"
+uv = "0.13.14"
 # Secret scanner (secret-scan tasks, .githooks/pre-commit, security-daily.yml).
 # Provisioned here rather than assumed on PATH for the same reason node/pnpm/uv are:
 # CI gets it from jdx/mise-action with no extra install step, and a developer's
