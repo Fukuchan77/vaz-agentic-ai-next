@@ -174,7 +174,7 @@ conversation - the server echoes it back on success. Presenting a
 
 **Features:**
 
-- Conversation history maintained per server-issued `session_id` (Req 11.1/11.2)
+- Conversation history maintained per server-issued `session_id`
 - Agent can call registered tools (e.g., `mock_web_search`)
 - Tool invocations are counted and returned
 - Type-safe dependency injection via [`AgentDeps`](app/agents/deps.py)

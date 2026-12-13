@@ -2,11 +2,9 @@
 
 - **Status**: Accepted（非採用を現時点の結論として記録。採用条件成立時に再評価）
 - **Date**: 2026-07-19
-- **仕様根拠**: Req 6.2, 6.3（`specs/002-pydantic-enhance/spec.md`）、V-6/RV-6
-  （[`docs/agentic-engineering-review.md`](../agentic-engineering-review.md) §2.2/§3）、
-  PL-4（[`docs/pydantic-llamaindex-fastapi-enhancement.md`](../pydantic-llamaindex-fastapi-enhancement.md) §4）
+- **関連**: [`docs/agentic-engineering-review.md`](../agentic-engineering-review.md) §2.2/§3（V-6/RV-6）、[`docs/pydantic-llamaindex-fastapi-enhancement.md`](../pydantic-llamaindex-fastapi-enhancement.md) §4（PL-4）
 
-散文は日本語、識別子・型・パス・コードは英語（`spec.json` `language: ja`）。
+散文は日本語、識別子・型・パス・コードは英語。
 
 ---
 
@@ -59,7 +57,7 @@ Protocol（MCP）は複数ホスト・複数エージェント間でツール/�
 ## Design Principles Fixed In Advance
 
 採用条件が成立してから設計するのではなく、採用時に踏むべき原則を今のうちに固定する
-（PL-4、Req 6.2）。
+（PL-4）。
 
 ### 1. AI SDK v7 MCP client 経由
 
@@ -83,7 +81,7 @@ MCP annotation → `needsApproval` の決定論写像をアダプタ層に固定
 | `destructiveHint` | `true` | `true`（`'user-approval'` 強制） | 既存 `needsApproval: true` の email ツールと同じ扱い — 破壊的操作は常に人間承認 |
 | `readOnlyHint` | `true` かつ `destructiveHint` 不在/`false` | `false`（自動承認） | `searchDocuments`/`getCurrentTime` と同等の非破壊ツール |
 | `idempotentHint` | `false` | `destructiveHint` の値をそのまま維持（緩和しない） | 冪等でない = 再実行で追加の副作用があり得るため、`destructiveHint: false` だけを理由に自動承認へ倒さない |
-| `openWorldHint` | `true` | 承認要否は変えないが、後述 §3 の sticky taint 対象に加える | オープンワールド（外部/未知のデータ源）とのやり取りは R5.3 の「信頼できない入力」前提に合致する |
+| `openWorldHint` | `true` | 承認要否は変えないが、後述 §3 の sticky taint 対象に加える | オープンワールド（外部/未知のデータ源）とのやり取りは の「信頼できない入力」前提に合致する |
 | annotation 自体が未宣言 | — | `'user-approval'` をデフォルト（fail-closed） | `isApprovalCapable`（`approval-policy.ts`）が「`needsApproval` フィールドが無いツールは承認対象外」とする現行 in-process 規約と非対称 — MCP はサーバ側の申告を信頼しないため、未申告は安全側（承認要）に倒す |
 
 この表は実装時にコードとして固定する（例: `mcpAnnotationsToApproval(annotations)` のような
@@ -99,11 +97,11 @@ MCP サーバはコード実行主体を追加する外部依存であり、`pnp
 許可しない。stdio トランスポートはローカルの子プロセス起動を伴うため、`command`/`args` の
 出自（誰が書いたバイナリか）は `allowBuilds` の監査観点と同一水準で扱う。
 
-### 4. R5.2/R5.3 のツール結果への適用
+### 4. RAG ツール結果への適用
 
 MCP ツールの実行結果は `searchDocuments` の RAG 結果と同じ「信頼できない入力」として扱う:
-`RETRIEVED_CONTEXT_BEGIN`/`UNTRUSTED_NOTICE`（R5.2、`packages/agents/src/prompt.ts`）の
-デリミタ規約でラップし、`externallyDriven` sticky taint（R5.3、`approval-policy.ts`）を
+`RETRIEVED_CONTEXT_BEGIN`/`UNTRUSTED_NOTICE`（`packages/agents/src/prompt.ts`）の
+デリミタ規約でラップし、`externallyDriven` sticky taint（`approval-policy.ts`）を
 MCP ツール結果の注入でも latch させる。特に `openWorldHint: true` のツールは、DB 越しの
 `searchDocuments` と同様に「run 全体にわたって信頼境界を下げる」対象として扱う（上記写像表）。
 
@@ -113,9 +111,8 @@ MCP を採用する際、ゲートウェイ（複数 MCP サーバを集約す�
 どこに置くかの評価基準として、添付資料「Agentic AI アプリ開発における最先端技術トレンドと
 アーキテクチャ設計」（以後 [HR] = Hybrid Report、本リポジトリには未コミット。
 [`docs/pydantic-llamaindex-fastapi-enhancement.md`](../pydantic-llamaindex-fastapi-enhancement.md)
-検討時に参照された添付文書）§5.1 の脅威モデルと §5.2 のポリシー例を評価軸として参照する
-（Req 6.3）。[HR] 本文はリポジトリ内に存在しないため、本 ADR は要件定義（spec.md Req 6.3）が
-固定した 4 脅威の名称を正本として、本リポジトリの語彙で以下のように解釈する:
+検討時に参照された添付文書）§5.1 の脅威モデルと §5.2 のポリシー例を評価軸として参照する。
+[HR] 本文はリポジトリ内に存在しないため、本 ADR は 4 脅威の名称を正本として、本リポジトリの語彙で以下のように解釈する:
 
 - **Tool-list exposure** — 複数 MCP サーバを集約するゲートウェイは、単一エージェントの
   コンテキストに全サーバのツール一覧を晒す。MCP-2（ツールセット肥大）の裏側であり、
@@ -144,9 +141,9 @@ MCP を採用する際、ゲートウェイ（複数 MCP サーバを集約す�
   §2.2（V-6）、§3（P3 / RV-6）
 - [`docs/pydantic-llamaindex-fastapi-enhancement.md`](../pydantic-llamaindex-fastapi-enhancement.md)
   §1.2（sandbox NR-1）、§1.3、§4（PL-4）
-- `specs/002-pydantic-enhance/spec.md` Req 6.2, 6.3
+-
 - [`packages/agents/src/approval-policy.ts`](../../packages/agents/src/approval-policy.ts)
   （`createToolApprovalPolicy`、既存 2 ゲート方式の正本）
 - [`packages/tools/src/allowlist.ts`](../../packages/tools/src/allowlist.ts)（`RECIPIENT_ALLOWLIST`）
 - [`pnpm-workspace.yaml`](../../pnpm-workspace.yaml)（`allowBuilds`、供給網審査の既存前例）
-- [`docs/guide/agentops.md`](../guide/agentops.md) — Req 6.1、本文書と対をなすガバナンス文書
+- [`docs/guide/agentops.md`](../guide/agentops.md)、本文書と対をなすガバナンス文書

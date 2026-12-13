@@ -1,12 +1,12 @@
 # vaz-agent-service
 
-`@vaz/*` の依存グラフ外にある、**ステートレス**な Python サイドカーです（Req 2.1/2.3）。
-LlamaIndex を用いた RAG 評価（Faithfulness/Relevancy、Task 5）と Docling による構造保持
-パーシング（`/parse`、Task 7）を HTTP で提供します。DB・Redis・ファイルシステムには一切
+`@vaz/*` の依存グラフ外にある、**ステートレス**な Python サイドカーです。
+LlamaIndex を用いた RAG 評価（Faithfulness/Relevancy）と Docling による構造保持
+パーシング（`/parse`）を HTTP で提供します。DB・Redis・ファイルシステムには一切
 触れません — 評価/解析に必要な入力はすべてリクエスト自体に含まれます。
 
 TS 側の `@vaz/*` パッケージとは独立に、uv でローカル管理される単体プロジェクトです
-（`pyproject.toml`、pyright strict、`mise run py:check` は `check` 集約タスクの非依存 — NFR-1）。
+（`pyproject.toml`、pyright strict、`mise run py:check` は `check` 集約タスクの非依存）。
 
 ## セットアップ・起動（`uv run`）
 
@@ -19,7 +19,7 @@ uv run uvicorn app.main:app --reload --port 8000
 ```
 
 env はデフォルトで無設定でも起動する（`JUDGE_PROVIDER=anthropic` は `ANTHROPIC_API_KEY`
-未設定でも起動自体は失敗しない — judge 呼び出し時に初めて必要になる、Task 5）。
+未設定でも起動自体は失敗しない — judge 呼び出し時に初めて必要になる）。
 上書きする場合は `services/agent/.env`（`app/config.py` が `pydantic-settings` で読み込む、
 `.gitignore` で除外済み）またはシェル env で設定する（下表）。
 
@@ -50,7 +50,7 @@ uv run pytest           # 単体テスト（ネットワークゼロ — httpx.A
 editable install しない）。
 
 `py:check` は `mise run check`（TS 側の集約ゲート）に含まれません。Python ツールチェーンが
-無い環境でも TS 側のゲートは緑を維持します（NFR-1）。
+無い環境でも TS 側のゲートは緑を維持します。
 
 ## 環境変数
 
@@ -59,7 +59,7 @@ editable install しない）。
 | 変数                 | 既定値                          | 説明                                                                    |
 | -------------------- | -------------------------------- | ------------------------------------------------------------------------- |
 | `JUDGE_PROVIDER`     | `anthropic`                       | 評価 judge の LLM プロバイダ。`anthropic` \| `ollama`（OpenAI 非対応、既存 TS 側の provider-agnostic 方針と一致）。 |
-| `JUDGE_MODEL`        | プロバイダごとの既定（下記）      | judge モデル ID。`app/config.py` の `JUDGE_MODEL_ALLOWLIST` に無い値は起動時に拒否される（NFR-2 の carve-out 対象ファイル）。 |
+| `JUDGE_MODEL`        | プロバイダごとの既定（下記）      | judge モデル ID。`app/config.py` の `JUDGE_MODEL_ALLOWLIST` に無い値は起動時に拒否される（モデル ID 規則の carve-out 対象ファイル）。 |
 | `ANTHROPIC_API_KEY`  | 未設定                           | `JUDGE_PROVIDER=anthropic` のとき使用。                                    |
 | `OLLAMA_BASE_URL`    | `http://localhost:11434/v1`      | `JUDGE_PROVIDER=ollama` のとき使用する OpenAI 互換エンドポイント。          |
 | `AGENT_SERVICE_KEY`  | 未設定                           | `/eval/*` と `/parse` が要求する共有シークレット（`X-API-Key`）。**未設定のときは全リクエストを 401 にする**（fail closed）。TS 側の ingest CLI・evals も同じ値を `AGENT_SERVICE_KEY` で持つ。 |
@@ -73,12 +73,12 @@ editable install しない）。
 ingest CLI（`--via-parser`）は `AGENT_SERVICE_URL` でこのサービスの到達先を解決する
 （例: `AGENT_SERVICE_URL=http://localhost:8000`。Task 8/9 で配線）。
 
-## サービス間トークン方針（S2S token / NFR-4・ADR-C）
+## サービス間トークン方針（S2S token / NFR-4・）
 
 **このサービスはブラウザに公開しない。** 呼び出し元は次の 2 者のみ:
 
-- nightly 評価ランナー（`packages/evals` の tier2、Task 9）
-- ingest CLI の `--via-parser` 経路（`packages/rag`、Task 8）
+- nightly 評価ランナー（`packages/evals` の tier2）
+- ingest CLI の `--via-parser` 経路（`packages/rag`）
 
 2026-12-10 のセキュリティレビュー以降、`/eval/*` と `/parse` は共有シークレット
 `X-API-Key`（`AGENT_SERVICE_KEY`、`app/deps.py` の `verify_service_key`）を必須とし、`/parse` は
@@ -87,31 +87,31 @@ ingest CLI（`--via-parser`）は `AGENT_SERVICE_URL` でこのサービスの�
 
 いずれも内部ネットワーク経由で、サービス間トークン（S2S token）を用いて到達する想定
 （トークン発行・検証の実装は Out of Scope — 本 spec は Phase B のコンテナ化/本番配備要件を
-含まない。ADR-C）。ユーザーがブラウザから直接到達できる経路は存在しないため、JWT
+含まない。）。ユーザーがブラウザから直接到達できる経路は存在しないため、JWT
 ミドルウェアは現時点で要件化していない — 将来 spec でユーザー到達可能なパスをこのサービスに
-追加する場合にのみ、その時点で JWT 検証ミドルウェアの追加を要件とする（NFR-4）。
+追加する場合にのみ、その時点で JWT 検証ミドルウェアの追加を要件とする。
 
 compose の `sidecar` サービス（opt-in profile）は
 `docker compose --env-file .env.local --profile sidecar up -d` で起動する。ポートは `127.0.0.1` のみに
 公開され、`AGENT_SERVICE_KEY` を `.env.local` に設定する（未設定・空だと全リクエストが 401）。
-本番配備向けのコンテナ化・ネットワーク分離は、要件が明確になった時点で追補する（ADR-C）。
+本番配備向けのコンテナ化・ネットワーク分離は、要件が明確になった時点で追補する。
 `uv run` での直接起動も引き続き使える。
 
 ## テレメトリ・プライバシー
 
 `app/telemetry.py` が fail-soft に OTel を初期化する（OTel Collector 未設定でも起動は失敗しない）。
 ログ・スパン属性には `caseId`/`jobId` などの識別子のみを載せ、生の question/answer/context 本文は
-一切出さない（R4.7 privacy contract、Req 2.7/NFR-3）。監査ログの永続化はこのサービスの責務では
+一切出さない（privacy contract）。監査ログの永続化はこのサービスの責務では
 なく、呼び出し元 TS 側の `deps.audit`（単一発火点）が担う。
 
 ## エンドポイント
 
 | メソッド | パス                | 状態                     | 説明                                                        |
 | -------- | ------------------- | ------------------------ | ------------------------------------------------------------ |
-| `GET`    | `/healthz`           | 実装済み                 | liveness probe。外部依存に触れない（Req 2.3）。                |
-| `POST`   | `/eval/faithfulness` | Task 5 で実装             | `{question, contexts, answer}` → `{score, verdict, judge_model, usage}`。 |
-| `POST`   | `/eval/relevancy`    | Task 5 で実装             | 同上。                                                        |
-| `POST`   | `/parse`             | Task 7 で実装             | ドキュメント → `{source, locator, ordinal, text}[]`（Docling 既定、LlamaParse opt-in）。 |
+| `GET`    | `/healthz`           | 実装済み                 | liveness probe。外部依存に触れない。                |
+| `POST`   | `/eval/faithfulness` | 実装済み           | `{question, contexts, answer}` → `{score, verdict, judge_model, usage}`。 |
+| `POST`   | `/eval/relevancy`    | 実装済み           | 同上。                                                        |
+| `POST`   | `/parse`             | 実装済み           | ドキュメント → `{source, locator, ordinal, text}[]`（Docling 既定、LlamaParse opt-in）。 |
 | `GET`    | `/openapi.json`      | FastAPI 標準              | Phase C（`openapi-typescript` → `packages/schemas/src/generated/agent-service.ts`）の型生成元。 |
 
 ## ディレクトリ構成

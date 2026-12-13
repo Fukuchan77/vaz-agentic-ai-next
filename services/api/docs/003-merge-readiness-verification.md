@@ -28,7 +28,7 @@ BL2, BL3, H1 and H2 against the working tree and all four hold. The problem is
 narrower and more specific than "the review was wrong": BL2 restored trust in
 `X-Forwarded-For` without fixing *which* element of that header is trusted, and the
 readiness endpoint added by this PR turns an unauthenticated route into an LLM-cost
-amplifier. Both bypass the `llm_rate_limit` control (Req 11.3) that this PR
+amplifier. Both bypass the `llm_rate_limit` control that this PR
 introduces as its primary defence against LLM cost abuse.
 
 | Class | Count | Note |
@@ -99,8 +99,8 @@ was *fail-closed* (every client collapsed into the proxy's bucket, which throttl
 much). BL2 correctly restored trust in the header, and in doing so it activated a
 code path that was previously dead. The residual defect therefore changes character
 with this PR: it is now *fail-open*. Both limits go with it — the global 1000/minute
-`SlowAPIMiddleware` limit and the `llm_rate_limit` (default 30/minute) that Req 11.3
-positions as the LLM cost-DoS defence — and the shared Redis storage of Req 11.4
+`SlowAPIMiddleware` limit and the `llm_rate_limit` (default 30/minute) that
+positions as the LLM cost-DoS defence — and the shared Redis storage of
 makes no difference, because the key itself is attacker-chosen.
 
 The function's own docstring states the opposite of what it does:
@@ -217,7 +217,7 @@ With one shared API key this is benign, and the prior review's Medium 4 already 
 that `derive_principal_id` currently yields one principal for all callers. The point
 worth recording is the *constraint this places on that evolution*: the moment a second
 API key exists, `/rag/ingest` becomes cross-principal corpus poisoning and the RAG
-result cache becomes a cross-principal read. Session ownership (Req 11) was designed
+result cache becomes a cross-principal read. Session ownership was designed
 for exactly that future and RAG deliberately sits outside it
 (`app/api/v1/rag.py:88` — "RAG queries are session-less"). That trade-off should be
 written down where the multi-key work will find it, not left implicit.
@@ -226,12 +226,12 @@ written down where the multi-key work will find it, not left implicit.
 
 `app/agents/deps.py:27` documents the field (declared at line 35) as:
 
-> `None` until session ownership (Req 11) resolves a real principal per request.
+> `None` until session ownership resolves a real principal per request.
 
-Req 11 ships **in this PR**, and `get_agent_deps` (`app/agents/deps.py:48`) still does
+ships **in this PR**, and `get_agent_deps` (`app/agents/deps.py:48`) still does
 not set it. Both call sites that build an audit trail — `chat` and the SSE stream —
 have a `Principal` in hand at the point they construct or read `deps`. The result is
-that `AuditRecord`s (Req 4.7) carry no principal attribution, which is most of the
+that `AuditRecord`s carry no principal attribution, which is most of the
 value of an audit trail once more than one caller exists. Either wire it through or
 retire the field and its docstring; leaving a field whose comment describes a
 condition this PR has already satisfied is the worst of the three options.
@@ -326,7 +326,7 @@ can reach it, and what does reaching it cost?).
 
 V1 and V2 are both small, self-contained diffs in files this PR already touches. My
 recommendation is to land them on this branch rather than defer them, because both
-weaken the same control — `llm_rate_limit`, Req 11.3 — that this PR advertises as its
+weaken the same control — `llm_rate_limit` — that this PR advertises as its
 LLM cost-abuse defence, and merging as-is ships that control in a state where a
 motivated caller is not subject to it.
 

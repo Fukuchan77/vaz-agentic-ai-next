@@ -9,7 +9,7 @@
 - `CLAUDE.md` / `AGENTS.md` のペア編集規約（AE-2: エージェント向けコンテキストファイルを実態と
   乖離させない）
 - [`scripts/forbid-model-ids.sh`](../../scripts/forbid-model-ids.sh)（`lint:model-ids`）— 機械的ゲート（AE-3）の一例
-- `specs/00{1..6}-*/` — spec-driven な開発の実例（AE-2）。`.sdd/memory/constitution.md` §5.1 は
+- — spec-driven な開発の実例（AE-2）。`.sdd/memory/constitution.md` §5.1 は
   マルチエージェント採用のゲート判断（AE-1 の「まずシンプルに始める」を制度化したもの）
 
 ## (b) 兄弟リポジトリの教材
@@ -20,12 +20,12 @@
   マルチエージェント化を検討する際の判断材料（実装は不要、読み物としての参照）
 - `pydantic-ai-agentic-patterns` 第1章・第8章・第10章・第12章 — AI エージェント序章、デザインパターン、Orchestrator-Workers、総合実践
 
-### Anthropic 6 パターンの正本（Phase 3・spec `006` R7.1/R7.2）
+### Anthropic 6 パターンの正本（Phase 3）
 
 `pydantic-ai-sandbox` と `pydantic-ai-agentic-patterns` は Anthropic の 6 パターンを**純粋に
 重複して**実装している（統合計画 §4.3。補完ではない）。**どちらもこのハブへは移設しない**
-（R7.1: sandbox 側は 8 レーン独立 uv 構成が成立要件で崩す価値が薄い。教材側は書籍原稿
-14 章の実装であり、Phase 1（R5.3）で章をリンク参照に留めた判断と同じ理由 — コードだけを
+（: sandbox 側は 8 レーン独立 uv 構成が成立要件で崩す価値が薄い。教材側は書籍原稿
+14 章の実装であり、Phase 1で章をリンク参照に留めた判断と同じ理由 — コードだけを
 引き剥がすと、対応する章の解説から実装が分離し、書籍としての一体性を壊す）。代わりに
 **リンク先の使い分けを固定する**:
 
@@ -43,7 +43,7 @@
 
 `I-H10`（`pydantic-ai-agentic-patterns/specs/review/integrated/findings.md`）— 教材側が
 まだ持たない停止理由の語彙化・トークン予算は、`services/api`（`app/agents/guardrails.py`）の
-閉じた `StopReason` 語彙から移植する余地がある（R8.5、Phase 4）。
+閉じた `StopReason` 語彙から移植する余地がある（Phase 4）。
 
 ## (c) 正本レビューの関連項目
 
