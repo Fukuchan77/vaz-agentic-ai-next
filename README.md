@@ -165,12 +165,12 @@ services/api/      # Standalone Python agent API lane with an independent qualit
 
 - **pre-commit** — `biome check` → `tsc --noEmit` (all workspace members) → `vitest run` →
   `pnpm audit` → hardcoded-model-ID gate (`scripts/forbid-model-ids.sh`)
-- **pre-push** — Playwright E2E; if a local Ollama is detected, it automatically runs with
-  `AI_PROVIDER=ollama`, including a real chat round-trip against the local LLM
+- **pre-push** — only the `services/api` leg (Ollama-gated local tests and evals, and only when a
+  pushed commit touches `services/api/`). Browser E2E is not run here: the `e2e` job in
+  `tests.yml` (Chromium + WebKit) is the single E2E gate. To exercise the real local-LLM chat
+  round-trip, run `mise run test:e2e:ollama` by hand (it is not in CI either).
 
-Bypass in an emergency with `--no-verify`. CI still runs the infrastructure-free Chromium + WebKit
-E2E lane, but the local-Ollama real chat round-trip runs only from the pre-push hook;
-`--no-verify` skips that live-model coverage.
+Bypass in an emergency with `--no-verify`.
 
 ### Supply-Chain Hardening
 
@@ -188,14 +188,14 @@ defense, and GitHub Actions verifies what merges rather than every intermediate 
 Workflows fire on **pushes to `main` and on pull requests** (not on feature-branch pushes);
 anything that calls a real model is manual or opt-in.
 
-- **lint** (`main` + PR) — hardcoded-model-ID gate → `biome check` → `tsc --noEmit`
-- **tests** (`main` + PR) — `unit` (`vitest run --coverage`), `audit` (`pnpm audit`),
+- **tests** (`main` + PR) — `lint` (hardcoded-model-ID gate → `biome check` → `tsc --noEmit`),
+  `unit` (`vitest run --coverage`), `audit` (`pnpm audit`),
   `e2e`, `bundle-size`, and `worker-image` run independently; `gate` is the single required
-  status check and fails if any of the five jobs fails. `worker-image` builds
+  status check and fails if any of the six jobs fails. `worker-image` builds
   `apps/worker/Dockerfile` and imports every worker module inside the image
   (`mise run worker:image`, needs Docker; no live Postgres/Redis/Inngest run). `bundle-size` builds `apps/web` and runs `size-limit`
-  against `.size-limit.json`. The `e2e` job runs Chromium + WebKit without infra; the local-Ollama
-  chat round-trip stays with the pre-push hook
+  against `.size-limit.json`. The `e2e` job runs Chromium + WebKit without infra and is the only E2E gate; the
+  local-Ollama chat round-trip is a manual `mise run test:e2e:ollama`
 - **python** (`main` + PR) — `services/agent`'s `mise run py:check`; path-filtered to only
   run when `services/agent/**` changes
 - **api** (`main` + PR) — `services/api`'s `mise run api:check` plus its live Redis lane;

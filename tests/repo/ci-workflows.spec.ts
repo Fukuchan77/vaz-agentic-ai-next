@@ -286,8 +286,8 @@ describe("worker image gate (spec 012)", () => {
 });
 
 /**
- * Spec 013: the E2E browser matrix is Chromium + WebKit, and the local pre-push gate and the CI
- * `e2e` job must stay on the same matrix. Firefox was dropped (it cannot start in the cloud
+ * Spec 013: the E2E browser matrix is Chromium + WebKit, and the CI `e2e` job
+ * is the single E2E gate (spec 018) and must run the matrix the config declares. Firefox was dropped (it cannot start in the cloud
  * sandbox and crashed under Playwright 1.65 axe runs); nothing may re-add it silently.
  */
 describe("E2E browser matrix (spec 013)", () => {
@@ -304,5 +304,44 @@ describe("E2E browser matrix (spec 013)", () => {
 		expect(runs).toContain("playwright install --with-deps chromium webkit");
 		expect(runs).toContain("--project=chromium --project=webkit");
 		expect(runs).not.toMatch(/firefox/i);
+	});
+});
+
+/**
+ * Spec 018: `gate` is the single required status check, so it has to wait for every job in
+ * `tests.yml` (a job it ignores can go red while `gate` stays green), and the pre-push hook must
+ * not grow a second copy of the browser E2E suite that `tests.yml`'s `e2e` job already runs.
+ */
+describe("CI gate consolidation (spec 018)", () => {
+	const TESTS_WORKFLOW = new URL("tests.yml", WORKFLOWS_DIR);
+	type GateDoc = { jobs?: Record<string, { needs?: string[]; steps?: WorkflowStep[] }> };
+
+	test("`gate` needs every other job in tests.yml and checks each result", async () => {
+		const doc = parse(await readFile(TESTS_WORKFLOW, "utf8")) as GateDoc;
+		const jobs = doc.jobs ?? {};
+		const others = Object.keys(jobs).filter((name) => name !== "gate");
+		expect(others.length).toBeGreaterThan(0);
+		expect(others).toContain("lint");
+
+		const gate = jobs.gate;
+		const gateRun = (gate?.steps ?? []).map((step) => step.run ?? "").join("\n");
+		for (const name of others) {
+			expect(gate?.needs, `gate does not depend on ${name}`).toContain(name);
+			expect(gateRun, `gate does not check ${name}`).toContain(`needs.${name}.result`);
+		}
+	});
+
+	test("lint runs in tests.yml, not in a separate non-gated workflow", async () => {
+		const entries = await readdir(WORKFLOWS_DIR);
+		expect(entries).not.toContain("lint.yml");
+	});
+
+	test("the pre-push hook does not run browser E2E", async () => {
+		const hook = await readFile(new URL("../../.githooks/pre-push", import.meta.url), "utf8");
+		const code = hook
+			.split("\n")
+			.filter((line) => !line.trimStart().startsWith("#"))
+			.join("\n");
+		expect(code).not.toMatch(/playwright|test:e2e/);
 	});
 });
