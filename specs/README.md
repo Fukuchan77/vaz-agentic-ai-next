@@ -7,8 +7,7 @@
 
 ## まず読むもの
 
-- 迷ったら本表の「いま効いている」列だけ読む。`tasks.md` と `pdca/` は作業ログなので、
-  該当 spec の変更に取りかかるときだけ開く(001 の `tasks.md` だけで 2,400 行を超える)。
+- 迷ったら本表の「現行の情報」列だけ読む。archive の spec は読む必要がない。
 - 各 spec は `spec.md`(要件)→ `tasks.md`(作業)→ `traceability.md`(要件とテストの対応)の順に読む。
   `traceability.md` は 016 以降は必ず付ける。それ以前は一部の spec にしかない。
 - `spec.json` の `phase` が実態に追いついていない古い spec がある(001〜006 は `tasks-generated` のまま)。
@@ -16,25 +15,31 @@
 
 ## 一覧
 
-| spec | 主題 | いま効いている |
-| --- | --- | --- |
-| [`001-vaz-ai-update`](./001-vaz-ai-update/spec.md) | 単機能チャットから RAG + マルチエージェント基盤への段階的進化(Phase 1〜5) | 履歴。構成の変遷の記録 |
-| [`002-pydantic-enhance`](./002-pydantic-enhance/spec.md) | Pydantic AI / LlamaIndex の強化検討を要件化 | 履歴(`services/agent` の出自) |
-| [`003-dependency-security-hardening`](./003-dependency-security-hardening/spec.md) | 2026-07 の advisory 19 件への対応 | 履歴 |
-| [`004-debt-closeout-refactor`](./004-debt-closeout-refactor/spec.md) | 保留項目の棚卸し | 履歴 |
-| [`005-baseline-recovery-refactor`](./005-baseline-recovery-refactor/spec.md) | 004 の「green」の再検証と復旧 | 履歴 |
-| [`006-repo-consolidation`](./006-repo-consolidation/spec.md) | 5 リポジトリの統合([ADR-0003](../docs/adr/0003-consolidation-direction.md)) | 履歴。決定は ADR |
-| [`007-cross-repo-adoption-closeout`](./007-cross-repo-adoption-closeout/spec.md) | 横断レビューの残項目の closeout(OWASP 対応表) | OWASP 対応表の根拠 |
-| [`008-hub-consolidation-followup`](./008-hub-consolidation-followup/spec.md) | FastAPI レーンの正本、フック配線、TS と `services/api` の結合 | `services/api` ブリッジの根拠 |
-| [`009-agent-ui-and-beta-intake`](./009-agent-ui-and-beta-intake/spec.md) | Carbon から shadcn/ui + Tailwind への移行、Python 3.14 | UI 標準の根拠([ADR-0008](../docs/adr/0008-ui-component-standard.md)) |
-| [`010-worker-approval-policy`](./010-worker-approval-policy/spec.md) | worker の承認ポリシー | 承認経路の根拠 |
-| [`011-node-26-runtime-upgrade`](./011-node-26-runtime-upgrade/spec.md) | Node 24 → 26 LTS | 憲章 2.4.0 の根拠 |
-| [`012-worker-image-ci-gate`](./012-worker-image-ci-gate/spec.md) | worker イメージの CI ゲート | `worker-image` ジョブの根拠 |
-| [`013-e2e-chromium-webkit`](./013-e2e-chromium-webkit/spec.md) | E2E を Chromium + WebKit に | `playwright.config.ts` の根拠 |
-| [`014-harness-design-intake`](./014-harness-design-intake/spec.md) | 外部ハーネス設計の取り込み | [ADR-0011](../docs/adr/0011-harness-design-intake.md)(Proposed) |
-| [`015-dependency-cooldown-policy`](./015-dependency-cooldown-policy/spec.md) | 依存クールダウンの表 | [ADR-0012](../docs/adr/0012-dependency-cooldown-matrix.md) |
-| [`016-security-review-remediation`](./016-security-review-remediation/spec.md) | セキュリティレビューの修正 | [ADR-0013](../docs/adr/0013-api-access-guard.md) |
-| [`017-repository-structure`](./017-repository-structure/spec.md) | 6 → 4 リポジトリの段階統合 | [ADR-0014](../docs/adr/0014-repository-structure.md) |
+完了した spec は [`archive/`](./archive/) に移してあり、各ディレクトリの `ARCHIVED.md` が現行の情報の置き場を示す。
+コード・設定・文書は archive の spec を参照しない(憲章 2.6.0)。
+
+| spec | 状態 | 主題 | 現行の情報 |
+| --- | --- | --- | --- |
+| [`001-vaz-ai-update`](./archive/001-vaz-ai-update/ARCHIVED.md) | アーカイブ済み | 単機能チャットから RAG + マルチエージェント基盤への段階的進化 | ADR-0003、AGENTS.md |
+| [`002-pydantic-enhance`](./archive/002-pydantic-enhance/ARCHIVED.md) | アーカイブ済み | Pydantic AI / LlamaIndex の強化検討 | docs/agentic-engineering-review.md、docs/guide/ |
+| [`003-dependency-security-hardening`](./archive/003-dependency-security-hardening/ARCHIVED.md) | アーカイブ済み | 2026-07 の advisory 19 件への対応 | docs/dependency-policy.md |
+| [`004-debt-closeout-refactor`](./archive/004-debt-closeout-refactor/ARCHIVED.md) | アーカイブ済み | 保留項目の棚卸し | AGENTS.md |
+| [`005-baseline-recovery-refactor`](./archive/005-baseline-recovery-refactor/ARCHIVED.md) | アーカイブ済み | 004 の「green」の再検証と復旧 | ADR-0002 |
+| [`006-repo-consolidation`](./archive/006-repo-consolidation/ARCHIVED.md) | アーカイブ済み | 5 リポジトリの統合 | ADR-0003、ADR-0004 |
+| [`007-cross-repo-adoption-closeout`](./archive/007-cross-repo-adoption-closeout/ARCHIVED.md) | アーカイブ済み | 横断レビューの残項目の closeout | docs/owasp-*-mapping.md、憲章 |
+| [`008-hub-consolidation-followup`](./archive/008-hub-consolidation-followup/ARCHIVED.md) | アーカイブ済み | FastAPI レーンの正本、フック配線、TS と services/api の結合 | ADR-0007、AGENTS.md |
+| [`009-agent-ui-and-beta-intake`](./archive/009-agent-ui-and-beta-intake/ARCHIVED.md) | アーカイブ済み | Carbon から shadcn/ui + Tailwind、Python 3.14 | ADR-0008、ADR-0009 |
+| [`010-worker-approval-policy`](./archive/010-worker-approval-policy/ARCHIVED.md) | アーカイブ済み | worker の承認ポリシー | AGENTS.md、憲章 |
+| [`011-node-26-runtime-upgrade`](./archive/011-node-26-runtime-upgrade/ARCHIVED.md) | アーカイブ済み | Node 24 → 26 LTS | ADR-0010、憲章 |
+| [`012-worker-image-ci-gate`](./archive/012-worker-image-ci-gate/ARCHIVED.md) | アーカイブ済み | worker イメージの CI ゲート | AGENTS.md、tests.yml |
+| [`013-e2e-chromium-webkit`](./archive/013-e2e-chromium-webkit/ARCHIVED.md) | アーカイブ済み | E2E を Chromium + WebKit に | AGENTS.md |
+| [`014-harness-design-intake`](./archive/014-harness-design-intake/ARCHIVED.md) | アーカイブ済み | 外部ハーネス設計の取り込み | ADR-0011 |
+| [`015-dependency-cooldown-policy`](./archive/015-dependency-cooldown-policy/ARCHIVED.md) | アーカイブ済み | 依存クールダウンの表 | ADR-0012 |
+| [`016-security-review-remediation`](./archive/016-security-review-remediation/ARCHIVED.md) | アーカイブ済み | セキュリティレビューの修正 | ADR-0013 |
+| [`017-repository-structure`](./017-repository-structure/spec.md) | 承認待ち | 6 → 4 リポジトリの段階統合 | [ADR-0014](../docs/adr/0014-repository-structure.md) |
+| [`018-ci-gate-consolidation`](./018-ci-gate-consolidation/spec.md) | 承認待ち | CI ゲートの一本化と pre-push の軽量化 | 憲章 2.5.0 |
+
+承認が済んだ spec は `archive/` へ移す。
 
 ## 補助ディレクトリ
 
@@ -44,5 +49,5 @@
 ## 追加するとき
 
 1. 次の番号を取り、`spec.json` / `spec.md` / `tasks.md` / `traceability.md` を置く。
-2. 本表に 1 行足す(主題と「いま効いている」先を 1 行で)。
-3. 完了した作業の記録は、決定になった時点で ADR に昇格し、spec は履歴として残す。
+2. 本表に 1 行足す(主題と「現行の情報」の置き場を 1 行で)。
+3. 完了したら必要な情報を ADR または文書に書き、spec を `archive/` へ移して `ARCHIVED.md` を置く(憲章 2.6.0)。
