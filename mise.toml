@@ -1,6 +1,6 @@
 [tools]
-node = "26.15.0"
-pnpm = "12.29.0"
+node = "26.15.1"
+pnpm = "12.30.1"
 # Python package manager for services/agent (py:check / openapi:gen); pinned so
 # the local toolchain and CI (.github/workflows/python.yml via mise-action)
 # provision the same version (exact since 2026-12-07, dependency-policy §9.3.1).
@@ -9,7 +9,10 @@ pnpm = "12.29.0"
 # (GHSA-hq85-5cpj-mr62 / PYSEC-2026-4321, fixed in 0.13.4). The 0.12 line never got
 # the fix, so the minor had to move; both lane gates were re-run on 0.13.8 and the
 # committed uv.lock files resolve unchanged (`uv lock --check`).
-uv = "0.13.14"
+# 0.14 since 2026-12-19: both lanes' uv.lock files and gates are unchanged on it, and no
+# option it removes or redefines is used here. On macOS uv now trusts the system
+# certificate store instead of its bundled roots (Linux, so CI, still uses the bundle).
+uv = "0.14.0"
 # Secret scanner (secret-scan tasks, .githooks/pre-commit, security-daily.yml).
 # Provisioned here rather than assumed on PATH for the same reason node/pnpm/uv are:
 # CI gets it from jdx/mise-action with no extra install step, and a developer's
