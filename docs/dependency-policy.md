@@ -278,8 +278,8 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 
 | 項目 | 本番・学習の目標 | 検証 | 備考 |
 |---|---|---|---|
-| Node | 26.15.0(ハブも `mise.toml` で exact) | 26.15.0 | ハブの Dockerfile は `ARG NODE_VERSION` が `mise.toml` の major に一致する(guard あり) |
-| pnpm | 12.29.0(npm の `latest`) | 12.29.0 以降 | 12.27.0 の時点では `next-12` タグだったが、12.29.0 が `latest` になった(2026-12-10)。ハブは `packageManager` と Dockerfile の `PNPM_VERSION` を同時に動かす |
+| Node | 26.15.1(ハブも `mise.toml` で exact。2026-12-17 公開、2026-12-19 にハブへ取り込み) | 26.15.1 | ハブの Dockerfile は `ARG NODE_VERSION` が `mise.toml` の major に一致する(guard あり) |
+| pnpm | 12.30.1(npm の `latest`。2026-12-17 公開、2026-12-19 にハブへ取り込み) | 12.30.1 以降 | ハブは `packageManager` と Dockerfile の `PNPM_VERSION` を同時に動かす |
 | TypeScript | 7.0.2(stable)。`@vaz/schemas` の 6.0.3 は ADR-0009 の隔離 | 7.2-dev | 7.1.1-rc が出た(2026-12-04)。7.1.0 の stable は未公開で、§9.4 の解除条件は変わらない |
 | Next.js | 16.5.1 | 16.6 canary | |
 | React | 19.3.1 | 19.3.1 | |
@@ -287,7 +287,7 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 | Zod / Tailwind / Vitest | 4.6.7 / 4.3.5 / 5.1.2 | 同左 | |
 | Playwright | 1.66.0(2026-12-10 公開、2026-12-13 にハブへ取り込み)。ブラウザは chromium と webkit の 2 系 (Firefox は外す) | 1.67 alpha | |
 | Biome | 2.6.10 | 同左 | |
-| uv | 0.13.14 | `latest` | 0.13.14 は 2026-12-10 の公開で 24 時間経過済み | |
+| uv | 0.14.0(2026-12-17 公開、2026-12-19 にハブへ取り込み) | `latest` | 0.14 は破壊的変更を含むが、削除・変更されたオプションはハブで使っておらず、両レーンの `uv.lock` は不変。macOS ではシステムの証明書ストアを使うようになる(Linux は同梱の CA のまま) |
 | pydantic-ai-slim | 2.80.0 | 2.80.0(openai 3.50 以上への移行 PR 後) | |
 | ruff / FastAPI | 0.17.7 / 0.165.2 | 同左 | FastAPI 0.166.0 以降は logfire の `instrument_fastapi` と合わず(lifespan の依存解決が `request=None` で呼ばれて `AttributeError`、logfire 6.0.1 / 6.2.0 とも。ハブの `services/api` で 77 テストが失敗)、logfire が対応するまで 0.165.2 のまま(2026-12-13 に 0.168.0 でも同じく 77 テスト失敗を再確認。Dependabot の bump は `uv lock --upgrade-package fastapi==0.165.2` で戻した) |
 
