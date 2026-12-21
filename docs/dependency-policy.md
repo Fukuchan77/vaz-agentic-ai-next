@@ -199,6 +199,10 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
   `[options] exclude-newer-span = "PT24H"` が記録される。開発者側のグローバル uv 設定(`exclude-newer`)だけに
   頼ると、`uv sync`/`uv run` のたびに lock が書き換わる(2026-12-21 に再現)。`tests/repo/dependabot.spec.ts` が
   pyproject と lock の両方を検証する。古いローカル uv は lock の `revision` を 5→3 に下げるので、コミット前に戻す。
+- **`permissions`(skills)の既定は拒否**: pnpm 12 は依存が agent skill を同梱するとき `permissions.<pkg>.skills` の
+  承認を求める(`ai` 7.1.15 の `skills/ai-sdk/SKILL.md` など)。`ai` 分は `false` で明示拒否している
+  (中身は AGENTS.md の「同梱 docs を読め」と重複し、版ごとに変わる第三者の指示をレビューなしで取り込むため)。
+  未承認でも `pnpm install` は exit 0 だが通知が出続けるので、新規の要求は `allowBuilds` と同じく記録して決める。
 - **保留中メジャーとの整合**: AGENTS.md の据え置き記述（CLAUDE.md は AGENTS.md を import するだけ）
   (@types/node 26、および root TS 7 / @vaz/schemas TS 6.0.3 隔離構成 ADR-0009)は `.github/dependabot.yml` の `ignore` と
   `tests/repo/dependabot.spec.ts` に写してある。
