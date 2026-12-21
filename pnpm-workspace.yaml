@@ -110,3 +110,13 @@ allowBuilds:
   # publisher.ts stays import-free behind a structural seam.)
   redis: false
   sharp: false
+
+# pnpm 12 lets a dependency ask to install agent skills into the project (`permissions`,
+# capability `skills`), separately from `allowBuilds`. `ai` >= 7.1.15 ships
+# `skills/ai-sdk/SKILL.md`, which only tells an agent to read `node_modules/ai/docs/`, a rule
+# AGENTS.md already carries. Denied (2026-12-21): the file changes with every `ai` release, so
+# accepting it would import third-party agent instructions without a review. Denial keeps
+# `pnpm install` quiet and exits 0 either way. Flip to true only as a reviewed change.
+permissions:
+  ai:
+    skills: false

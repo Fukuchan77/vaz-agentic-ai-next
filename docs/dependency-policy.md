@@ -194,6 +194,10 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
   場合、`allowBuilds` に対応エントリ(既定 `false`)が追加されていないと `pnpm install` が
   失敗する。このゲートを迂回する設定(`--ignore-scripts` の既定化等)は行わない —
   ボット PR も人間の PR と同じ audited-decision フローに従う。
+- **`permissions`(skills)の既定は拒否**: pnpm 12 は依存が agent skill を同梱するとき `permissions.<pkg>.skills` の
+  承認を求める(`ai` 7.1.15 の `skills/ai-sdk/SKILL.md` など)。`ai` 分は `false` で明示拒否している
+  (中身は AGENTS.md の「同梱 docs を読め」と重複し、版ごとに変わる第三者の指示をレビューなしで取り込むため)。
+  未承認でも `pnpm install` は exit 0 だが通知が出続けるので、新規の要求は `allowBuilds` と同じく記録して決める。
 - **保留中メジャーとの整合**: AGENTS.md の据え置き記述（CLAUDE.md は AGENTS.md を import するだけ）
   (@types/node 26、および root TS 7 / @vaz/schemas TS 6.0.3 隔離構成 ADR-0009)は `.github/dependabot.yml` の `ignore` と
   `tests/repo/dependabot.spec.ts` に写してある。
