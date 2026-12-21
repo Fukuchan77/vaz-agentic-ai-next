@@ -13,12 +13,11 @@ dependencies = [
     # internal shape cannot switch it off; `tests/e2e/test_rate_limiting_enforcement.py`
     # and `test_global_rate_limit_counts_included_router_routes` are the canary.
     # Capped below 1.0 as a 0.x package whose minors are its breaking releases.
-    # Held below 0.166 until logfire handles lifespan dependencies: 0.166+ resolves
-    # them with `request=None`, and logfire's `instrument_fastapi` patch reads
-    # `request.app` / `request.scope` from it (AttributeError at startup, so every
-    # app-booting test fails). Still broken on logfire 6.2.0; lift the cap once a
-    # logfire release fixes it and the unit suite is green with fastapi 0.166+.
-    "fastapi>=0.137,<0.166",
+    # 0.166+ resolves lifespan dependencies with `request=None`; logfire's
+    # `instrument_fastapi` patch read `request.app` / `request.scope` from it
+    # (AttributeError at startup) through 6.2.0. That is why `logfire` below is
+    # floored at 6.3.0: never pair this range with an older logfire.
+    "fastapi>=0.137,<0.169",
     "httpx>=0.28.1,<1.0",
     # The counting engine behind `app/middleware/rate_limit.py`. Its `redis`
     # extra is not needed: Redis storage goes through `limits.aio`'s `redispy`
@@ -26,6 +25,10 @@ dependencies = [
     "limits>=5.8.0,<6.0",
     "llama-index-core>=0.14.25,<1.0",
     "llama-index-workflows>=2.25.0,<3.0",
+    # Imported directly by `app/` (observability, main, RAG workflows), and
+    # floored at the first release whose `instrument_fastapi` survives fastapi
+    # 0.166+'s `request=None` lifespan dependencies (see the fastapi bound).
+    "logfire>=6.3.0,<7.0",
     "opentelemetry-instrumentation-fastapi>=0.65b0,<1.0",
     # Capped below its next minor, not its next major: this is a 0.x package
     # reaching into six private pydantic-ai APIs, so its minors are its
@@ -102,7 +105,7 @@ dev = [
     "pytest-asyncio>=1.4.0,<2.0",
     "pytest-cov>=7.1.0,<8.0",
     "ruff>=0.16.9,<1.0",
-    "ty>=0.0.84,<1.5.0",
+    "ty>=0.0.84,<1.6.0",
 ]
 
 # ============================================================================
