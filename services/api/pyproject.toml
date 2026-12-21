@@ -286,3 +286,8 @@ fail_under = 80
 respect-type-ignore-comments = true
 # Don't replace any imports with Any (empty list = strict mode)
 replace-imports-with-any = []
+
+[tool.uv]
+# Same 24h publish window as pnpm `minimumReleaseAge` and the Dependabot cooldown (docs/dependency-policy.md).
+# Declared here so `uv.lock` records it and a developer-level uv config cannot rewrite the lock.
+exclude-newer = "24 hours"

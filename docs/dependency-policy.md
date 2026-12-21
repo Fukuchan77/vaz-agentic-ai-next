@@ -194,6 +194,11 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
   場合、`allowBuilds` に対応エントリ(既定 `false`)が追加されていないと `pnpm install` が
   失敗する。このゲートを迂回する設定(`--ignore-scripts` の既定化等)は行わない —
   ボット PR も人間の PR と同じ audited-decision フローに従う。
+- **uv の 24h 窓は pyproject に明記する**: `pnpm` の `minimumReleaseAge` に相当する uv 側の窓として、
+  `services/agent` と `services/api` の `[tool.uv]` に `exclude-newer = "24 hours"` を置く。lock には
+  `[options] exclude-newer-span = "PT24H"` が記録される。開発者側のグローバル uv 設定(`exclude-newer`)だけに
+  頼ると、`uv sync`/`uv run` のたびに lock が書き換わる(2026-12-21 に再現)。`tests/repo/dependabot.spec.ts` が
+  pyproject と lock の両方を検証する。古いローカル uv は lock の `revision` を 5→3 に下げるので、コミット前に戻す。
 - **保留中メジャーとの整合**: AGENTS.md の据え置き記述（CLAUDE.md は AGENTS.md を import するだけ）
   (@types/node 26、および root TS 7 / @vaz/schemas TS 6.0.3 隔離構成 ADR-0009)は `.github/dependabot.yml` の `ignore` と
   `tests/repo/dependabot.spec.ts` に写してある。

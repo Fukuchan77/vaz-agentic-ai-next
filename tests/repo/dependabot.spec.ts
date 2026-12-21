@@ -310,6 +310,18 @@ describe(".github/dependabot.yml (X-15)", () => {
 		expect(shared, "shadcn-ui and tailwind groups must have no shared patterns").toEqual([]);
 	});
 
+	test("both uv lanes declare the 24h exclude-newer window and their lock records it", async () => {
+		// The 24h window mirrors pnpm `minimumReleaseAge` and the Dependabot cooldown. It is declared
+		// in pyproject so the lock always carries `[options] exclude-newer-span`; otherwise a
+		// developer-level uv config rewrites the lock on every `uv lock`/`uv sync`.
+		for (const lane of ["services/agent", "services/api"]) {
+			const pyproject = await readFile(new URL(`${lane}/pyproject.toml`, ROOT), "utf8");
+			const lock = await readFile(new URL(`${lane}/uv.lock`, ROOT), "utf8");
+			expect(pyproject, lane).toMatch(/^exclude-newer = "24 hours"$/m);
+			expect(lock, lane).toMatch(/^exclude-newer-span = "PT24H"$/m);
+		}
+	});
+
 	test("services/api no longer holds opentelemetry-instrumentation-fastapi (logfire admits OTel 1.45)", async () => {
 		// The hold existed because logfire 5.1.1 capped opentelemetry-sdk at <1.45.0, which
 		// blocked instrumentation 0.66b* (it needs opentelemetry-api 1.45). Lifted
