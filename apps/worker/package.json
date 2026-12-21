@@ -16,7 +16,7 @@
 		"@vaz/db": "workspace:*",
 		"@vaz/schemas": "workspace:*",
 		"drizzle-orm": "^0.45.4",
-		"inngest": "^4.27.0",
+		"inngest": "^4.28.1",
 		"pg": "^8.23.1",
 		"redis": "^6.4.0"
 	},

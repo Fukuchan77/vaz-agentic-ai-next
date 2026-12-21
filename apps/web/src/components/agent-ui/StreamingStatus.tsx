@@ -5,12 +5,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
 
 export type StreamDisplayState =
-	| "idle"
-	| "submitted"
-	| "streaming"
-	| "completed"
-	| "aborted"
-	| "error";
+	"idle" | "submitted" | "streaming" | "completed" | "aborted" | "error";
 
 /** Client-observable finish reasons from the AI SDK (not server RunStopReason). */
 export type FinishReason = "stop" | "length" | "content-filter" | "tool-calls" | string;
