@@ -52,17 +52,10 @@ pmOnFail: ignore
 #   resolves 4.3.2, not back down to 4.3.0) and re-running `pnpm audit --audit-level=moderate`
 #   clean.
 
-# Override (2026-12-02): minimatch GHSA-c859-jr93-m5j4 (`minimatch.escape()` output
-# differs from the literal input; vulnerable >=7.4.0 <=11.0.7, patched 11.0.8). Only the
-# worker-side chain inngest > ... > gaxios@7 > rimraf@5 > glob@10 > minimatch@9 is in range
-# (the @redocly/openapi-core minimatch@5 is below 7.4.0). Forcing minimatch 11 under glob@10
-# is NOT safe: glob@10 then silently returns no matches (verified: `globSync("*.yaml")` -> []).
-# So the override moves glob itself to 14.x, which depends on minimatch 11. Scoped to rimraf@5
-# so nothing else moves; rimraf's glob mode was checked to still delete `d/*` with glob 14.
-# Retire when rimraf@5 / glob@10 leave the resolved tree (gaxios >= 8 drops rimraf), then
-# clear the entry, re-resolve and re-run `pnpm audit --audit-level=moderate`.
-overrides:
-  "rimraf@5>glob": 14.0.7
+# Retired 2026-12-22: the "rimraf@5>glob": 14.0.7 override (minimatch GHSA-c859-jr93-m5j4,
+# added 2026-12-02). Its declared condition is met: gaxios now resolves 8.4.0, so rimraf@5 and
+# glob@10 left the tree. Verified by clearing it, re-resolving and re-running
+# `pnpm audit --audit-level=moderate` clean.
 
 # Audit ignores retired 2026-12-02: GHSA-3g3m-2fjr-6pw4 (glob) and GHSA-g3hv-75wg-m249
 # (minimatch) were ignored from 2026-11-01 because no non-breaking fix existed. With the

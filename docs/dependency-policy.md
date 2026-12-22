@@ -117,6 +117,8 @@ Python 側の `pip-audit --ignore-vuln`(`mise.toml` の `py:audit` / `api:audit`
 | `PYSEC-2026-161` / `-248` / `-249` / `-2280` / `-2281` (starlette) | pip-audit `--ignore-vuln`(`api:audit`) | **撤去済み(2026-10-03)** — `services/api` の `starlette<1.0` は slowapi 0.1.10 のための load-bearing pin だった。slowapi を `limits` 直結の自前実装(`app/middleware/rate_limit.py`)に置き換えて cap を外し、`starlette>=1.3.1`(5 件すべての修正を含む最初の版)を直接依存として宣言した。検証は `pydantic-ai-sandbox` の `patterns/rate-limit/`(PR #40)と同リポジトリの `docs/hub-intake-2026-10.md` §2 | 撤去済み(2026-10-03 — starlette 1.7.0 に解決、`--ignore-vuln` なしの `pip-audit` で starlette の検出 0 件) |
 | `CVE-2026-45830` / `-45831` / `-45833` (chromadb) | pip-audit `--ignore-vuln`(`api:audit`) | chromadb 0.6.3 のマルチテナント認可欠陥 2 件 + `trust_remote_code` 経由の RCE 1 件。**3 件とも `fixed_in: []`** で、affected range は最新版まで覆うため cap(`chromadb<1.0`)を外しても解消しない = #4。`app/stores/vector_store/chroma.py` は `PersistentClient` / `Client()`(組み込み・in-process)しか構築せず、Chroma サーバ・テナント・RBAC を一切使わないため到達不能。**`HttpClient` へ切り替える / 独立 Chroma サーバに接続する変更が入る前に必ず再評価する**(その時点で 3 件すべて reachable になる) | 維持中(2026-09-22 再検証: chromadb 最新はなお 1.5.9、3 件とも修正リリースなし。除外理由の本文は `mise.toml` の `api:audit` コメント Group 1) |
 | `CVE-2026-111182` / `-111186` / `-111189` / `-120506` (orjson) | pip-audit `--ignore-vuln`(`api:audit`) | orjson 3.13.0(chromadb の推移的依存のみ)の key-cache 衝突 1 件、compact serializer のヒープオーバーフロー 2 件、解放済み memoryview の読み出し 1 件(PYSEC-2026-4403〜4406)。**修正版は未公開**(3.13.0 が PyPI 最新、OSV は `last_affected: 3.13.0`)。chromadb が orjson を呼ぶのは HTTP クライアント/サーバのモジュールだけで組み込みクライアントは読み込まず、FastAPI の eager import も `ORJSONResponse` を使わない限り呼ばれない(2026-12-11 計測: 全 1607 テストで loads/dumps 呼び出し 0 回)。**修正版の orjson が公開されたら lock を上げてエントリを撤去する**。`chromadb.HttpClient`・`ORJSONResponse`・`app/` からの直接 import のいずれかを入れる前に再評価する | 維持中(2026-12-11 追加。除外理由の本文は `mise.toml` の `api:audit` コメント Group 3) |
+| `CVE-2026-137940` (pillow) | pip-audit `--ignore-vuln`(`py:audit` / `api:audit`) | pillow 13.0.0 の `ImageMath` 整数除算でプロセスが落ちる。修正版は未公開、`ImageMath` はこのリポジトリにも依存パッケージにも呼び出しがない。**修正版の pillow が公開されたら lock を上げて撤去する**。`PIL.ImageMath` を使う前に再評価する | 維持中(2026-12-22 追加、再評価期限 2027-01-05) |
+| `rimraf@5>glob` → `14.0.7` | override | **撤去済み(2026-12-22)** — gaxios 8.4.0 に解決され、rimraf@5 / glob@10 が依存ツリーから消えた | 撤去済み |
 | `js-yaml@>=4.0.0 <4.3.2` → `^4.3.2` | override | **撤去済み(2026-09-19)** — `openapi-typescript` → `@redocly/openapi-core`(dev-only)の quadratic-CPU DoS 3件: merge-key(GHSA-52cp-r559-cp3m、patched 4.3.0)、`!!omap`(GHSA-5p4m-2wfm-xmqj / CVE-2026-59870、patched 4.3.1)、`maxTotalMergeKeys` が空 merge source に対して CPU を制限しない(GHSA-2883-xcg3-v3hh、patched 4.3.2)。射程は 2 度拡大したが理由は同一で、**この override が pin した patch 版がそのまま実解決版になるため、次の advisory が旧射程の外側に落ちる**(`<4.3.0` は 4.3.0 を、`<4.3.1` は 4.3.1 を取りこぼした)。宣言していた撤去条件(「`openapi-typescript` が pin する `@redocly/openapi-core` の `js-yaml` 範囲が `>=4.3.2` へ上がった時点」)が成立 | 撤去済み(2026-09-19 — `openapi-typescript` 7.13.0 が解決する `@redocly/openapi-core` が 1.34.18 → **1.34.20** に上がり、その `js-yaml` 依存が exact pin `4.3.2` になった。override を外して再解決しても js-yaml は 4.3.2 のままで 4.3.0 に戻らず、`pnpm audit --audit-level=moderate` も clean) |
 | `postcss@<8.5.18` | override | **撤去済み(2026-08-08)** — `next` 16.3.0 が `postcss` 8.5.23 を直接 pin し、宣言していた撤去条件(「next の pin が `>=8.5.18` に達したら」)が成立。override 無しで 8.5.23/8.5.25 に解決することを確認 | 撤去済み |
 | `sharp@<0.35.0` | override | **撤去済み(2026-08-08)** — `next` 16.3.0 stable の依存範囲が `^0.35.3` になり撤去条件成立。override 無しで 0.35.3 に解決 | 撤去済み |
@@ -289,16 +291,16 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 |---|---|---|---|
 | Node | 26.15.1(ハブも `mise.toml` で exact。2026-12-17 公開、2026-12-19 にハブへ取り込み) | 26.15.1 | ハブの Dockerfile は `ARG NODE_VERSION` が `mise.toml` の major に一致する(guard あり) |
 | pnpm | 12.30.1(npm の `latest`。2026-12-17 公開、2026-12-19 にハブへ取り込み) | 12.30.1 以降 | ハブは `packageManager` と Dockerfile の `PNPM_VERSION` を同時に動かす |
-| TypeScript | 7.0.2(stable)。`@vaz/schemas` の 6.0.3 は ADR-0009 の隔離 | 7.2-dev | 7.1.1-rc が出た(2026-12-04)。7.1.0 の stable は未公開で、§9.4 の解除条件は変わらない |
-| Next.js | 16.5.1 | 16.6 canary | |
+| TypeScript | 7.1.2(stable。2026-12-17 公開、2026-12-22 にハブへ取り込み)。`@vaz/schemas` の 6.0.3 は ADR-0009 の隔離 | 7.2-dev | 7.1 の stable が出たので §9.4 の解除条件は成立した(学習用の更新は各リポジトリで行う) |
+| Next.js | 16.5.3 | 16.6 canary | |
 | React | 19.3.1 | 19.3.1 | |
-| ai / @ai-sdk/react | 7.1.5 / 4.0.201(組で上げる。2026-12-13 にハブへ取り込み、公開は 2026-12-12) | 同左 | |
+| ai / @ai-sdk/react | 7.1.16 / 4.0.212(組で上げる。2026-12-22 にハブへ取り込み) | 同左 | |
 | Zod / Tailwind / Vitest | 4.6.7 / 4.3.5 / 5.1.2 | 同左 | |
-| Playwright | 1.66.0(2026-12-10 公開、2026-12-13 にハブへ取り込み)。ブラウザは chromium と webkit の 2 系 (Firefox は外す) | 1.67 alpha | |
-| Biome | 2.6.10 | 同左 | |
+| Playwright | 1.66.1。ブラウザは chromium と webkit の 2 系 (Firefox は外す) | 1.67 alpha | |
+| Biome | 2.6.11 | 同左 | |
 | uv | 0.14.0(2026-12-17 公開、2026-12-19 にハブへ取り込み) | `latest` | 0.14 は破壊的変更を含むが、削除・変更されたオプションはハブで使っておらず、両レーンの `uv.lock` は不変。macOS ではシステムの証明書ストアを使うようになる(Linux は同梱の CA のまま) |
-| pydantic-ai-slim | 2.80.0 | 2.80.0(openai 3.50 以上への移行 PR 後) | |
-| ruff / FastAPI | 0.17.7 / 0.165.2 | 同左 | FastAPI 0.166.0 以降は logfire の `instrument_fastapi` と合わず(lifespan の依存解決が `request=None` で呼ばれて `AttributeError`、logfire 6.0.1 / 6.2.0 とも。ハブの `services/api` で 77 テストが失敗)、logfire が対応するまで 0.165.2 のまま(2026-12-13 に 0.168.0 でも同じく 77 テスト失敗を再確認。Dependabot の bump は `uv lock --upgrade-package fastapi==0.165.2` で戻した) |
+| pydantic-ai-slim | 2.83.0(2026-12-19 公開、2026-12-22 にハブへ取り込み) | 同左 | |
+| ruff / FastAPI | 0.17.8 / 0.168.3 | 同左 | FastAPI 0.166.0 以降は logfire 6.3.0 以上が必要(6.2.0 以下は `instrument_fastapi` が起動時に落ちる)。`services/api` の下限は `logfire>=6.3.0` |
 
 ### 9.3 CI の統一事項
 
@@ -350,6 +352,7 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
   `tsconfig.json` の `es2026` と、7.1 のコンパイラ API(`typescript/ast`、`typescript/sync`)を読む 26 本のテストが 7.0.2 では通らない。
   `from-genai-to-agentic-ai`(7.1.0-dev の exact pin)は、解説モジュール 1-1 が 7.1 先行版の方針を前提にしている。
   両者とも **7.1.0 の stable が公開されたら stable へ上げる**(解除条件)。それまで 7.0.2 には戻さない。
+  2026-12-17 に stable の 7.1.2 が公開され、解除条件は成立した(ハブは 2026-12-22 に取り込み済み)。
 - **`pnpm`**: npm の `latest` タグ(12.26.0)を採る。`next-12` タグの 12.27.0 は本番・学習には入れない。
 
 ### 9.5 クールダウン表(2026-12-10 の決定)
