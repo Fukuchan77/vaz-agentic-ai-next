@@ -84,9 +84,9 @@ updates:
     directory: "/services/agent"
     schedule:
       interval: "weekly"
-    # Same 24h publish-window rationale as the npm block above. pnpm's
-    # `minimumReleaseAge` has no uv equivalent to mirror, so here the cooldown is
-    # the only thing keeping the sidecar off freshly-published versions.
+    # Same 24h publish-window rationale as the npm block above. The uv equivalent of
+    # pnpm's `minimumReleaseAge` is `exclude-newer = "24 hours"` in the lane's
+    # pyproject `[tool.uv]` (guarded by tests/repo/dependabot.spec.ts); keep them equal.
     cooldown:
       default-days: 1
     groups:
