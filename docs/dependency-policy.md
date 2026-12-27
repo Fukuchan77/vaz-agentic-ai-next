@@ -290,21 +290,21 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 | 項目 | 本番・学習の目標 | 検証 | 備考 |
 |---|---|---|---|
 | Node | 26.15.1(ハブも `mise.toml` で exact。2026-12-17 公開、2026-12-19 にハブへ取り込み) | 26.15.1 | ハブの Dockerfile は `ARG NODE_VERSION` が `mise.toml` の major に一致する(guard あり) |
-| pnpm | 12.30.1(npm の `latest`。2026-12-17 公開、2026-12-19 にハブへ取り込み) | 12.30.1 以降 | ハブは `packageManager` と Dockerfile の `PNPM_VERSION` を同時に動かす |
+| pnpm | 12.31.0(npm の `latest`。2026-12-25 公開、2026-12-27 にハブへ取り込み) | 12.31.0 以降 | ハブは `packageManager` と Dockerfile の `PNPM_VERSION` を同時に動かす |
 | TypeScript | 7.1.2(stable。2026-12-17 公開、2026-12-22 にハブへ取り込み)。`@vaz/schemas` の 6.0.3 は ADR-0009 の隔離 | 7.2-dev | 7.1 の stable が出たので §9.4 の解除条件は成立した(学習用の更新は各リポジトリで行う) |
 | Next.js | 16.5.3 | 16.6 canary | |
 | React | 19.3.1 | 19.3.1 | |
-| ai / @ai-sdk/react | 7.1.16 / 4.0.212(組で上げる。2026-12-22 にハブへ取り込み) | 同左 | |
+| ai / @ai-sdk/react | 7.1.20 / 4.0.216(組で上げる。2026-12-27 にハブへ取り込み) | 同左 | |
 | Zod / Tailwind / Vitest | 4.6.7 / 4.3.5 / 5.1.2 | 同左 | |
 | Playwright | 1.66.1。ブラウザは chromium と webkit の 2 系 (Firefox は外す) | 1.67 alpha | |
-| Biome | 2.6.11 | 同左 | |
+| Biome | 2.6.12 | 同左 | |
 | uv | 0.14.0(2026-12-17 公開、2026-12-19 にハブへ取り込み) | `latest` | 0.14 は破壊的変更を含むが、削除・変更されたオプションはハブで使っておらず、両レーンの `uv.lock` は不変。macOS ではシステムの証明書ストアを使うようになる(Linux は同梱の CA のまま) |
-| pydantic-ai-slim | 2.83.0(2026-12-19 公開、2026-12-22 にハブへ取り込み) | 同左 | |
-| ruff / FastAPI | 0.17.8 / 0.168.3 | 同左 | FastAPI 0.166.0 以降は logfire 6.3.0 以上が必要(6.2.0 以下は `instrument_fastapi` が起動時に落ちる)。`services/api` の下限は `logfire>=6.3.0` |
+| pydantic-ai-slim | 2.84.0(2026-12-23 公開、2026-12-27 にハブへ取り込み) | 同左 | |
+| ruff / FastAPI | 0.17.8 / 0.168.5 | 同左 | FastAPI 0.166.0 以降は logfire 6.3.0 以上が必要(6.2.0 以下は `instrument_fastapi` が起動時に落ちる)。`services/api` の下限は `logfire>=6.3.0` |
 
 ### 9.3 CI の統一事項
 
-- すべての `uses:` を 40 桁 SHA で固定する。`actions/checkout` は v7.0.1、`jdx/mise-action` は v5.6.0(ハブは 2026-12-13 に上げた。他リポジトリは次の定期更新で追随)、`actions/upload-artifact` は v7.0.2 にそろえる。
+- すべての `uses:` を 40 桁 SHA で固定する。`actions/checkout` は v7.0.1、`jdx/mise-action` は v5.7.0(ハブは 2026-12-27 に上げた。他リポジトリは次の定期更新で追随)、`actions/upload-artifact` は v7.0.2 にそろえる。
 - すべての `actions/checkout` に `persist-credentials: false` を付ける(ジョブのトークンを `.git/config` に残さない)。ハブは `tests/repo/ci-workflows.spec.ts` が守る。他のリポジトリは 2026-12-11 に同じ変更を入れた(`secure-dev-roadmap` / `from-genai-to-agentic-ai` / `genai-lab-ts` は設定済み)。
 - 本番と学習の `runs-on` は `ubuntu-24.04` に固定する。検証は `ubuntu-latest` でよい。
 - PR で動くワークフローを持つ(検証の `next-agentic-stack` も `pull_request` を足した)。
@@ -319,7 +319,7 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 | 項目 | 目標の版 | 備考 |
 |---|---|---|
 | `actions/checkout` | v7.0.1 | 全リポジトリ一致 |
-| `jdx/mise-action` | v5.6.0(ハブのみ。他は v5.5.0) | `secure-dev-roadmap` は 7 日クールダウンのため v5.4.0 のまま(次の定期更新で解消) |
+| `jdx/mise-action` | v5.7.0(ハブのみ。他は v5.5.0) | `secure-dev-roadmap` は 7 日クールダウンのため v5.4.0 のまま(次の定期更新で解消) |
 | `actions/upload-artifact` | v7.0.2 | 全リポジトリ一致 |
 | `github/codeql-action` | v4.39.5 | ハブ・`next-agentic-stack`・`pydantic-ai-sandbox`。`secure-dev-roadmap` は 2026-12-07 に導入(`docling-llamaindex-pipeline` も同日)。学習用の `from-genai-to-agentic-ai` と `genai-lab-ts` は 2026-12-11 に導入。言語は §9.3.2 |
 | `gitleaks/gitleaks-action` | v3.0.0 | `pydantic-ai-sandbox` を v2.3.9 から更新 |
