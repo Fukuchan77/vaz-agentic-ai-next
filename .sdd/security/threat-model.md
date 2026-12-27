@@ -37,7 +37,8 @@ below are `CRITICAL`/`STANDARD`.
 | B1 | `POST /api/chat` | `apps/web/src/app/api/chat/route.ts:26` | Full client-supplied UIMessage history (user + assistant roles; part types on a per-role allow-list, so no `file` / `source-url` URL fetch; part contents loose). Session and rate limit per ADR-0013 |
 | B2 | `POST /api/jobs` | `apps/web/src/app/api/jobs/route.ts:32` | Supervisor plan (≤ `MAX_PLAN_STEPS`=20), `Idempotency-Key` header (becomes `jobId`), no auth required |
 | B3 | `POST /api/jobs/:id/approve` | `apps/web/src/app/api/jobs/[id]/approve/route.ts:59` | jobId path param, strict approval body incl. edited `args` |
-| B4 | `GET /api/jobs/:id/stream` | `apps/web/src/app/api/jobs/[id]/stream/route.ts:38` | jobId path param; relays Redis channel content |
+| B4 | `GET /api/jobs/:id/stream` | `apps/web/src/app/api/jobs/[id]/stream/route.ts:38` | jobId path param; replays stored events, then relays Redis channel content |
+| B4a | `GET /api/jobs`, `GET /api/jobs/:id` | `apps/web/src/app/api/jobs/route.ts`, `apps/web/src/app/api/jobs/[id]/route.ts` | jobId path param; own jobs only. With `AUTH_REQUIRED=false` (refused in production), ownerless jobs are readable and approvable without a session |
 | B5 | `POST /api/agent-api/stream` | `apps/web/src/app/api/agent-api/stream/route.ts:39` | `{ message }` (≤32k), signed-in only; upstream SSE frames validated |
 | B6 | Auth.js session → role | `apps/web/src/lib/auth.ts:75` | IdP id_token claims (email → `ADMIN_EMAILS`) |
 | B7 | LLM output → tool calls | `packages/agents/src/chat-agent.ts:287`, `packages/agents/src/approval-policy.ts:179` | Model-chosen tool name/input, steered by user text or retrieved corpus |
@@ -53,7 +54,7 @@ below are `CRITICAL`/`STANDARD`.
 | Actor | Reaches |
 |-------|---------|
 | Unauthenticated internet user | B1, B2 (both accept anonymous requests), B11 if the sidecar port is reachable |
-| Authenticated member (any IdP user in the tenant) | B1–B5; B3/B4 for jobs it owns or `userId: null` jobs |
+| Authenticated member (any IdP user in the tenant) | B1–B5 (incl. B4a); B3/B4 for jobs it owns or `userId: null` jobs |
 | Malicious document author (RAG corpus) | B8 → B7 (indirect prompt injection toward `sendEmail`) |
 | Network-adjacent attacker (same LAN as a dev box / cluster) | B9, B10, Postgres, B11 via compose ports bound on all interfaces with dev defaults |
 | Holder of the shared `API_SERVICE_KEY` | B12 (single principal) |

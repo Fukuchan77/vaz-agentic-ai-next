@@ -69,7 +69,7 @@ test("streams and accumulates valid job events until the response body closes", 
 		}),
 	);
 
-	const { result } = renderHook(() => useJobStream(jobId));
+	const { result } = renderHook(() => useJobStream(jobId, { maxRetries: 0 }));
 
 	expect(fetchMock).toHaveBeenCalledWith(
 		`/api/jobs/${jobId}/stream`,
@@ -84,15 +84,20 @@ test("streams and accumulates valid job events until the response body closes", 
 test("drops a malformed event frame without surfacing it as an error", async () => {
 	const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
 	fetchMock.mockResolvedValue(
-		new Response(sseStream([sseFrame({ type: "not-a-real-type" }), sseFrame(stepStartEvent)]), {
-			status: 200,
-		}),
+		new Response(
+			sseStream([
+				sseFrame({ type: "not-a-real-type" }),
+				sseFrame(stepStartEvent),
+				sseFrame(completionEvent),
+			]),
+			{ status: 200 },
+		),
 	);
 
-	const { result } = renderHook(() => useJobStream(jobId));
+	const { result } = renderHook(() => useJobStream(jobId, { maxRetries: 0 }));
 
 	await waitFor(() => expect(result.current.status).toBe("closed"));
-	expect(result.current.events).toEqual([stepStartEvent]);
+	expect(result.current.events).toEqual([stepStartEvent, completionEvent]);
 	expect(result.current.error).toBeNull();
 	expect(consoleError).toHaveBeenCalled();
 
@@ -102,7 +107,7 @@ test("drops a malformed event frame without surfacing it as an error", async () 
 test("surfaces a fetch rejection as an error status", async () => {
 	fetchMock.mockRejectedValue(new Error("network down"));
 
-	const { result } = renderHook(() => useJobStream(jobId));
+	const { result } = renderHook(() => useJobStream(jobId, { maxRetries: 0 }));
 
 	await waitFor(() => expect(result.current.status).toBe("error"));
 	expect(result.current.error).toBeInstanceOf(Error);
@@ -112,7 +117,7 @@ test("surfaces a fetch rejection as an error status", async () => {
 test("surfaces a non-ok response as an error status", async () => {
 	fetchMock.mockResolvedValue(new Response(null, { status: 500 }));
 
-	const { result } = renderHook(() => useJobStream(jobId));
+	const { result } = renderHook(() => useJobStream(jobId, { maxRetries: 0 }));
 
 	await waitFor(() => expect(result.current.status).toBe("error"));
 	expect(result.current.error).toBeInstanceOf(Error);
@@ -121,7 +126,7 @@ test("surfaces a non-ok response as an error status", async () => {
 test("aborts the in-flight request on unmount", async () => {
 	fetchMock.mockResolvedValue(new Response(sseStream([]), { status: 200 }));
 
-	const { unmount } = renderHook(() => useJobStream(jobId));
+	const { unmount } = renderHook(() => useJobStream(jobId, { maxRetries: 0 }));
 
 	await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
 	const signal = fetchMock.mock.calls[0]?.[1]?.signal as AbortSignal;
@@ -132,4 +137,49 @@ test("aborts the in-flight request on unmount", async () => {
 	});
 
 	expect(signal.aborted).toBe(true);
+});
+
+function respond(...frames: unknown[]) {
+	return new Response(sseStream(frames.map(sseFrame)), { status: 200 });
+}
+
+test("reconnects when the stream ends early and merges the replayed history", async () => {
+	fetchMock
+		.mockResolvedValueOnce(respond(stepStartEvent))
+		.mockResolvedValueOnce(respond(stepStartEvent, completionEvent));
+
+	const { result } = renderHook(() => useJobStream(jobId, { retryDelayMs: 1 }));
+
+	await waitFor(() => expect(result.current.status).toBe("closed"));
+	expect(fetchMock).toHaveBeenCalledTimes(2);
+	expect(result.current.events).toEqual([stepStartEvent, completionEvent]);
+});
+
+test("retries a 404 because a new job has no row yet", async () => {
+	fetchMock
+		.mockResolvedValueOnce(new Response(null, { status: 404 }))
+		.mockResolvedValueOnce(respond(completionEvent));
+
+	const { result } = renderHook(() => useJobStream(jobId, { retryDelayMs: 1 }));
+
+	await waitFor(() => expect(result.current.status).toBe("closed"));
+	expect(result.current.events).toEqual([completionEvent]);
+});
+
+test("does not retry a refused request", async () => {
+	fetchMock.mockResolvedValue(new Response(null, { status: 403 }));
+
+	const { result } = renderHook(() => useJobStream(jobId, { retryDelayMs: 1 }));
+
+	await waitFor(() => expect(result.current.status).toBe("error"));
+	expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+test("gives up after maxRetries", async () => {
+	fetchMock.mockRejectedValue(new Error("network down"));
+
+	const { result } = renderHook(() => useJobStream(jobId, { maxRetries: 2, retryDelayMs: 1 }));
+
+	await waitFor(() => expect(result.current.status).toBe("error"));
+	expect(fetchMock).toHaveBeenCalledTimes(3);
 });

@@ -5,6 +5,7 @@ import { createInngestEngine } from "@vaz/worker/src/inngest";
 import { type DurableEngine, type JobRequest, submitJob } from "@vaz/worker/src/main";
 import { z } from "zod";
 import { guardCostRoute } from "@/lib/access-guard";
+import { listJobs, resolveJobCaller } from "@/lib/jobs";
 
 /**
  * `POST /api/jobs` — submit a supervisor workflow for durable execution.
@@ -72,4 +73,16 @@ export async function POST(req: Request) {
 	// 202: the job is durably enqueued, not yet executed — mirrors the
 	// web↔worker decoupling (execution progress arrives over the SSE stream).
 	return Response.json({ jobId: request.jobId }, { status: 202 });
+}
+
+/** `GET /api/jobs` — the caller's jobs, newest first. */
+export async function GET() {
+	const caller = await resolveJobCaller();
+	if (!caller.ok) return caller.response;
+	try {
+		return Response.json({ jobs: await listJobs(caller.callerId) });
+	} catch (error) {
+		console.error("Failed to list jobs", error);
+		return Response.json({ error: "Service unavailable" }, { status: 500 });
+	}
 }

@@ -2,6 +2,7 @@
 
 import { useChat } from "@ai-sdk/react";
 import { lastAssistantMessageIsCompleteWithApprovalResponses } from "ai";
+import Link from "next/link";
 import { StreamingStatus } from "@/components/agent-ui/StreamingStatus";
 import { Button } from "@/components/ui/button";
 import { ChatComposer } from "./ChatComposer";
@@ -41,6 +42,9 @@ export function Chat() {
 			<h1 className="mb-2 text-xl font-semibold">vaz-agentic-ai-next</h1>
 			<p className="mb-6 text-sm text-muted-foreground">
 				Vercel AI SDK × Next.js App Router × Zod — streaming chat demo
+				<Link className="ml-3 underline" href="/jobs">
+					ジョブ
+				</Link>
 			</p>
 
 			<div className="flex flex-col gap-3 mb-6 min-h-48" aria-live="polite">
