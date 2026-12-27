@@ -119,6 +119,34 @@ test("returns 400 when the request fails schema validation", async () => {
 	expect(createChatAgent).not.toHaveBeenCalled();
 });
 
+test("passes the request's abort signal to the agent", async () => {
+	vi.spyOn(console, "error").mockImplementation(() => {});
+	const stream = vi.fn().mockRejectedValue(new Error("boom"));
+	createChatAgent.mockReturnValue({ stream });
+	const request = jsonRequest(validBody);
+
+	await POST(request);
+
+	expect(stream).toHaveBeenCalledWith(expect.objectContaining({ abortSignal: request.signal }));
+});
+
+test("returns 400 for a file part without reaching the agent", async () => {
+	const res = await POST(
+		jsonRequest({
+			messages: [
+				{
+					id: "m1",
+					role: "user",
+					parts: [{ type: "file", mediaType: "image/png", url: "https://example.com/a.png" }],
+				},
+			],
+		}),
+	);
+
+	expect(res.status).toBe(400);
+	expect(createChatAgent).not.toHaveBeenCalled();
+});
+
 describe("access guard", () => {
 	const signedIn = () => {
 		authMock.mockResolvedValue({ user: { id: "user_1", role: "member" } });

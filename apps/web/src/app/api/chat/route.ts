@@ -85,6 +85,8 @@ export async function POST(req: Request) {
 	try {
 		const result = await createChatAgent(deps).stream({
 			messages: parsed.data.messages as UIMessage[],
+			// Stop button / disconnect: stop the provider call, not just the response.
+			abortSignal: req.signal,
 		});
 
 		return createUIMessageStreamResponse({
