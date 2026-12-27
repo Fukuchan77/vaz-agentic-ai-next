@@ -157,4 +157,19 @@ describe("authorizeJobAccess — shared approve/stream authorization policy", ()
 
 		expect(result).toEqual({ ok: true, callerId: "user-2" });
 	});
+
+	test("AUTH_REQUIRED=false: an anonymous caller reaches only a job without an owner", async () => {
+		vi.stubEnv("AUTH_REQUIRED", "false");
+		withSession(null);
+		const { authorizeJobAccess } = await import("@/lib/jobs");
+
+		findOwnerUserIdMock.mockResolvedValue({ found: true, userId: null });
+		await expect(authorizeJobAccess(JOB_ID)).resolves.toEqual({ ok: true, callerId: null });
+
+		findOwnerUserIdMock.mockResolvedValue({ found: true, userId: "user-1" });
+		const denied = await authorizeJobAccess(JOB_ID);
+		expect(denied.ok).toBe(false);
+		if (!denied.ok) expect(denied.response.status).toBe(403);
+		vi.unstubAllEnvs();
+	});
 });

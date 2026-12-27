@@ -1,7 +1,8 @@
 import { auditLog, job, jobEvent, jobStep } from "@vaz/db/schema";
 import type { AuditEntry } from "@vaz/schemas/deps";
-import type { JobEvent } from "@vaz/schemas/workflows";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import type { JobStatus, JobSummary } from "@vaz/schemas/jobs";
+import { type JobEvent, jobEventSchema } from "@vaz/schemas/workflows";
+import { and, asc, desc, eq, inArray, isNull, notInArray, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import type { AuditLogStore } from "./audit";
 import type { JobEventStore } from "./events";
@@ -106,6 +107,19 @@ export interface JobOwnerLookup {
 export interface JobStore {
 	insert(row: JobInsert): Promise<void>;
 	findOwnerUserId(jobId: string): Promise<JobOwnerLookup>;
+	/** Move a job to `status`. A `completed` or `failed` job never changes again. */
+	setStatus(jobId: string, status: JobStatus): Promise<void>;
+}
+
+/** Read side used by `apps/web`: job list / detail and the event history. */
+export interface JobReadStore {
+	/** Newest first. `userId: null` lists only jobs that have no owner. */
+	list(userId: string | null, limit: number): Promise<JobSummary[]>;
+	find(jobId: string): Promise<JobSummary | null>;
+	/** Steps that are waiting for an approval decision. */
+	pendingStepIds(jobId: string): Promise<string[]>;
+	/** Stored events, oldest first. Rows that no longer parse are skipped. */
+	events(jobId: string): Promise<JobEvent[]>;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -313,6 +327,60 @@ export function createJobStore(db: PgDatabase<PgQueryResultHKT>): JobStore {
 				return { found: false, userId: null };
 			}
 			return { found: true, userId: rows[0].userId };
+		},
+		async setStatus(jobId, status) {
+			await db
+				.update(job)
+				.set({ status })
+				.where(and(eq(job.id, jobId), notInArray(job.status, ["completed", "failed"])));
+		},
+	};
+}
+
+const summaryColumns = { id: job.id, status: job.status, createdAt: job.createdAt };
+
+function toJobSummary(row: { id: string; status: JobStatus; createdAt: Date }): JobSummary {
+	return { id: row.id, status: row.status, createdAt: row.createdAt.toISOString() };
+}
+
+/** Drizzle-backed {@link JobReadStore}. */
+export function createJobReadStore(db: PgDatabase<PgQueryResultHKT>): JobReadStore {
+	return {
+		async list(userId, limit) {
+			const rows = await db
+				.select(summaryColumns)
+				.from(job)
+				.where(userId === null ? isNull(job.userId) : eq(job.userId, userId))
+				.orderBy(desc(job.createdAt))
+				.limit(limit);
+			return rows.map(toJobSummary);
+		},
+		async find(jobId) {
+			const rows = await db.select(summaryColumns).from(job).where(eq(job.id, jobId)).limit(1);
+			return rows[0] ? toJobSummary(rows[0]) : null;
+		},
+		async pendingStepIds(jobId) {
+			const rows = await db
+				.select({ stepId: jobStep.stepId })
+				.from(jobStep)
+				.where(and(eq(jobStep.jobId, jobId), eq(jobStep.approvalState, "pending")));
+			return rows.map((row) => row.stepId);
+		},
+		async events(jobId) {
+			const rows = await db
+				.select({ type: jobEvent.type, ts: jobEvent.ts, payload: jobEvent.payload })
+				.from(jobEvent)
+				.where(eq(jobEvent.jobId, jobId))
+				.orderBy(asc(jobEvent.ts));
+			return rows.flatMap((row) => {
+				const parsed = jobEventSchema.safeParse({
+					...(row.payload as Record<string, unknown> | null),
+					jobId,
+					type: row.type,
+					ts: row.ts.toISOString(),
+				});
+				return parsed.success ? [parsed.data] : [];
+			});
 		},
 	};
 }

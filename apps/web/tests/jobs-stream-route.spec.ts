@@ -15,12 +15,13 @@ import { GET } from "@/app/api/jobs/[id]/stream/route";
  * below are unaffected.
  */
 
-const { createClient, authorizeJobAccess } = vi.hoisted(() => ({
+const { createClient, authorizeJobAccess, findJobEvents } = vi.hoisted(() => ({
 	createClient: vi.fn(),
 	authorizeJobAccess: vi.fn(),
+	findJobEvents: vi.fn(),
 }));
 vi.mock("redis", () => ({ createClient }));
-vi.mock("@/lib/jobs", () => ({ authorizeJobAccess }));
+vi.mock("@/lib/jobs", () => ({ authorizeJobAccess, findJobEvents }));
 
 interface FakeRedisClient {
 	on: ReturnType<typeof vi.fn>;
@@ -66,6 +67,7 @@ function getReader(res: Response): ReadableStreamDefaultReader<Uint8Array> {
 beforeEach(() => {
 	vi.clearAllMocks();
 	authorizeJobAccess.mockResolvedValue({ ok: true, callerId: ownerUserId });
+	findJobEvents.mockResolvedValue([]);
 });
 
 describe("authorization + validation", () => {
@@ -247,4 +249,65 @@ test("drops frames that are not valid JobEvents or belong to another job, and re
 
 	const { value } = await getReader(res).read();
 	expect(new TextDecoder().decode(value)).toBe(`data: ${JSON.stringify(valid)}\n\n`);
+});
+
+const started = {
+	jobId,
+	ts: "2026-01-01T00:00:00.000Z",
+	type: "step-start",
+	stepId: jobId,
+	kind: "rag-research",
+};
+const finished = { jobId, ts: "2026-01-01T00:00:05.000Z", type: "completion" };
+
+async function readAll(res: Response): Promise<unknown[]> {
+	const text = await res.text();
+	return text
+		.split("\n\n")
+		.filter((frame) => frame.startsWith("data: "))
+		.map((frame) => JSON.parse(frame.slice(6)));
+}
+
+test("replays stored events first, once each, and closes on a stored terminal event", async () => {
+	const fakeClient = makeFakeClient();
+	createClient.mockReturnValue(fakeClient);
+	// The engine re-runs the function body, so the same step-start is stored twice.
+	findJobEvents.mockResolvedValue([
+		started,
+		{ ...started, ts: "2026-01-01T00:00:01.000Z" },
+		finished,
+	]);
+
+	const res = await GET(streamRequest(), { params: Promise.resolve({ id: jobId }) });
+
+	await expect(readAll(res)).resolves.toEqual([started, finished]);
+	await vi.waitFor(() => expect(fakeClient.quit).toHaveBeenCalledTimes(1));
+});
+
+test("sends events published while the history was loading after it, without copies", async () => {
+	const fakeClient = makeFakeClient();
+	createClient.mockReturnValue(fakeClient);
+	findJobEvents.mockImplementation(async () => {
+		fakeClient.emit(JSON.stringify(started));
+		fakeClient.emit(JSON.stringify(finished));
+		return [started];
+	});
+
+	const res = await GET(streamRequest(), { params: Promise.resolve({ id: jobId }) });
+
+	await expect(readAll(res)).resolves.toEqual([started, finished]);
+});
+
+test("keeps streaming live events when the history cannot be read", async () => {
+	const fakeClient = makeFakeClient();
+	createClient.mockReturnValue(fakeClient);
+	vi.spyOn(console, "error").mockImplementation(() => {});
+	findJobEvents.mockRejectedValue(new Error("db down"));
+
+	const res = await GET(streamRequest(), { params: Promise.resolve({ id: jobId }) });
+	await vi.waitFor(() => expect(findJobEvents).toHaveBeenCalled());
+	await new Promise((resolve) => setTimeout(resolve, 0));
+	fakeClient.emit(JSON.stringify(finished));
+
+	await expect(readAll(res)).resolves.toEqual([finished]);
 });

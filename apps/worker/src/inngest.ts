@@ -6,6 +6,7 @@ import {
 	type ApprovalGate,
 	createJobHandler,
 	DEFAULT_APPROVAL_TIMEOUT,
+	failJob,
 	JOB_FUNCTION_CONFIG,
 	JOB_REQUESTED_EVENT,
 	type JobRequest,
@@ -102,6 +103,10 @@ export function registerJobFunction(
 			id: JOB_FUNCTION_CONFIG.id,
 			retries: JOB_FUNCTION_CONFIG.retries,
 			triggers: [{ event: JOB_REQUESTED_EVENT }],
+			// Runs once, after the last retry. `event.data.event` is the original event.
+			onFailure: async ({ event }: { event: { data: { event: { data: unknown } } } }) => {
+				await failJob(deps, event.data.event.data as JobRequest, options);
+			},
 		},
 		// Inngest's ctx is richer than InngestJobContextLike; narrow it at the edge.
 		(ctx: { event: { data: unknown }; step: InngestStepLike }) =>

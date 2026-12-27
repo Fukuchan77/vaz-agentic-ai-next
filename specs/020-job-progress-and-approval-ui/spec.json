@@ -1,0 +1,21 @@
+{
+	"feature_name": "020-job-progress-and-approval-ui",
+	"language": "ja",
+	"phase": "implementation-complete",
+	"created_at": "2026-12-27T22:30:00+0900",
+	"updated_at": "2026-12-27T22:30:00+0900",
+	"project_description": "ジョブの状態を更新し、進捗の履歴を再表示し、ジョブの投入・一覧・詳細・承認の画面を作る。",
+	"source_documents": {
+		"origin": "承認者 GitHub アカウント `Fukuchan77` の依頼(2026-12-27、hub のジョブ機能: 状態更新、進捗の再表示、承認画面)",
+		"governance": [
+			".sdd/memory/constitution.md",
+			"docs/adr/0013-api-access-guard.md",
+			"docs/adr/0005-durable-workflow-engine.md"
+		]
+	},
+	"approvals": {
+		"requirements": { "generated": true, "approved": false },
+		"design": { "generated": true, "approved": false },
+		"tasks": { "generated": true, "approved": false }
+	}
+}

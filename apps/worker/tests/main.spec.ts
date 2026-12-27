@@ -155,6 +155,7 @@ describe("runJob — job ownership persistence", () => {
 					inserted.push(row);
 				},
 				findOwnerUserId: async () => ({ found: false, userId: null }),
+				setStatus: async () => {},
 			},
 			specialists: {
 				"data-processing": async () => ({ kind: "data-processing", result: "ok" }),
@@ -173,6 +174,7 @@ describe("runJob — job ownership persistence", () => {
 						throw new Error("db unreachable");
 					},
 					findOwnerUserId: async () => ({ found: false, userId: null }),
+					setStatus: async () => {},
 				},
 				specialists: {
 					"data-processing": async () => {

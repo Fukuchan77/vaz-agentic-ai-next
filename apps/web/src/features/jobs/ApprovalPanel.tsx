@@ -1,27 +1,16 @@
 "use client";
 
-import type { JobEvent, SpecialistKind } from "@vaz/schemas/workflows";
+import type { JobEvent } from "@vaz/schemas/workflows";
 import { useState } from "react";
 import { ApprovalCard } from "@/components/agent-ui/ApprovalCard";
-import { useJobStream } from "./useJobStream";
-
-/**
- * Client-side mirror of the worker's `requiresApproval(stepId)` predicate
- * (`apps/worker/src/main.ts`), extended with the specialist `kind` carried on
- * the `step-start` event: the approval UI decides "which step is destructive"
- * from the step-start event (`kind`) plus the `requiresApproval` predicate.
- * The worker's own gate is wired but not yet activated for any kind, so the
- * default here is likewise inert (`() => false`) — a caller opts specific kinds
- * in once the server side activates them, rather than this panel guessing.
- */
-export type RequiresApprovalPredicate = (step: { stepId: string; kind: SpecialistKind }) => boolean;
 
 export interface ApprovalPanelProps {
 	jobId: string;
-	requiresApproval?: RequiresApprovalPredicate;
+	events: JobEvent[];
+	/** Steps the server reports as waiting for a decision (`GET /api/jobs/:id`). */
+	pendingStepIds: string[];
 }
 
-type StepStartEvent = JobEvent & { type: "step-start" };
 type ErrorEvent = JobEvent & { type: "error" };
 
 /** Approval-denial reasons the worker's `ApprovalDeniedError` may surface as
@@ -30,40 +19,10 @@ type ErrorEvent = JobEvent & { type: "error" };
  * human-readable `message` string. */
 const APPROVAL_DENIAL_REASONS = new Set(["rejected", "expired", "misconfigured"]);
 
-/**
- * The most recent `step-start` event that (a) satisfies `requiresApproval` and
- * (b) has no later `completion`/`error` for the same `stepId` yet. The
- * supervisor dispatches steps strictly one at a time (`packages/agents/src/
- * supervisor.ts`), so at most one step is ever actually unresolved — this
- * scans defensively rather than assuming that invariant.
- */
-function findPendingStep(
-	events: JobEvent[],
-	requiresApproval: RequiresApprovalPredicate,
-): StepStartEvent | null {
-	const resolvedStepIds = new Set(
-		events
-			.filter((event) => event.type === "completion" || event.type === "error")
-			.map((event) => (event as { stepId?: string }).stepId)
-			.filter((id): id is string => id !== undefined),
-	);
-
-	let pending: StepStartEvent | null = null;
-	for (const event of events) {
-		if (event.type !== "step-start") continue;
-		if (resolvedStepIds.has(event.stepId)) continue;
-		if (!requiresApproval({ stepId: event.stepId, kind: event.kind })) continue;
-		pending = event;
-	}
-	return pending;
-}
-
+/** The latest step error, else the latest job-level one (which carries no detail). */
 function findLatestError(events: JobEvent[]): ErrorEvent | null {
-	for (let index = events.length - 1; index >= 0; index -= 1) {
-		const event = events[index];
-		if (event?.type === "error") return event;
-	}
-	return null;
+	const errors = events.filter((event): event is ErrorEvent => event.type === "error");
+	return errors.filter((event) => event.stepId).at(-1) ?? errors.at(-1) ?? null;
 }
 
 /** Reads an approval-denial reason off the error event's structured `code` + `stepId`. */
@@ -78,7 +37,15 @@ function parseDenial(error: ErrorEvent): { stepId: string; reason: string } | nu
  * idiomatic React reset-on-identity-change, in place of a `useEffect` that
  * would otherwise reset local state without ever reading `step` in its body.
  */
-function ApprovalDecisionForm({ jobId, step }: { jobId: string; step: StepStartEvent }) {
+function ApprovalDecisionForm({
+	jobId,
+	stepId,
+	kind,
+}: {
+	jobId: string;
+	stepId: string;
+	kind: string | undefined;
+}) {
 	const [argsText, setArgsText] = useState("");
 	const [argsError, setArgsError] = useState<string | null>(null);
 	const [submitting, setSubmitting] = useState(false);
@@ -103,7 +70,7 @@ function ApprovalDecisionForm({ jobId, step }: { jobId: string; step: StepStartE
 				method: "POST",
 				headers: { "content-type": "application/json" },
 				body: JSON.stringify({
-					toolCallId: step.stepId,
+					toolCallId: stepId,
 					decision,
 					...(args !== undefined ? { args } : {}),
 				}),
@@ -126,7 +93,7 @@ function ApprovalDecisionForm({ jobId, step }: { jobId: string; step: StepStartE
 	return (
 		<>
 			<ApprovalCard
-				toolName={`${step.kind} ステップ (${step.stepId}) が承認待ちです。`}
+				toolName={`${kind ?? "不明な"} ステップ (${stepId}) が承認待ちです。`}
 				editableArguments={argsText}
 				onEditableArgumentsChange={(value) => {
 					setArgsText(value);
@@ -148,18 +115,25 @@ function ApprovalDecisionForm({ jobId, step }: { jobId: string; step: StepStartE
 	);
 }
 
-export function ApprovalPanel({ jobId, requiresApproval = () => false }: ApprovalPanelProps) {
-	const { events, status, error: streamError } = useJobStream(jobId);
-
-	const pendingStep = findPendingStep(events, requiresApproval);
+export function ApprovalPanel({ jobId, events, pendingStepIds }: ApprovalPanelProps) {
+	// The supervisor runs one step at a time, so at most one is pending.
+	const pendingStepId = pendingStepIds[0];
+	const stepStart = events.find(
+		(event) => event.type === "step-start" && event.stepId === pendingStepId,
+	);
 	const latestError = findLatestError(events);
 	const denial = latestError ? parseDenial(latestError) : null;
 
 	return (
 		<div>
-			<h2>承認</h2>
-			{pendingStep ? (
-				<ApprovalDecisionForm key={pendingStep.stepId} jobId={jobId} step={pendingStep} />
+			<h2 className="mb-2 font-semibold">承認</h2>
+			{pendingStepId ? (
+				<ApprovalDecisionForm
+					key={pendingStepId}
+					jobId={jobId}
+					stepId={pendingStepId}
+					kind={stepStart?.type === "step-start" ? stepStart.kind : undefined}
+				/>
 			) : denial ? (
 				<ApprovalCard
 					toolName="承認が完了しませんでした"
@@ -171,13 +145,6 @@ export function ApprovalPanel({ jobId, requiresApproval = () => false }: Approva
 				<ApprovalCard
 					toolName="エラー"
 					errorText={latestError.message}
-					onApprove={() => {}}
-					onDeny={() => {}}
-				/>
-			) : status === "error" && streamError ? (
-				<ApprovalCard
-					toolName="接続エラー"
-					errorText={streamError.message}
 					onApprove={() => {}}
 					onDeny={() => {}}
 				/>

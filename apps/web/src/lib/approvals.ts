@@ -210,7 +210,8 @@ export async function claimApprovalTargets(
 /** Options for {@link recordApprovalDecisions}. */
 export interface RecordApprovalDecisionsOptions {
 	jobId: string;
-	callerId: string;
+	/** `null` only when `AUTH_REQUIRED=false`. */
+	callerId: string | null;
 	decisions: ApprovalDecision[];
 	audit: AuditSink | undefined;
 	logger: Logger;

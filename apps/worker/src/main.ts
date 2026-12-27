@@ -220,6 +220,8 @@ export interface CreateDurableStepRunnerOptions {
 	 * Required when `jobStepStore` is injected; ignored otherwise.
 	 */
 	now?: () => Date;
+	/** Records `suspended` while a step waits and `running` once a decision arrives. */
+	jobStore?: JobStore;
 }
 
 /**
@@ -256,18 +258,23 @@ export function createDurableStepRunner(
 		approvalTimeout = DEFAULT_APPROVAL_TIMEOUT,
 		jobStepStore,
 		now,
+		jobStore,
 	} = options;
 
 	return {
 		async run<T>(stepId: string, fn: (approvedArgs?: unknown) => Promise<T>): Promise<T> {
 			if (requiresApproval?.(stepId)) {
 				if (!approvalGate) throw new ApprovalDeniedError(stepId, "misconfigured");
+				// Written before registerPending, so nothing is awaited between
+				// registering the pending row and opening the gate.
+				await jobStore?.setStatus(jobId, "suspended");
 				// INV-1: registerPending is called in the same synchronous path,
 				// immediately before approvalGate is awaited — no intervening await.
 				// Idempotency is the store's responsibility (`ON CONFLICT DO NOTHING`);
 				// this call is unconditional so Inngest function-body replays work safely.
 				await jobStepStore?.registerPending(jobId, stepId, now?.() ?? new Date());
 				const decision = await approvalGate({ jobId, stepId, timeout: approvalTimeout });
+				await jobStore?.setStatus(jobId, "running");
 				if (decision === null) throw new ApprovalDeniedError(stepId, "expired");
 				if (!decision.approved) throw new ApprovalDeniedError(stepId, "rejected");
 				return engineStep.run(stepId, () => fn(decision.args));
@@ -501,6 +508,7 @@ export async function runJob(
 				approvalGate,
 				approvalTimeout,
 				jobStepStore,
+				jobStore,
 				now: deps.now,
 			})
 		: engineStep;
@@ -515,6 +523,7 @@ export async function runJob(
 
 	try {
 		const results = await workflow.dispatch(plan, { jobId });
+		await jobStore?.setStatus(jobId, "completed");
 		jobSpan.end();
 		return results;
 	} catch (error) {
@@ -548,6 +557,27 @@ export function createJobHandler(
 			// is the approval gate unless a caller override was supplied.
 			approvalGate: options.approvalGate ?? waitForApproval,
 		});
+}
+
+/**
+ * Close a job the engine has given up on (every retry used). Marks it `failed`
+ * and emits the job-level `error` event that ends the progress stream. A failed
+ * attempt that will be retried does neither.
+ */
+export async function failJob(
+	deps: AgentDeps,
+	request: Pick<JobRequest, "jobId">,
+	options: Pick<RunJobOptions, "jobStore" | "emit"> = {},
+): Promise<void> {
+	const parsed = jobIdSchema.safeParse(request?.jobId);
+	if (!parsed.success) return;
+	await options.jobStore?.setStatus(parsed.data, "failed");
+	await options.emit?.({
+		jobId: parsed.data,
+		ts: deps.now().toISOString(),
+		type: "error",
+		message: "The job failed.",
+	});
 }
 
 /**
