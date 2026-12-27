@@ -12,7 +12,7 @@
 	},
 	"dependencies": {
 		"@vaz/schemas": "workspace:*",
-		"ai": "^7.1.16",
+		"ai": "^7.1.20",
 		"zod": "^4.6.7"
 	}
 }
