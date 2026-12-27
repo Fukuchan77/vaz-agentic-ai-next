@@ -2,7 +2,7 @@
 
 ## Project Description
 
-6 リポジトリが大きくなり、全体に追いつきにくい。submodule 案と monorepo 案を比較した結果([research.md](./research.md)、[ADR-0014](../../docs/adr/0014-repository-structure.md))、
+6 リポジトリが大きくなり、全体に追いつきにくい。submodule 案と monorepo 案を比較した結果([research.md](./research.md)、[ADR-0014](../../../docs/adr/0014-repository-structure.md))、
 submodule も全面 monorepo も採らず、**入口を 1 本にしたうえで、学習リポを `from-genai-to-agentic-ai` に集める段階統合**を進める。
 本 spec は段階(C0〜C3)ごとの要件を持ち、段ごとに別の PR で実装する。この spec 自体の PR は C0 以降のコードを含まない。
 

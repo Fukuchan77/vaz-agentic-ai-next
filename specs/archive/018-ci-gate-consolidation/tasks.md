@@ -12,6 +12,6 @@
 - [x] 4. README(英・日)、`AGENTS.md`、憲章 2.5.0 を更新する
   _Requirements:_ 5
   _Traces:_ REQ-5
-- [ ] 5. PR の `tests / gate` が緑であることを確認する
+- [x] 5. PR の `tests / gate` が緑であることを確認する
   _Requirements:_ 2, 3
   _Traces:_ REQ-3
