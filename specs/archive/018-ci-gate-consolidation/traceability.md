@@ -12,5 +12,5 @@
 
 ## Gaps
 
-- The ruleset `protect main` is `enforcement: disabled` with an empty `required_status_checks`; enabling it is a GitHub settings change for the approver (see spec Out of Scope).
+- 2026-12-27 の確認: ruleset `protect main` は有効で、必須チェックは `gate`。main の `gate` は緑。
 - The real local-LLM round-trip (`chat-ollama.spec.ts`) is now run by hand only.

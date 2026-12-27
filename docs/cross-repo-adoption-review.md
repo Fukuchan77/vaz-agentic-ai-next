@@ -909,7 +909,7 @@ scripts/forbid-model-ids.sh   : clean
 ## §11 追記（2026-12-13）— リポジトリ構成の変更
 
 §1〜§9 は時点固定の記録として変更しない。そのため、同節内の `genai-lab-ts` と `secure-dev-roadmap` は当時の別リポジトリを指す。
-2026-12-13 に両者は `from-genai-to-agentic-ai` に履歴つきで統合された([ADR-0014](adr/0014-repository-structure.md)、spec [`017`](../specs/017-repository-structure/spec.md))。
+2026-12-13 に両者は `from-genai-to-agentic-ai` に履歴つきで統合された([ADR-0014](adr/0014-repository-structure.md)、spec [`017`](../specs/archive/017-repository-structure/spec.md))。
 
 | 当時のリポジトリ | 現在の場所 |
 | --- | --- |
