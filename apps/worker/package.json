@@ -7,7 +7,7 @@
 		"node": ">=26"
 	},
 	"scripts": {
-		"start": "node src/main.ts",
+		"start": "node --import ./register-typescript-loader.mjs src/start.ts",
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {

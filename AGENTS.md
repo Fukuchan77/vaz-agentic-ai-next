@@ -52,7 +52,7 @@ Tasks are managed via **mise** (`mise.toml` is the source of truth). Direct `pnp
 | Four-repo status (open / merged-30d / Dependabot PRs) | `mise run atlas` | `bash scripts/atlas-status.sh` (read-only, needs an authenticated `gh`); the stable map is [`docs/ATLAS.md`](docs/ATLAS.md) |
 | Local infra (db/redis/engine/worker) | — | `docker compose --env-file .env.local up -d`; add `--profile sidecar` for `services/agent`. Required for RAG ingest and job/approval work |
 | RAG ingest CLI | — | `pnpm --filter @vaz/rag run ingest` (needs `db` up + `mise run db:migrate`) |
-| Worker (outside compose) | — | `pnpm --filter @vaz/worker run start` (`node src/main.ts`; loader per ADR-0010) |
+| Worker (outside compose) | — | `pnpm --filter @vaz/worker run start` (`src/start.ts` with the ADR-0010 loader) |
 | Evals tier-3 (needs provider key) | — | `pnpm --filter @vaz/evals run eval:nightly` / `eval:pr-gate` (CI: `eval-nightly.yml`, `eval-pr.yml` behind the `run-eval` label) |
 | Coverage | `mise run test:coverage` | `pnpm exec vitest run --coverage` (aggregated across all Vitest projects) |
 | Secret scan (full history) | `mise run secret-scan` | `gitleaks git --redact .` (baseline: `.gitleaksignore`) |
