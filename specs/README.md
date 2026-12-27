@@ -38,6 +38,7 @@
 | [`016-security-review-remediation`](./archive/016-security-review-remediation/ARCHIVED.md) | アーカイブ済み | セキュリティレビューの修正 | ADR-0013 |
 | [`017-repository-structure`](./017-repository-structure/spec.md) | 承認待ち | 6 → 4 リポジトリの段階統合 | [ADR-0014](../docs/adr/0014-repository-structure.md) |
 | [`018-ci-gate-consolidation`](./018-ci-gate-consolidation/spec.md) | 承認待ち | CI ゲートの一本化と pre-push の軽量化 | 憲章 2.5.0 |
+| [`019-chat-abort-and-limits`](./019-chat-abort-and-limits/spec.md) | 承認待ち | チャットの中断伝播、パート型の許可リスト、出力と時間の上限 | [ADR-0013](../docs/adr/0013-api-access-guard.md) |
 
 承認が済んだ spec は `archive/` へ移す。
 

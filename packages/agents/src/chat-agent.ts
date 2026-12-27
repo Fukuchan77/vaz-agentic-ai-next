@@ -4,6 +4,7 @@ import { createRetrievalCapability, type RagDatabase } from "@vaz/rag/tools";
 import type { AgentDeps, RunAuditEntry } from "@vaz/schemas/deps";
 import { parseAiEnv } from "@vaz/schemas/env";
 import type { RetrievedChunk } from "@vaz/schemas/rag";
+import { CHAT_TIMEOUT_MS, MAX_CHAT_OUTPUT_TOKENS } from "@vaz/schemas/request-limits";
 import { createEmailCapability, createTimeCapability } from "@vaz/tools/index";
 import {
 	convertToModelMessages,
@@ -32,6 +33,8 @@ const MAX_STEPS = 5;
 /** Input to a single chat turn. `messages` are UI messages from the client. */
 export interface ChatAgentStreamOptions {
 	messages: UIMessage[];
+	/** The caller's signal (the HTTP request's): aborting it stops generation. */
+	abortSignal?: AbortSignal;
 }
 
 /** The RAG retrieval tool bundle (`{ searchDocuments }`) from `@vaz/rag`. */
@@ -237,6 +240,26 @@ function buildOnEnd(deps: AgentDeps, options: { budget: number; maxSteps: number
 }
 
 /**
+ * `onAbort` fires instead of `onEnd` when the caller aborts or the run times
+ * out. Such a run has no `stop_reason` (the vocabulary is unchanged, ADR-0004), so
+ * it is only marked on the span and logged: ids and counts, never content.
+ * Fail-soft like `onEnd`.
+ */
+function buildOnAbort(deps: AgentDeps) {
+	return ({ steps }: { steps: readonly unknown[] }) => {
+		try {
+			trace.getActiveSpan()?.setAttributes({ "vaz.aborted": true });
+		} catch {
+			// Fail-soft: telemetry attribution must never break the run.
+		}
+		deps.logger.info("chat run aborted", {
+			agentName: "chat-agent",
+			completedSteps: steps.length,
+		});
+	};
+}
+
+/**
  * Build the exact options object passed to `streamText`. Exported
  * so every wired defense is unit-testable directly — calling `toolApproval`/
  * `onToolExecutionStart`/`prepareStep` with synthetic input — without needing
@@ -319,6 +342,9 @@ export function buildStreamTextOptions(
 		// Array = OR semantics: stop at the step cap OR the cumulative
 		// token budget, whichever comes first.
 		stopWhen: [isStepCount(MAX_STEPS), buildBudgetStopCondition(budget)],
+		// Per-request cost bounds: output tokens per step, wall clock per run.
+		maxOutputTokens: MAX_CHAT_OUTPUT_TOKENS,
+		timeout: { totalMs: CHAT_TIMEOUT_MS },
 		runtimeContext: { userId: deps.runtimeContext?.userId ?? null, agentName: "chat-agent" },
 		toolApproval: createToolApprovalPolicy({
 			// Additive sticky signal; the policy still OR-s in its own delimiter scan.
@@ -329,6 +355,7 @@ export function buildStreamTextOptions(
 			externallyDriven = true;
 		}, options.windowMessages),
 		onEnd: buildOnEnd(deps, { budget, maxSteps: MAX_STEPS }),
+		onAbort: buildOnAbort(deps),
 		...createAuditHook(deps),
 	};
 }
@@ -368,9 +395,12 @@ export function createChatAgent(deps: AgentDeps, options: CreateChatAgentOptions
 	const tools = buildChatTools(deps, options);
 
 	return {
-		async stream({ messages }: ChatAgentStreamOptions) {
+		async stream({ messages, abortSignal }: ChatAgentStreamOptions) {
 			const modelMessages = await convertToModelMessages(messages);
-			return streamText(buildStreamTextOptions(deps, options, tools, modelMessages));
+			return streamText({
+				...buildStreamTextOptions(deps, options, tools, modelMessages),
+				abortSignal,
+			});
 		},
 	};
 }

@@ -34,7 +34,7 @@ below are `CRITICAL`/`STANDARD`.
 
 | # | Boundary | Location | Untrusted input |
 |---|----------|----------|-----------------|
-| B1 | `POST /api/chat` | `apps/web/src/app/api/chat/route.ts:26` | Full client-supplied UIMessage history (user + assistant roles, loose parts), no auth required |
+| B1 | `POST /api/chat` | `apps/web/src/app/api/chat/route.ts:26` | Full client-supplied UIMessage history (user + assistant roles; part types on a per-role allow-list, so no `file` / `source-url` URL fetch; part contents loose). Session and rate limit per ADR-0013 |
 | B2 | `POST /api/jobs` | `apps/web/src/app/api/jobs/route.ts:32` | Supervisor plan (≤ `MAX_PLAN_STEPS`=20), `Idempotency-Key` header (becomes `jobId`), no auth required |
 | B3 | `POST /api/jobs/:id/approve` | `apps/web/src/app/api/jobs/[id]/approve/route.ts:59` | jobId path param, strict approval body incl. edited `args` |
 | B4 | `GET /api/jobs/:id/stream` | `apps/web/src/app/api/jobs/[id]/stream/route.ts:38` | jobId path param; relays Redis channel content |

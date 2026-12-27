@@ -38,7 +38,8 @@
 外部への span export は、CLI プロセスに別途 OTel provider/exporter を設定した場合に限られる。
 
 停止理由（`stop_reason`）は span 属性 `vaz.stop_reason` / `vaz.raw_finish_reason` として
-併記される（下記「metrics」節、[`context-engineering.md`](./context-engineering.md) の該当節と同一の記述を参照）。
+併記される（下記「metrics」節、[`context-engineering.md`](./context-engineering.md) の該当節と同一の記述を参照）。チャットの実行が中断または時間切れになった場合は `onEnd` を通らず、
+`stop_reason` の代わりに span 属性 `vaz.aborted` とログ `chat run aborted` が残る（[ADR-0013](../adr/0013-api-access-guard.md)）。
 
 #### 監査ログ（audit log）
 
