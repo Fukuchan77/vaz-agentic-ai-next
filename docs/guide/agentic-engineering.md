@@ -14,9 +14,7 @@
 
 ## (b) 兄弟リポジトリの教材
 
-- 5 repo 横断レビュー X-16（下記）が指す教材: `beeai-agentic-ai-sandbox/effective_agents/`
-  の `_print_usage()`（マルチエージェント構成の ~15 倍コスト可視化）と
-  `pydantic-ai-sandbox/patterns/deep-research/COMPARISON.md`（6 パターンの比較表）。
+- 5 repo 横断レビュー X-16（下記）が指す教材: `pydantic-ai-sandbox/patterns/deep-research/COMPARISON.md`（6 パターンの比較表）。
   マルチエージェント化を検討する際の判断材料（実装は不要、読み物としての参照）
 - `pydantic-ai-agentic-patterns` 第1章・第8章・第10章・第12章 — AI エージェント序章、デザインパターン、Orchestrator-Workers、総合実践
 

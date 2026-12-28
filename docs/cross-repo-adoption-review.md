@@ -917,3 +917,15 @@ scripts/forbid-model-ids.sh   : clean
 | `secure-dev-roadmap` | `from-genai-to-agentic-ai` の `security/` |
 
 旧リポジトリはアーカイブされ、PR・issue は移っていない。本レビューが引く旧リポジトリの PR 番号は、旧 repo の番号のまま読む。
+
+---
+
+## §12 追記（2026-12-28）— BeeAI の参照終了
+
+§1〜§9 は時点固定の記録として変更しない。そのため、同節内の `beeai-agentic-ai-sandbox`(表の `beeai-sandbox` 列を含む)と
+BeeAI レーンへの言及は当時のものである。2026-12-28 に `Fukuchan77` の決定で次のとおりとした。
+
+- `beeai-agentic-ai-sandbox` はハブの管理対象外とし、今後は参照しない。本レビューの提案のうち同 repo 向けのもの、
+  および同 repo を取り込み元とするものは追わない。
+- `pydantic-ai-sandbox` の BeeAI レーン(`patterns/frameworks/beeai`)は削除した。コードは git の履歴にだけ残る。
+

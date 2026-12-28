@@ -15,19 +15,15 @@ Agentic AI 系 5 リポジトリを横断で突き合わせた検証の、本 re
 今回の横断レビューは、そこで単一 repo に行われた評価を 5 repo に広げたもの。
 
 - 検証日: 2026-09-06 ／ 兄弟 repo パス再検証日: 2026-09-21 ／ **全 5 repo 実クローン再検証日: 2026-09-22**
-- 兄弟 repo: `beeai-agentic-ai-sandbox` / `pydantic-ai-sandbox` / `agentic-ai-sandbox` /
+- 兄弟 repo: `pydantic-ai-sandbox` / `agentic-ai-sandbox` /
   `agentic-ai-bootcamp` / `fastapi-pydantic-ai-agent`
-- **2026-09-22 の再検証で下記 3 点が確定した**（根拠と実測値は
+- **2026-09-22 の再検証で下記の点が確定した**（根拠と実測値は
   正本側の記録は `docs/cross-repo-adoption-review.md` §7）:
   - `agentic-ai-sandbox` への統合は **2026-06-28 時点のスナップショット**であり、
     `pydantic-ai-sandbox` 本体はその後も独立に開発が継続している（最終 2026-09-20）。
     **「統合済み」は誤読を招くため、両者は並存する別リポジトリとして扱う。**
     下表の同 repo 由来パスのうち、**X-9 の HITL は `pydantic-ai-sandbox` 本体が唯一の取り込み元**
     （`agentic-ai-sandbox` 側では hitl レーンが脱落している）。
-  - `beeai-agentic-ai-sandbox` は**別プロダクトへ全面置換**された。下表が同 repo を出所とする
-    パス（`apps/frontend/tests/e2e/`、`effective_agents/`、`.github/workflows/ci.yml` ほか）は
-    **現在のツリーに存在しない**。X-14 / X-14b は本 repo 側で着地済みのため影響しないが、
-    出所として再利用はできない。
   - `fastapi-pydantic-ai-agent` のパスは 2026-09-22 に再検証済み（workflow が 5 本→2 本に
     統合された点以外は健在）。
 
@@ -52,15 +48,15 @@ Agentic AI 系 5 リポジトリを横断で突き合わせた検証の、本 re
 |---|---|---|---|---|
 | **X-1（最優先）** | Actions の SHA 固定と `permissions:` 宣言。実測で **SHA 固定 0/22、`permissions:` 宣言 0/6** — 5 repo 中で最も弱い | `fastapi-pydantic-ai-agent`（SHA 固定 5/5）＋ そのガードテスト `fastapi-pydantic-ai-agent/tests/unit/test_ci_workflows.py`（224 行） | S | 6 ワークフロー全ての `uses:` が 40 桁 SHA、全ワークフローが最小 `permissions:` を宣言。**TS 側の repo ガードが 0 件なので、これを機に vitest で同等のガードを新設する**（YAML パース＋「走査ファイル数 > 0」アサート） |
 | **X-2** | ネットワーク遮断の**構造的保証**。`MockLanguageModelV4` 注入で実質ネットワークに出ないが、モック漏れを構造的に落とす仕組みが無い | `fastapi-pydantic-ai-agent/tests/support/hermetic.py`（47 行）／`agentic-ai-sandbox/reference/patterns/deep-research/tests/` の autouse `block_network` 版 | S | vitest setup で `fetch` / undici を落とし、ユニットテスト中の外向き通信を大声で失敗させる。ガードが空振りでないことを証明するテストを 1 本 |
-| **X-14** | E2E の CI レーン。現状 pre-push フックのみで **`--no-verify` で素通りし CI の安全網が無い**（`AGENTS.md` 自身が §12 R10 との矛盾として記載） | `beeai-agentic-ai-sandbox/apps/frontend/tests/e2e/`（10 spec、うち `09-accessibility` は `@axe-core/playwright` による a11y 検査） | M | `.github/workflows/tests.yml` にジョブを追加（**新規ワークフローを作らない** — 第 2 の CI 経路は principle 5 違反）。X-3 の非空アサート（収集テスト数 > 0）を同時に入れる |
-| **X-14b** | a11y E2E の導入。**本 repo に a11y 検査が皆無**。Carbon Design System を使う `apps/web` にこそ効く | `beeai-agentic-ai-sandbox` の `@axe-core/playwright` spec | S | 既存の Playwright 構成に追加。X-14 と同時に着地させる |
+| **X-14** | E2E の CI レーン。現状 pre-push フックのみで **`--no-verify` で素通りし CI の安全網が無い**（`AGENTS.md` 自身が §12 R10 との矛盾として記載） | （出所は参照終了） | M | `.github/workflows/tests.yml` にジョブを追加（**新規ワークフローを作らない** — 第 2 の CI 経路は principle 5 違反）。X-3 の非空アサート（収集テスト数 > 0）を同時に入れる |
+| **X-14b** | a11y E2E の導入。**本 repo に a11y 検査が皆無**。Carbon Design System を使う `apps/web` にこそ効く | `@axe-core/playwright` による spec | S | 既存の Playwright 構成に追加。X-14 と同時に着地させる |
 | **X-13** | OWASP 対応表の新設（**現状皆無**） | `fastapi-pydantic-ai-agent/docs/owasp-agentic-llm-mapping.md`（LLM Top 10、全行に実装＋テストを引用）＋ `agentic-ai-sandbox/reference/patterns/SECURITY-NOTES.md`（Agentic AI Top 10 をレイヤ別に） | S | 2 表は対象タクソノミが異なり重複しない。**各行にテストを引用する**形式を採ること（無いと主張のリストに退化する）。**2026-09-22 訂正**: 出所側の「全行にテストを引用」は現在成立しない（同 repo の表は 2 タクソノミ 20 行へ拡張された一方、テスト引用は 8/20 行のみ）。本 repo の 2 文書は全 40 引用が解決し、テスト引用の厳格さでは**本 repo の方が上**。X-13 の残課題は引用形式ではなく**カバー範囲**に移った（[§5](#5-2026-09-22-再検証の反映) 参照） |
 | **X-15** | `.github/dependabot.yml` の新設（`security-daily.yml` はあるが更新提案が来ない） | `fastapi-pydantic-ai-agent/.github/dependabot.yml` ＋ `fastapi-pydantic-ai-agent/tests/unit/test_dependabot_config.py` | S | 意図的に据え置いている 3 メジャー（`vitest` 4.x / `typescript` 6.x / `@types/node` 24）を `ignore:` に載せ、理由をコメントで残す（`AGENTS.md` の記述と一致させる） |
 | X-3 | 空振り検知（anti-false-green）の導入 | `agentic-ai-sandbox/reference/patterns/contracts/src/patterns_contracts/pytest_live_guard.py` の TS 相当 | S | Playwright レーン・`py:check` レーンで「収集テスト数 > 0」を強制 |
 | X-5 | 停止理由語彙の写像表を参照可能にする。本 repo の `runStopReasonSchema` は `natural`/`step-cap`/`budget-exceeded`/`error` の **4 値**で、Python 側 2 repo の 5 値（`denied` / `disallowed_tool` を含む）と非対称 | 正本 §2 X-5 の写像表 → 裁定は [`ADR-0004`](adr/0004-stop-reason-vocabulary.md) | S | **統一しない**（`JobEvent` SSE 契約と `audit_log` の後方互換に影響）。`docs/guide/context-engineering.md` の停止理由節から ADR-0004 へリンクし、拒否が別経路であることを明記 |
 | X-9 | HITL の**配線**。契約はあるが動いていない: `createEmailCapability` がどのエージェントにも未登録／`Chat.tsx` に `addToolApprovalResponse` が無い／`apps/worker` の述語が `requiresApprovalForKind: () => false`（**2026-10-06 に 3 箇所とも着地**。§3 参照） | 参照実装は `agentic-ai-sandbox/reference/patterns/autonomous-agent/`（`approval_hook` で危険ツールを承認ゲートし、否認は `stop_reason="denied"` で契約に記録。3 フレームワークレーン全てに実装あり）。**2026-09-06 時点で記載していた `patterns/hitl/` レーンは統合後の同 repo に存在しない** —— ただし **2026-09-22 訂正**: 同レーンは**本家 `pydantic-ai-sandbox` に現存し拡張が続いている**（`patterns/hitl/src/patterns_hitl/`）。HITL の取り込み元はそちらが唯一 | M | 3 箇所の配線 ＋ approve/deny/malformed の E2E。**承認は不可逆・高リスク操作のみ**（増やす方向へ行かない） |
-| X-11 | ドリフト検知エラーに**直し方を書く** | `beeai-agentic-ai-sandbox/.github/workflows/ci.yml` の `schema-drift` ジョブ（`::error::` に実行コマンドを書く） | S | `codegen-check` 相当の失敗時に再生成コマンドを出力 |
-| X-16 | 6 パターン教材への参照 | `beeai-agentic-ai-sandbox/effective_agents/`（`_print_usage()` による ~15× コストの可視化）／`agentic-ai-sandbox/reference/patterns/deep-research/COMPARISON.md` | S | **実装は不要**。多エージェント検討時のゲート判断材料へのリンクのみ |
+| X-11 | ドリフト検知エラーに**直し方を書く** | `::error::` に実行コマンドを書く | S | `codegen-check` 相当の失敗時に再生成コマンドを出力 |
+| X-16 | 6 パターン教材への参照 | `agentic-ai-sandbox/reference/patterns/deep-research/COMPARISON.md` | S | **実装は不要**。多エージェント検討時のゲート判断材料へのリンクのみ |
 
 ### X-5 補足 — 停止理由語彙は 3 実装目でも同じ 5 値
 
@@ -126,9 +122,7 @@ X-1 / X-2 / X-3 / X-5 / X-11 / X-13 / X-14 / X-14b / X-15 / X-16 は着地済み
 
 **取り込み元が失われた項目**（本 repo 側は着地済みのため実害なし。出所としての再利用のみ不可）:
 
-- X-11 / X-14 / X-14b / X-16 が出所としていた `beeai-agentic-ai-sandbox` の資産
-  （`schema-drift` ジョブ、10 本の Playwright spec、`effective_agents/`、4 段ラダー）は、
-  同 repo が別プロダクトへ全面置換されたため**現存しない**。
+- X-11 / X-14 / X-14b / X-16 の出所は、本 repo からは参照しない。
 
 **取り込み元が変わった項目**:
 
