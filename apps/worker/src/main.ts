@@ -275,7 +275,12 @@ export function createDurableStepRunner(
 				await jobStepStore?.registerPending(jobId, stepId, now?.() ?? new Date());
 				const decision = await approvalGate({ jobId, stepId, timeout: approvalTimeout });
 				await jobStore?.setStatus(jobId, "running");
-				if (decision === null) throw new ApprovalDeniedError(stepId, "expired");
+				if (decision === null) {
+					// Nobody answered: consume the pending row, or the failed job keeps
+					// offering an approval that nothing is waiting for.
+					await jobStepStore?.claimPending(jobId, [stepId], now?.() ?? new Date());
+					throw new ApprovalDeniedError(stepId, "expired");
+				}
 				if (!decision.approved) throw new ApprovalDeniedError(stepId, "rejected");
 				return engineStep.run(stepId, () => fn(decision.args));
 			}
