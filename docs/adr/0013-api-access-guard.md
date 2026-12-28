@@ -42,6 +42,11 @@
 1. **`AUTH_REQUIRED=false` では、セッションがなくても、所有者のないジョブに限り一覧・詳細・進捗・承認を許す。** 所有者のあるジョブは `403` のまま。`NODE_ENV=production` は `AUTH_REQUIRED=false` を起動時に拒否するので、本番の認可は変わらない。
 2. この設定では、到達できる誰もが匿名ジョブを一覧・承認できる。開発用であり、共有ネットワークに公開しない。
 
+## 追記(2026-12-28): 応答ヘッダーと入力の文字数上限
+
+1. **全パスに基本の応答ヘッダーを付ける。** `apps/web/next.config.ts` で `X-Content-Type-Options: nosniff`、`Referrer-Policy: strict-origin-when-cross-origin`、`X-Frame-Options: DENY`、`Permissions-Policy`(camera / microphone / geolocation を無効)。script / style を制限する CSP は、Next.js のインラインスクリプトに要求ごとの nonce が要るので別の設計にする。HSTS は TLS を終端する側で付ける。
+2. **user の 1 メッセージの文字数は `MAX_USER_TEXT_CHARS`(8000)まで。** text パートの合計で数え、超過は `400`。入力欄にも同じ値の `maxLength` を付ける。クライアントは全履歴を毎回送るので、上限超の 1 件が履歴に残ると以後の要求も `400` になる。画面からは入力できないため起きない。
+
 ## 追記(2026-12-28): `REDIS_URL` はパスワード必須
 
 `REDIS_URL` の既定値(`redis://redis:6379`、認証なし)を廃止した。`@vaz/schemas/infra-env` は、パスワードのある `redis://` / `rediss://` URL だけを受け付ける。

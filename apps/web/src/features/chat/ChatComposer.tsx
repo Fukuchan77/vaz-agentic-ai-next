@@ -1,5 +1,6 @@
 "use client";
 
+import { MAX_USER_TEXT_CHARS } from "@vaz/schemas/request-limits";
 import type { KeyboardEvent } from "react";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -72,6 +73,7 @@ export function ChatComposer({
 					id="chat-input"
 					placeholder="メッセージを入力…(例: 東京の現在時刻は?)"
 					rows={2}
+					maxLength={MAX_USER_TEXT_CHARS}
 					value={input}
 					onChange={(event) => setInput(event.target.value)}
 					onKeyDown={handleKeyDown}
