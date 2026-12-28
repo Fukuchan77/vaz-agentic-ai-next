@@ -1,20 +1,23 @@
 <!--
 SYNC IMPACT REPORT
-Version Change: 2.5.0 → 2.6.0
+Version Change: 2.6.0 → 2.7.0（MINOR: `--no-verify` の扱いという判断の変更を含むため）
 Bump criterion: 宣言済みの版の変更は、意図した版上げ（判断の変更）を MINOR、実態への追随（強制された訂正）を PATCH とする。
-Modified Principles:
-  - none（原則 1〜11 の文面は変えない）
+Modified Principles（存在しないパス・CI ジョブ・ツール名を現状に合わせて訂正）:
+  - 2. 層の責任境界 → 型の真実源と検証テスト。`sdk_version` 定数の規則は対象が無いため削除
+  - 3. 4 層防御 → CI ジョブ名。`ALLOW_MODEL_REQUESTS = False` は `services/api` の conftest に実装した
+  - 5. 単一経路 → エンドポイント名とレート制限の場所
+  - 6. コンテキスト → ツール数の機械検証は未実装なので、目視確認に訂正（上限 20 は不変）
+  - 11. 依存 → uv の 2 レーンの記述と検証手段
 Modified Sections:
-  - Additional Constraints / spec 参照規則 → 完了した spec は `specs/archive/` へ移し、成果物のコードと文書は spec を参照しない（R-A / R-B）。機械検証は `tests/repo/no-spec-references.spec.ts`。
-  - （2.5.0）Additional Constraints / フック負荷配分 → ブラウザ E2E を pre-push から外し、CI の `e2e` ジョブ（Chromium + WebKit）を唯一の E2E ゲートにした。実 LLM の往復は手動（`mise run test:e2e:ollama`）。判断の変更のため MINOR（spec 018）
-  - 改訂履歴 → 2.6.0 の MINOR 改正を追加。本文中の spec 引用を、文書・ADR への参照または記述の削除に置き換えた（改訂履歴の記述は履歴として残す）
+  - Additional Constraints / フック負荷配分 → `--no-verify` は原則禁止。`Fukuchan77` が操作ごとに許可した場合だけ実行できる（2026-12-29 の決定）
+  - Additional Constraints → Turborepo の記述を削除、Python 3.15 の理由を `onnxruntime` だけに訂正、
+    生成物の場所、pip-audit の起動形、Dependabot の fastapi ignore（撤去済み）、evals と pre-commit の記述
 Added Sections:
   - none
 Removed Sections:
   - none
 Templates Status:
-  ✅ specs/018-ci-gate-consolidation/ - 新規 spec（承認は未了。PR のマージで承認者 `Fukuchan77` が承認する）
-  ✅ README.md / README.ja.md / AGENTS.md / CLAUDE.md - pre-push と CI の記述を更新（AGENTS.md と CLAUDE.md は一体変更）
+  ✅ README.md / README.ja.md / AGENTS.md / フックのメッセージ - `--no-verify` の扱いを同じ内容に更新
 Deferred Items:
   - TODO(BRANCH_COVERAGE_THRESHOLD): 実測ベースライン取得後に確定（継続）
 -->
@@ -48,19 +51,21 @@ Deferred Items:
 
 知覚層（LlamaIndex）／推論層（Pydantic AI）／表現層（AI SDK）の境界を越えるデータは、
 Pydantic モデルまたは Zod スキーマで検証されていることが MUST である。非検証データの越境を禁ずる。
-`packages/py-schemas` を型の単一の真実源とし、TS 型は生成物として導出する。
+Python の FastAPI レーンの Pydantic モデルをサービス境界の型の単一の真実源とし、TS 型は生成物
+（`packages/schemas/src/generated/`、`mise run openapi:gen`）として導出する。
 
 境界スキーマを追加するときは、`satisfies z.ZodType<Generated>`（欠落フィールド・型不一致を検出）と
 JSON Schema 形状比較（余剰フィールドを検出）の **両方** を必ず維持する。片方だけでは余剰フィールドが
 検出できない。
 
-**例外の明示**: `/v1/chat` は raw `Request` / `StreamingResponse` を扱うため OpenAPI 文書に現れず、
-この型パイプラインの対象外である。したがって Playwright E2E が唯一の回帰検出器であり、
-E2E を受け入れ基準から外すことを禁ずる。プロトコルバージョン（`sdk_version=7` ↔ `ai@7.0.x`）は
-両側で単一の定数として持ち、一致を CI でアサートする。
+**例外の明示**: `services/api` の SSE 応答（`/v1/agent/stream`）は OpenAPI 文書にイベント形状が現れないため、
+イベントの union は JSON Schema として別にエクスポートし、コントラクトのドリフトテストで固定する。
+`apps/web` の `/api/chat` の UI Message Stream はこの型パイプラインの対象外であり、Playwright E2E が
+プロトコルの回帰検出器である。E2E を受け入れ基準から外すことを禁ずる。
 
-**検証**: CI の `codegen-check`（`turbo run codegen` 後に `git diff --exit-code`）、および
-`/v1/chat` に対する streaming E2E とガードレール E2E。
+**検証**: `packages/schemas/tests/contract-drift.spec.ts`、
+`packages/schemas/tests/api-service-contract-drift.spec.ts`、
+`services/api/tests/unit/test_hub_contract_snapshot.py`、および CI の `e2e` ジョブ。
 
 ### 3. 確率的振る舞いは 4 層で防御する
 
@@ -68,15 +73,16 @@ E2E を受け入れ基準から外すことを禁ずる。プロトコルバー�
 の 4 層に分離することが MUST である。各層は「保証すること」と「保証しないこと」を明示する。
 ある層に別の層の保証を期待してはならない（例: Unit テストでプロトコル適合を検証しない）。
 
-Unit / Integration 層で実 LLM を呼ぶことを禁ずる。`models.ALLOW_MODEL_REQUESTS = False` を conftest で
-全域に適用し、`tests/unit/` では autouse fixture でソケットも遮断する。
+Unit / Integration 層で実 LLM を呼ぶことを禁ずる。`services/api` は `models.ALLOW_MODEL_REQUESTS = False` を
+conftest で実 LLM レーン（`tests/local/`）以外の全域に適用し、`tests/unit/` では autouse fixture で
+ソケットも遮断する。TypeScript の Unit テストは `tests/setup/hermetic-network.ts` で未モックの通信を失敗させる。
 
 テストは **非空虚（non-vacuous）** であることが MUST である。実装を壊したときに落ちることを確認していない
 テストは、テストとして数えない。live LLM レーンは `EXPECT_LIVE_TESTS` で期待件数を固定し、
 0 件収集で緑になる経路を塞ぐ。
 
-**検証**: CI ジョブ `test:unit` / `test:integration` / `test:e2e` / `test:redis`、および
-`EXPECT_LIVE_TESTS` による件数アサート。
+**検証**: CI の `tests.yml`（`unit` / `e2e`）、`api.yml`（`api:check` と `api:test:redis`）、`python.yml`、
+および `EXPECT_LIVE_TESTS` による件数アサート。
 
 ### 4. 可観測性は後付けしない
 
@@ -96,11 +102,12 @@ Logfire の初期化は fail-soft とし、可観測性の失敗が起動を止�
 ことが MUST である。ガードレールは 1 か所、監査ログの発火点は 1 か所、embedding の書き込みは 1 パッケージ
 （`packages/rag` の single-writer）を維持する。
 
-単一経路を迂回する新エンドポイントは、保証を **静かに** 失う。したがって `/v1/chat` は 5 層
+単一経路を迂回する新エンドポイントは、保証を **静かに** 失う。したがって `services/api` の
+`/v1/agent/chat` と `/v1/agent/stream` は 5 層
 （境界防御 → 表現統合 → ガードレール → 推論 → 知覚）をこの順で通過することが MUST であり、
 層 1（`verify_api_key` / `enforce_llm_rate_limit`）と層 3（`build_guarded_toolset()`）は省略不可である。
-サブエージェントからの内部呼び出しにも `app.state.limiter` と同じ limiter を使う。
-`packages/py-evals` の baseline は既存 TS baseline と同一形式に合流させ、別系統を新設しない。
+サブエージェントからの内部呼び出しを追加する場合も、同じレート制限（`app/middleware/rate_limit.py`）を通す。
+評価の baseline は既存の形式に合流させ、別系統を新設しない。
 
 **egress 単一経路（v1.3.0 で追記）**: `apps/web` の job/approval 経路における監査の発火点は
 `apps/web/src/lib/approvals.ts` の `recordApprovalDecisions` の **1 か所** でなければならない（MUST）。
@@ -126,7 +133,7 @@ Logfire の初期化は fail-soft とし、可観測性の失敗が起動を止�
 Tool RAG（`capabilities.ToolSearch`）で対処し、上限の引き上げは選択肢にしない。
 ツールの docstring は「何をするか」ではなく「いつ使うか」を書き、ツール名はリソースで名前空間化する。
 
-**検証**: CI ジョブ `tool-count-check`（機械検証）。(a)〜(d) は敵対的レビューでの目視確認。
+**検証**: ツール数の上限と (a)〜(d) は敵対的レビューでの目視確認（ツール数の機械検証は未実装）。
 
 ### 7. 自律性は較正し、監査可能性で裏書きする
 
@@ -248,20 +255,15 @@ P8 に到達しないことは失敗ではない。§5.1 のゲートを通過�
 
 撤去条件と監視対象が異なるため、両者を同じ「ピン」として扱ってはならない。
 
-**uv workspace とバージョン方針の非両立（v1.2.0 で追記）**: `apps/agent-api`（litellm 依存）と
-`services/agent`（litellm なし）を同一 uv workspace に入れると、workspace が単一の `uv.lock` に
-束ねるため、二層バージョン方針（§2.6.3）が要求する「2 つの異なる openai 解決」を表現できない。
-この非両立を解消する方針（`apps/agent-api` を workspace から除外するか、二層方針を撤回するか）は
-**P0 着手前に ADR で決定し、plan.md に明記することが MUST である**。
-デフォルト解は「`apps/agent-api` を uv workspace から除外」であり、二層方針の撤回は
-§2.6.2 の脆弱版後退を再現するため禁ずる。
+**Python の 2 レーンは独立した uv プロジェクト（v1.2.0 で追記、2.6.1 で現状に合わせて訂正）**:
+`services/api` と `services/agent` を同一の uv workspace にまとめることを禁ずる。workspace は単一の
+`uv.lock` に束ねるため、レーンごとに異なる解決（interpreter と脆弱版への対処）を表現できない。
 
 モデル ID をコードおよび文書にハードコードしてはならない（MUST NOT）。環境変数から解決し、
 allowlist を 1 か所に集約する。
 
-**検証**: pre-commit のモデル ID ハードコード検出、CI の `turbo-version-check` / `audit`、
-`tests/unit/test_ci_workflows.py`（GH Actions の 40 桁 SHA ピン）。uv workspace のメンバー構成が
-`plan.md` に宣言されているかを `/sdd-analyze` で確認する。
+**検証**: pre-commit のモデル ID ハードコード検出、CI の `audit` と `security-daily.yml`、
+`tests/repo/ci-workflows.spec.ts`（GH Actions の 40 桁 SHA ピン）。
 
 ## Additional Constraints
 
@@ -271,14 +273,14 @@ Node 26 LTS（26.15.1）・uv 0.14.0・gitleaks 8.30.1 は `mise.toml`（exact p
 Python はレーンごとの `.python-version`（uv が interpreter を選ぶときに読むファイル）が正本であり、root の `mise.toml` は
 Python の版を持たない。
 `services/api` は Python 3.14、`services/agent` は Python 3.13 とし、片方の版上げはもう片方を動かさない。
-Python 3.15 は、`services/api` の依存（`chromadb<1.0` → `onnxruntime`、`sentence-transformers` → `torch`）に
-cp315 の wheel が揃うまで採用しない（再評価の条件は [`docs/dependency-policy.md`](../../docs/dependency-policy.md) §9 と `pydantic-ai-sandbox` の README に置く）。
-Turborepo 2.10.11（完全一致ピン。`futureFlags.experimentalPythonWorkspaces` に必要）。TypeScript はルートワークスペースで 7.x 安定版を採用し、`openapi-typescript` によるコード生成のみ `@vaz/schemas` 内の TypeScript 6.0.3 に隔離する（ADR-0009。上流の TS 7 対応後に一本化）。
+Python 3.15 は、`services/api` の依存（`chromadb<1.0` → `onnxruntime`）に cp315 の wheel が揃うまで
+`services/api` に採用しない（再評価の条件は [`docs/dependency-policy.md`](../../docs/dependency-policy.md) §8.1 に置く）。
+TypeScript はルートワークスペースで 7.x 安定版を採用し、`openapi-typescript` によるコード生成のみ `@vaz/schemas` 内の TypeScript 6.0.3 に隔離する（ADR-0009。上流の TS 7 対応後に一本化）。
 コマンドは推測せず `mise.toml` を読む。素の `ruff` / `pytest` / `biome` を直接叩かず、
 `mise run <task>` → `uv run` → `pnpm exec` の優先順で実行する。
 
 **2 つの Python FastAPI アプリを統合しない**: `services/agent` は **ステートレス** サイドカー
-（DB / Redis / FS を持たず、テストはソケットを開かない）、`apps/agent-api` は **ステートフル** エージェント API。
+（DB / Redis / FS を持たず、テストはソケットを開かない）、`services/api` は **ステートフル** エージェント API。
 責務が直交しており、統合は `services/agent` のステートレス性を壊す。pgvector への書き込みは
 `packages/rag` のみ（single-writer）。両者のバージョン制約が非対称であることは意図的な設計である。
 
@@ -287,8 +289,7 @@ Turborepo 2.10.11（完全一致ピン。`futureFlags.experimentalPythonWorkspac
 `from_request()` → `run_stream()` → ライフサイクル層 → `encode_stream()` に分解する。
 これは API レベルの必然であり、様式の選択ではない。プロトタイプ以外での使用を禁ずる。
 
-**生成物はコミットする**: `packages/api-types/generated/` と `packages/schemas/src/generated/` を
-gitignore してはならない。差分そのものが API 契約変更のレビュー単位である。出力先は生成器ごとに分離し、
+**生成物はコミットする**: `packages/schemas/src/generated/` を gitignore してはならない。差分そのものが API 契約変更のレビュー単位である。出力先は生成器ごとに分離し、
 混在させない（混在すると 2 つの OpenAPI 文書が衝突し、どの変更がドリフトを生んだか追えなくなる）。
 `apps/web/AGENTS.md` のようなツール生成ファイルもコミットする。
 
@@ -304,9 +305,7 @@ gitignore してはならない。差分そのものが API 契約変更のレ�
 監査理由のコメントを必須とし、`false` は「未審査」ではなく「審査して拒否」を意味する。
 CI は `--frozen-lockfile` を強制する。ロック更新の差分は **ダウングレード行がないか** を目視確認し、
 PR 本文に `pip-audit` / `pnpm audit` の **出力そのもの** を貼る（「監査は通った」という要約では不十分）。
-`pip-audit` の起動形は `uv export --frozen --no-dev [--package <name>] | pip-audit -r /dev/stdin` に統一する。
-Dependabot の `fastapi` の `ignore:` はマイナーとメジャーの両方を対象にする（0.x のため
-`0.136 → 0.137` がマイナーに分類される）。
+`pip-audit` の起動と `--ignore-vuln` の一覧は `mise.toml` の `py:audit` / `api:audit` に一本化する。
 
 **CI / GH Actions のセキュリティ**: すべての `uses:` を**40 桁の完全な SHA** でピンすることが MUST である。
 あわせて各ワークフローに**最小権限の `permissions:` を宣言する**ことが MUST である。
@@ -318,11 +317,11 @@ SHA ピンの目的は未審査コードの実行を防ぐことだが、実行�
 > この guard を継続して緑に保つことが適合条件である。
 
 **Evals しきい値**: 初期は基準値の計測・記録のみでブロックしない。2 週間後に記録値の 95% をしきい値として
-`evals-gate` を有効化する。**しきい値の引き下げは PR で明示的に行う**。テストを通すための暗黙の引き下げを禁ずる。
+`eval-pr.yml` のブロックを有効化する。**しきい値の引き下げは PR で明示的に行う**。テストを通すための暗黙の引き下げを禁ずる。
 
-**フック負荷配分**: pre-commit は速いものだけ（biome, ruff, tsc, ty, vitest, gitleaks, モデル ID 検出、
-生成物の未コミット検出）。pre-push は `services/api` の Ollama 依存 leg だけ。ブラウザ E2E と重い監査は CI（`tests.yml` の `e2e` と `gate`）。実 LLM の往復は手動。
-`.githooks/pre-commit` を単一の入口とする。緊急時の `--no-verify` は許すが、CI で同等チェックを必ず再実行する。
+**フック負荷配分**: pre-commit は速いものだけ（gitleaks, biome, tsc, vitest, audit, モデル ID 検出、
+`services/api` を変更したときは ruff と ty）。pre-push は `services/api` の Ollama 依存 leg だけ。ブラウザ E2E と重い監査は CI（`tests.yml` の `e2e` と `gate`）。実 LLM の往復は手動。
+`.githooks/pre-commit` を単一の入口とする。`--no-verify` とフックの無効化は禁止する（MUST NOT）。緊急時は、`Fukuchan77` がその操作ごとに明示的に許可した場合に限り実行できる。理由と飛ばした項目を PR に記録し、CI で同等のチェックを必ず通す。
 
 **spec 参照規則（2.6.0）**: (R-A) 完了した spec は `specs/archive/` へ移し、各ディレクトリの `ARCHIVED.md` で参照不要であることを明示する。(R-B) 成果物のコード・設定・文書は spec のパス・番号・要件 ID（`R5.1`、`Req 4.3` など）を参照しない。必要な情報は文書または ADR に書く。例外は spec 索引（`specs/README.md`）、`.sdd/` の記録、追記専用の `docs/cross-repo-adoption-review.md`。`tests/repo/no-spec-references.spec.ts` が機械検証する。
 
@@ -366,6 +365,7 @@ SHA ピンの目的は未審査コードの実行を防ぐことだが、実行�
 | 2.4.0 | 2026-11-15 | MINOR | Node の正本の版を Node 24 LTS → Node 26 LTS へ上げた（意図した版上げのため MINOR。ベータレーンの検証記録は `next-agentic-stack` PR #77）。worker ローダー（ADR-0010）と Dockerfile の pnpm の入れ方を両対応に直したうえで、`mise.toml`、worker の `ARG NODE_VERSION`、`engines.node`、`@types/node` の据え置きを 26 に揃えた（spec 011）。規範（原則 1〜11）は変更なし。 |
 | 2.5.0 | 2026-12-13 | MINOR | フック負荷配分を改めた。ブラウザ E2E を pre-push から外し、CI の `e2e` ジョブ（Chromium + WebKit）を唯一の E2E ゲートにした（二重実行の解消と、クラウドで WebKit を取得できず push のたびに迂回が要る問題の解消。spec 018）。原則 1〜11 は変更なし。 |
 | 2.6.0 | 2026-12-13 | MINOR | spec 参照規則（R-A: 完了 spec は `specs/archive/` へ、R-B: 成果物は spec を参照しない）を追加。本文の spec 引用を文書・ADR 参照に置換。`AGENTS.md` と同時に更新。 |
+| 2.7.0 | 2026-12-29 | MINOR | `--no-verify` とフックの無効化を原則禁止とし、`Fukuchan77` が操作ごとに許可した場合だけ実行できると改めた。あわせて、継承元から残っていた、ハブに存在しないパス・CI ジョブ・ツールの記述（py-schemas、turbo、`/v1/chat`、`apps/agent-api`、tool-count-check など）を現状に合わせて訂正。Python 3.15 の非採用理由を `onnxruntime` だけに訂正。`ALLOW_MODEL_REQUESTS = False` を実装。 |
 
 ### 未決事項（Deferred）
 
@@ -375,6 +375,6 @@ SHA ピンの目的は未審査コードの実行を防ぐことだが、実行�
 
 ---
 
-**Version**: 2.6.0 |
+**Version**: 2.7.0 |
 **Ratified**: 2026-08-29 |
-**Last amended**: 2026-12-13
+**Last amended**: 2026-12-29

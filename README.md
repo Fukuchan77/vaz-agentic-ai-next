@@ -172,7 +172,7 @@ services/api/      # Standalone Python agent API lane with an independent qualit
   `tests.yml` (Chromium + WebKit) is the single E2E gate. To exercise the real local-LLM chat
   round-trip, run `mise run test:e2e:ollama` by hand (it is not in CI either).
 
-Bypass in an emergency with `--no-verify`.
+Do not use `--no-verify` or disable the hooks. In an emergency it needs `Fukuchan77`'s explicit approval for that one operation; record why and what was skipped in the PR, and let CI run the same checks.
 
 ### Supply-Chain Hardening
 

@@ -294,7 +294,7 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 | TypeScript | 7.1.2(stable。2026-12-17 公開、2026-12-22 にハブへ取り込み)。`@vaz/schemas` の 6.0.3 は ADR-0009 の隔離 | 7.2-dev | 7.1 の stable が出たので §9.4 の解除条件は成立した(学習用の更新は各リポジトリで行う) |
 | Next.js | 16.5.3 | 16.6 canary | |
 | React | 19.3.1 | 19.3.1 | |
-| ai / @ai-sdk/react | 7.1.20 / 4.0.216(組で上げる。2026-12-27 にハブへ取り込み) | 同左 | |
+| ai / @ai-sdk/react | 7.1.21 / 4.0.217(組で上げる。2026-12-28 にハブへ取り込み) | 同左 | |
 | Zod / Tailwind / Vitest | 4.6.7 / 4.3.5 / 5.1.2 | 同左 | |
 | Playwright | 1.66.1。ブラウザは chromium と webkit の 2 系 (Firefox は外す) | 1.67 alpha | |
 | Biome | 2.6.12 | 同左 | |
@@ -304,7 +304,7 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 
 ### 9.3 CI の統一事項
 
-- すべての `uses:` を 40 桁 SHA で固定する。`actions/checkout` は v7.0.1、`jdx/mise-action` は v5.7.0(ハブは 2026-12-27 に上げた。他リポジトリは次の定期更新で追随)、`actions/upload-artifact` は v7.0.2 にそろえる。
+- すべての `uses:` を 40 桁 SHA で固定する。`actions/checkout` は v7.0.1、`jdx/mise-action` は v5.7.1(ハブと検証 2 リポジトリは 2026-12-28 に上げた。`from-genai-to-agentic-ai` は次の定期更新で追随)、`actions/upload-artifact` は v7.0.2 にそろえる。
 - すべての `actions/checkout` に `persist-credentials: false` を付ける(ジョブのトークンを `.git/config` に残さない)。ハブは `tests/repo/ci-workflows.spec.ts` が守る。他のリポジトリは 2026-12-11 に同じ変更を入れた(`secure-dev-roadmap` / `from-genai-to-agentic-ai` / `genai-lab-ts` は設定済み)。
 - 本番と学習の `runs-on` は `ubuntu-24.04` に固定する。検証は `ubuntu-latest` でよい。
 - PR で動くワークフローを持つ(検証の `next-agentic-stack` も `pull_request` を足した)。
@@ -319,9 +319,9 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 | 項目 | 目標の版 | 備考 |
 |---|---|---|
 | `actions/checkout` | v7.0.1 | 全リポジトリ一致 |
-| `jdx/mise-action` | v5.7.0(ハブのみ。他は v5.5.0) | `secure-dev-roadmap` は 7 日クールダウンのため v5.4.0 のまま(次の定期更新で解消) |
+| `jdx/mise-action` | v5.7.1(`from-genai-to-agentic-ai` は v5.6.2) | 次の定期更新で解消 |
 | `actions/upload-artifact` | v7.0.2 | 全リポジトリ一致 |
-| `github/codeql-action` | v4.39.5 | ハブ・`next-agentic-stack`・`pydantic-ai-sandbox`。`secure-dev-roadmap` は 2026-12-07 に導入(`docling-llamaindex-pipeline` も同日)。学習用の `from-genai-to-agentic-ai` と `genai-lab-ts` は 2026-12-11 に導入。言語は §9.3.2 |
+| `github/codeql-action` | v4.39.7 | ハブ・`next-agentic-stack`・`pydantic-ai-sandbox`。`secure-dev-roadmap` は 2026-12-07 に導入(`docling-llamaindex-pipeline` も同日)。学習用の `from-genai-to-agentic-ai` と `genai-lab-ts` は 2026-12-11 に導入。言語は §9.3.2 |
 | `gitleaks/gitleaks-action` | v3.0.0 | `pydantic-ai-sandbox` を v2.3.9 から更新 |
 | `actions/dependency-review-action` | v5.0.1 | ハブ。`pydantic-ai-sandbox` を v5.0.0 から更新 |
 | `actions/cache` | v6.1.0 | ハブ(`cache/save`・`cache/restore`)と `pydantic-ai-sandbox` |
@@ -352,7 +352,7 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
   `tsconfig.json` の `es2026` と、7.1 のコンパイラ API(`typescript/ast`、`typescript/sync`)を読む 26 本のテストが 7.0.2 では通らない。
   `from-genai-to-agentic-ai`(7.1.0-dev の exact pin)は、解説モジュール 1-1 が 7.1 先行版の方針を前提にしている。
   両者とも **7.1.0 の stable が公開されたら stable へ上げる**(解除条件)。それまで 7.0.2 には戻さない。
-  2026-12-17 に stable の 7.1.2 が公開され、解除条件は成立した(ハブは 2026-12-22 に取り込み済み)。
+  2026-12-17 に stable の 7.1.2 が公開され、解除条件は成立した。学習用も 2026-12-22 に 7.1.2 へ上げたので、この例外は終了した。
 - **`pnpm`**: npm の `latest` タグ(12.26.0)を採る。`next-12` タグの 12.27.0 は本番・学習には入れない。
 
 ### 9.5 クールダウン表(2026-12-10 の決定)
