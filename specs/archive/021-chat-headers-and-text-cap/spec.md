@@ -2,7 +2,7 @@
 
 ## Project Description
 
-web はセキュリティ応答ヘッダーを返さず、チャットの入力はリクエスト全体の byte 上限しかなかった。設計判断は [ADR-0013](../../docs/adr/0013-api-access-guard.md) の追記。
+web はセキュリティ応答ヘッダーを返さず、チャットの入力はリクエスト全体の byte 上限しかなかった。設計判断は [ADR-0013](../../../docs/adr/0013-api-access-guard.md) の追記。
 
 ## Requirements
 
