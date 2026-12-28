@@ -236,7 +236,7 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 | レーン | リポジトリ | 検証対象（2026-10-03 時点。版の現況は各リポの `package.json` / `mise.toml` が正本） |
 |---|---|---|
 | TypeScript ベータ | `Fukuchan77/next-agentic-stack` | TypeScript 7.x nightly(確認日 2026-12-06 時点 7.2)、Next.js canary、Playwright alpha（Node 26 LTS はハブへ取り込み済み、2026-11-15。記録は `next-agentic-stack` の `docs/beta-lane/2026-11-15-node-26.md`） |
-| Python ベータ | `Fukuchan77/pydantic-ai-sandbox` | Python 3.15(2026-12-11 時点で 3.15 は `patterns/rate-limit` レーンのみ。他の全レーンは 3.14 が下限。詳細は §9.6)、pydantic-ai のベータ機能（slowapi を外した starlette 1.x / 最新 FastAPI はハブへ取り込み済み、2026-10-03） |
+| Python ベータ | `Fukuchan77/pydantic-ai-sandbox` | Python 3.15(2026-12-28 から全レーンの下限。詳細は §9.6)、pydantic-ai のベータ機能（slowapi を外した starlette 1.x / 最新 FastAPI はハブへ取り込み済み、2026-10-03） |
 
 ### 8.1 据え置き中のメジャーと、取り込みに必要な証拠
 
@@ -247,7 +247,7 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 |---|---|---|
 | `typescript` 6.x（@vaz/schemas 隔離） | `openapi-typescript` 7.13.0 が TS 6 compiler API に依存（[ADR-0009](../docs/adr/0009-typescript-7-adoption.md)） | `openapi-typescript` が TS 7 に対応した新版をリリースし、`mise run openapi:gen` が root TS 7 で byte-identical に完走すること |
 | `@types/node` `^26` | ランタイムの Node 26 LTS に合わせている | Node のランタイム側を上げる判断が先。型だけを先行させない |
-| `services/api` の Python 3.14 固定（3.15 は不採用） | 3.14 は 2026-10-06 に取り込み済み（憲章 2.3.0）。3.15 は `chromadb<1.0` → `onnxruntime` と `sentence-transformers` → `torch` に cp315 の wheel が無く解決しない（`services/api/CLAUDE.md`「Dependency pins that are load-bearing」） | 3.15 で `uv sync` と `api:check` が green であること（`pydantic-ai-sandbox`） |
+| `services/api` の Python 3.14 固定（3.15 は不採用） | 3.14 は 2026-10-06 に取り込み済み（憲章 2.3.0）。3.15 は `chromadb<1.0` → `onnxruntime` に cp315 の wheel も sdist も無く解決しない（2026-12-28 時点の 1.32.0。`torch` は 2.16.0 が cp315 の wheel を公開済みで障害ではない）。`onnxruntime` を除いた試行では、chromadb の依存 `overrides` 7.7.0 が 3.15 で `DeprecationWarning` を出すため、版上げ時に警告の棚卸しも要る（`services/api/CLAUDE.md`「Dependency pins that are load-bearing」） | 3.15 で `uv sync` と `api:check` が green であること（`pydantic-ai-sandbox`） |
 
 ### 8.2 取り込みの手順
 
@@ -375,11 +375,12 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 
 ### 9.6 `pydantic-ai-sandbox` の Python 下限(2026-12-11)
 
-検証区分の `pydantic-ai-sandbox` は、全レーンの `requires-python` 下限を 3.14 にそろえた(`patterns/rate-limit` だけが 3.15)。
+検証区分の `pydantic-ai-sandbox` は、2026-12-28 にルートと全レーンの `requires-python` 下限を 3.15 にそろえた。
+2026-12-11 の時点では下限は 3.14 だった(`patterns/rate-limit` だけが 3.15)。
 以前 3.13 を残していた `contracts` / `deep-research` / `rag` / `frameworks/llamaindex` の上限・下限は、
-いずれも 3.14 で lint・型検査・テストが緑になることを確認して外した。3.15 への全面移行は未判断。
+いずれも 3.14 で lint・型検査・テストが緑になることを確認して外した。
 2026-12-11 の時点で install を止めていた BeeAI レーンは、2026-12-28 に削除した。
-ハブ(`services/api`)の 3.15 は §8 の既存の不採用理由(`onnxruntime` / `torch` の cp315 wheel)のまま。
+ハブ(`services/api`)の 3.15 は §8 の不採用理由(`onnxruntime` の cp315 wheel が無い)により据え置く。
 
 ### 9.7 先行 runtime の検証は `next-agentic-stack` に集約する(2026-12-11)
 
@@ -403,10 +404,10 @@ Node 27 alpha の overlay レーン(`mise.node27.toml`、`verify-node27` ジョ�
 
 | 項目 | 置き場 |
 |---|---|
-| レーン | `pydantic-ai-sandbox` の `scripts/verify-python-prerelease.sh --python 3.15\|3.16` と、CI `python-prerelease-lane.yml`(情報用、`continue-on-error`、手動と lane ファイルを変える PR だけ。同リポジトリの `test_ci_usage_policy.py` がスケジュールを security 専用に保つので cron は置かない)。 |
+| レーン | `pydantic-ai-sandbox` の `scripts/verify-python-prerelease.sh --python 3.16`（2026-12-28 から 3.15 は通常のゲートが検証する） と、CI `python-prerelease-lane.yml`(情報用、`continue-on-error`、手動と lane ファイルを変える PR だけ。同リポジトリの `test_ci_usage_policy.py` がスケジュールを security 専用に保つので cron は置かない)。 |
 | 検証記録(失敗を含む) | `pydantic-ai-sandbox` の `docs/python-prerelease/`(最初の記録は 2026-12-11) |
 | 2026-12-11 の結果 | CPython 3.15.0b4 で 11 lane 中 10 lane が sync・ruff・pyright・pytest まで通る。残る 1 lane(2026-12-28 に削除した BeeAI レーン)は install で落ちた。3.16 alpha は uv 0.11.32 が配布しておらず未実行(配布されると同じスクリプトで実測に切り替わる) |
-| ハブの 3.15 | §8 の既存の不採用理由(`onnxruntime` / `torch` の cp315 wheel)のまま。ハブ(`services/api`)は 3.14 を維持する |
+| ハブの 3.15 | §8 の不採用理由(`onnxruntime` の cp315 wheel が無い)により据え置く。ハブ(`services/api`)は 3.14 を維持する |
 | 採否 | ハブと各リポジトリが決める。検証区分は証拠を記録するところまで |
 
 ## 10. 定例保守と例外の期限(2026-12-28 の決定)
