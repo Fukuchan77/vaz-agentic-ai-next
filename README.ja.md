@@ -38,8 +38,8 @@ durable job・承認フローを試すには Postgres/Redis/Inngest が必要な
 (`services/agent`。`--via-parser` ingest や tier2 評価に必要)は opt-in で
 `docker compose --env-file .env.local --profile sidecar up -d` で起動します。
 
-`db:migrate` は `.env.local` を自動では読まないため、`scripts/up.sh` がサブシェル内で読み込んでいます。
-対話シェルへ export したままにすると、Next.js と `docker compose` のどちらでもシェルの値が
+`db:migrate` も Next.js(`apps/web` 配下しか見ない)もリポジトリ直下の `.env.local` を読まないため、`scripts/up.sh` が自分のプロセス内で読み込んで両方に渡します。
+対話シェルへ export したままにすると、`scripts/up.sh` と `docker compose` のどちらでもシェルの値が
 `.env.local` より優先され、後から `.env.local` を編集しても反映されなくなるため避けてください。
 
 ### AI プロバイダーの切替

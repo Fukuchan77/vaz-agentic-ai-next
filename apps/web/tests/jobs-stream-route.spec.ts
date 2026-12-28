@@ -66,6 +66,7 @@ function getReader(res: Response): ReadableStreamDefaultReader<Uint8Array> {
 
 beforeEach(() => {
 	vi.clearAllMocks();
+	vi.stubEnv("REDIS_URL", "redis://:pw@redis:6379");
 	authorizeJobAccess.mockResolvedValue({ ok: true, callerId: ownerUserId });
 	findJobEvents.mockResolvedValue([]);
 });
