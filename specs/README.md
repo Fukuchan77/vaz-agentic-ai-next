@@ -41,6 +41,7 @@
 | [`019-chat-abort-and-limits`](./archive/019-chat-abort-and-limits/ARCHIVED.md) | アーカイブ済み | チャットの中断伝播、パート型の許可リスト、出力と時間の上限 | [ADR-0013](../docs/adr/0013-api-access-guard.md) |
 | [`020-job-progress-and-approval-ui`](./archive/020-job-progress-and-approval-ui/ARCHIVED.md) | アーカイブ済み | ジョブの状態更新、進捗の再表示、承認画面とジョブ投入 | [ADR-0013](../docs/adr/0013-api-access-guard.md) |
 | [`021-chat-headers-and-text-cap`](./021-chat-headers-and-text-cap/spec.md) | 実装済み・レビュー待ち | 応答ヘッダー、user 入力の文字数上限 | [ADR-0013](../docs/adr/0013-api-access-guard.md) |
+| [`022-authenticated-redis-url`](./022-authenticated-redis-url/spec.md) | 実装済み・レビュー待ち | `REDIS_URL` の既定値廃止、パスワード必須 | [ADR-0013](../docs/adr/0013-api-access-guard.md) |
 
 承認が済んだ spec は `archive/` へ移す。
 

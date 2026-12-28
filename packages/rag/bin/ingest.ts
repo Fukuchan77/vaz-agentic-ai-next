@@ -8,7 +8,7 @@ import {
 	ingestViaParser,
 	resolveAgentServiceUrl,
 } from "@vaz/rag/ingest/index";
-import { parseInfraEnv } from "@vaz/schemas/infra-env";
+import { parseDatabaseUrl } from "@vaz/schemas/infra-env";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 
@@ -40,7 +40,7 @@ export function parseIngestArgs(argv: string[]): { corpusPath: string; viaParser
 /** Resolve the PostgreSQL connection string from the environment (fail-fast). */
 export function resolveDatabaseUrl(env: Record<string, string | undefined> = process.env): string {
 	try {
-		return parseInfraEnv(env).DATABASE_URL;
+		return parseDatabaseUrl(env);
 	} catch {
 		throw new Error(
 			"DATABASE_URL is required to ingest (e.g. postgres://vaz:vaz@localhost:5432/vaz)",

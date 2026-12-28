@@ -73,9 +73,10 @@ tenant, add `AUTH_REQUIRED=false` to `.env.local` for local development. Rate li
 (`services/agent`, needed for `--via-parser` ingest and tier2 evals) is opt-in behind a
 compose profile: `docker compose --env-file .env.local --profile sidecar up -d`.
 
-`db:migrate` does not read `.env.local` itself, so `scripts/up.sh` loads it in a subshell.
+Neither `db:migrate` nor Next.js (which only looks under `apps/web`) reads the root `.env.local`, so
+`scripts/up.sh` loads it for both, inside its own process.
 Keep it scoped that way: values exported into your interactive shell take precedence over
-`.env.local` for both Next.js and `docker compose`, so later edits would be silently ignored.
+`.env.local` for both `scripts/up.sh` and `docker compose`, so later edits would be silently ignored.
 
 ### Choosing an AI provider
 

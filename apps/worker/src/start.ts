@@ -1,6 +1,6 @@
 import { requiresApprovalForSpecialist } from "@vaz/agents/approval-policy";
 import { createConsoleLogger } from "@vaz/config/logger";
-import { parseInfraEnv } from "@vaz/schemas/infra-env";
+import { parseDatabaseUrl, parseRedisUrl } from "@vaz/schemas/infra-env";
 import { createAuditSink } from "./audit";
 import { createJobEventSink } from "./events";
 import { createInngestEngine, registerJobFunction } from "./inngest";
@@ -26,7 +26,7 @@ import {
  * (for the env test) never loads them.
  */
 
-/** Resolved worker runtime configuration (fail-fast on missing DATABASE_URL). */
+/** Resolved worker runtime configuration (fail-fast on missing DATABASE_URL / REDIS_URL). */
 export interface WorkerEnv {
 	databaseUrl: string;
 	redisUrl: string;
@@ -34,15 +34,22 @@ export interface WorkerEnv {
 	instanceId: string | undefined;
 }
 
-/** Resolve worker config from the environment. `DATABASE_URL` is required. */
+/** Resolve worker config from the environment. `DATABASE_URL` and an authenticated `REDIS_URL` are required. */
 export function resolveWorkerEnv(env: Record<string, string | undefined> = process.env): WorkerEnv {
 	let databaseUrl: string;
-	let redisUrl: string;
 	try {
-		({ DATABASE_URL: databaseUrl, REDIS_URL: redisUrl } = parseInfraEnv(env));
+		databaseUrl = parseDatabaseUrl(env);
 	} catch {
 		throw new Error(
 			"DATABASE_URL is required to start the worker (e.g. postgres://vaz:vaz@db:5432/vaz)",
+		);
+	}
+	let redisUrl: string;
+	try {
+		redisUrl = parseRedisUrl(env);
+	} catch {
+		throw new Error(
+			"REDIS_URL with a password is required to start the worker (e.g. redis://:<password>@redis:6379)",
 		);
 	}
 	return {

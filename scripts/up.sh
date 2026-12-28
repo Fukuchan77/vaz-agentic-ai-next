@@ -33,4 +33,10 @@ echo "[up] 2/3 db:migrate (idempotent)"
 )
 
 echo "[up] 3/3 web dev server (http://localhost:${PORT:-3000})"
+# Next.js only reads env files under apps/web, so hand it .env.local here. The
+# export stays inside this script's process.
+set -a
+# shellcheck disable=SC1091
+. ./.env.local
+set +a
 exec pnpm --filter @vaz/web exec next dev --port "${PORT:-3000}"

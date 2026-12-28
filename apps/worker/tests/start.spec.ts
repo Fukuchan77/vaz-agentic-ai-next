@@ -18,20 +18,30 @@ describe("resolveWorkerEnv", () => {
 		expect(
 			resolveWorkerEnv({
 				DATABASE_URL: "postgres://vaz:vaz@db:5432/vaz",
-				REDIS_URL: "redis://cache:6379",
+				REDIS_URL: "redis://:pw@cache:6379",
 				WORKER_INSTANCE_ID: "worker-1",
 			}),
 		).toEqual({
 			databaseUrl: "postgres://vaz:vaz@db:5432/vaz",
-			redisUrl: "redis://cache:6379",
+			redisUrl: "redis://:pw@cache:6379",
 			instanceId: "worker-1",
 		});
 	});
 
-	test("defaults REDIS_URL and leaves instanceId undefined (hostname default)", () => {
-		const env = resolveWorkerEnv({ DATABASE_URL: "postgres://x/y" });
-		expect(env.redisUrl).toBe("redis://redis:6379");
+	test("leaves instanceId undefined (hostname default)", () => {
+		const env = resolveWorkerEnv({
+			DATABASE_URL: "postgres://x/y",
+			REDIS_URL: "redis://:pw@cache:6379",
+		});
 		expect(env.instanceId).toBeUndefined();
+	});
+
+	test("throws when REDIS_URL is missing or has no password (fail-fast)", () => {
+		const DATABASE_URL = "postgres://x/y";
+		expect(() => resolveWorkerEnv({ DATABASE_URL })).toThrow(/REDIS_URL with a password/);
+		expect(() => resolveWorkerEnv({ DATABASE_URL, REDIS_URL: "redis://redis:6379" })).toThrow(
+			/REDIS_URL with a password/,
+		);
 	});
 
 	test("throws when DATABASE_URL is missing (fail-fast)", () => {
@@ -85,7 +95,7 @@ describe("main() resource release on boot failure", () => {
 		const { main } = await import("../src/start");
 
 		await expect(
-			main({ DATABASE_URL: "postgres://vaz:vaz@db:5432/vaz", REDIS_URL: "redis://cache:6379" }),
+			main({ DATABASE_URL: "postgres://vaz:vaz@db:5432/vaz", REDIS_URL: "redis://:pw@cache:6379" }),
 		).rejects.toThrow("ECONNREFUSED");
 
 		expect(poolEnd).toHaveBeenCalledTimes(1);
@@ -154,7 +164,10 @@ describe("main() job-store wiring", () => {
 		vi.doMock("../src/publisher", () => ({ createJobEventPublisher: vi.fn() }));
 
 		const { main } = await import("../src/start");
-		await main({ DATABASE_URL: "postgres://vaz:vaz@db:5432/vaz", REDIS_URL: "redis://cache:6379" });
+		await main({
+			DATABASE_URL: "postgres://vaz:vaz@db:5432/vaz",
+			REDIS_URL: "redis://:pw@cache:6379",
+		});
 
 		expect(registerJobFunction).toHaveBeenCalledTimes(1);
 		const options = registerJobFunction.mock.calls[0]?.[2];

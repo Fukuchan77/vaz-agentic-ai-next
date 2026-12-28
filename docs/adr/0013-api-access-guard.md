@@ -47,6 +47,15 @@
 1. **全パスに基本の応答ヘッダーを付ける。** `apps/web/next.config.ts` で `X-Content-Type-Options: nosniff`、`Referrer-Policy: strict-origin-when-cross-origin`、`X-Frame-Options: DENY`、`Permissions-Policy`(camera / microphone / geolocation を無効)。script / style を制限する CSP は、Next.js のインラインスクリプトに要求ごとの nonce が要るので別の設計にする。HSTS は TLS を終端する側で付ける。
 2. **user の 1 メッセージの文字数は `MAX_USER_TEXT_CHARS`(8000)まで。** text パートの合計で数え、超過は `400`。入力欄にも同じ値の `maxLength` を付ける。クライアントは全履歴を毎回送るので、上限超の 1 件が履歴に残ると以後の要求も `400` になる。画面からは入力できないため起きない。
 
+## 追記(2026-12-28): `REDIS_URL` はパスワード必須
+
+`REDIS_URL` の既定値(`redis://redis:6379`、認証なし)を廃止した。`@vaz/schemas/infra-env` は、パスワードのある `redis://` / `rediss://` URL だけを受け付ける。
+
+- worker は未設定やパスワードなしで起動に失敗する。
+- web のレート制限は、この場合もプロセス内カウンタに退避する(決定 3 のまま)。進捗の SSE は接続せずに失敗する。
+- DB だけを使う処理(web の DB、ingest CLI)は `REDIS_URL` を要求しない。
+- `scripts/up.sh` は dev サーバーにも `.env.local` を渡す。Next.js はリポジトリ直下の env ファイルを読まない。
+
 ## 再検討条件
 
 - 利用者ごとの課金上限が要るとき(固定窓ではなく、トークン単位の予算を DB に持つ)。
