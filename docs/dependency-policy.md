@@ -115,9 +115,9 @@ Python 側の `pip-audit --ignore-vuln`(`mise.toml` の `py:audit` / `api:audit`
 | --- | --- | --- | --- |
 | `PYSEC-2026-3740` (nltk) | pip-audit `--ignore-vuln`(`py:audit` / `api:audit`) | **撤去済み(2026-11-14)** — `llama-index-core` → `nltk`(推移的)の pathsec sandbox bypass(GHSA-8mgp-746c-j5xp / CVE-2026-81726)。追加時点では修正版が存在しなかった(PyPI 最新 3.10.3 が該当版)。宣言していた撤去条件(「nltk の修正版が公開されたら取り込み、このエントリを撤去する」)が成立 | 撤去済み(2026-11-14 — 両レーンの `uv.lock` が修正版 nltk **3.10.4** に解決済みで、`--ignore-vuln` なしの `pip-audit` が `services/agent` で 0 件、`services/api` で chromadb の 3 件のみ。再評価期限 2026-12-11 より前に条件成立) |
 | `PYSEC-2026-161` / `-248` / `-249` / `-2280` / `-2281` (starlette) | pip-audit `--ignore-vuln`(`api:audit`) | **撤去済み(2026-10-03)** — `services/api` の `starlette<1.0` は slowapi 0.1.10 のための load-bearing pin だった。slowapi を `limits` 直結の自前実装(`app/middleware/rate_limit.py`)に置き換えて cap を外し、`starlette>=1.3.1`(5 件すべての修正を含む最初の版)を直接依存として宣言した。検証は `pydantic-ai-sandbox` の `patterns/rate-limit/`(PR #40)と同リポジトリの `docs/hub-intake-2026-10.md` §2 | 撤去済み(2026-10-03 — starlette 1.7.0 に解決、`--ignore-vuln` なしの `pip-audit` で starlette の検出 0 件) |
-| `CVE-2026-45830` / `-45831` / `-45833` (chromadb) | pip-audit `--ignore-vuln`(`api:audit`) | chromadb 0.6.3 のマルチテナント認可欠陥 2 件 + `trust_remote_code` 経由の RCE 1 件。**3 件とも `fixed_in: []`** で、affected range は最新版まで覆うため cap(`chromadb<1.0`)を外しても解消しない = #4。`app/stores/vector_store/chroma.py` は `PersistentClient` / `Client()`(組み込み・in-process)しか構築せず、Chroma サーバ・テナント・RBAC を一切使わないため到達不能。**`HttpClient` へ切り替える / 独立 Chroma サーバに接続する変更が入る前に必ず再評価する**(その時点で 3 件すべて reachable になる) | 維持中(2026-09-22 再検証: chromadb 最新はなお 1.5.9、3 件とも修正リリースなし。除外理由の本文は `mise.toml` の `api:audit` コメント Group 1) |
-| `CVE-2026-111182` / `-111186` / `-111189` / `-120506` (orjson) | pip-audit `--ignore-vuln`(`api:audit`) | orjson 3.13.0(chromadb の推移的依存のみ)の key-cache 衝突 1 件、compact serializer のヒープオーバーフロー 2 件、解放済み memoryview の読み出し 1 件(PYSEC-2026-4403〜4406)。**修正版は未公開**(3.13.0 が PyPI 最新、OSV は `last_affected: 3.13.0`)。chromadb が orjson を呼ぶのは HTTP クライアント/サーバのモジュールだけで組み込みクライアントは読み込まず、FastAPI の eager import も `ORJSONResponse` を使わない限り呼ばれない(2026-12-11 計測: 全 1607 テストで loads/dumps 呼び出し 0 回)。**修正版の orjson が公開されたら lock を上げてエントリを撤去する**。`chromadb.HttpClient`・`ORJSONResponse`・`app/` からの直接 import のいずれかを入れる前に再評価する | 維持中(2026-12-11 追加。除外理由の本文は `mise.toml` の `api:audit` コメント Group 3) |
-| `CVE-2026-137940` (pillow) | pip-audit `--ignore-vuln`(`py:audit` / `api:audit`) | pillow 13.0.0 の `ImageMath` 整数除算でプロセスが落ちる。修正版は未公開、`ImageMath` はこのリポジトリにも依存パッケージにも呼び出しがない。**修正版の pillow が公開されたら lock を上げて撤去する**。`PIL.ImageMath` を使う前に再評価する | 維持中(2026-12-22 追加、再評価期限 2027-01-05) |
+| `CVE-2026-45830` / `-45831` / `-45833` (chromadb) | pip-audit `--ignore-vuln`(`api:audit`) | chromadb 0.6.3 のマルチテナント認可欠陥 2 件 + `trust_remote_code` 経由の RCE 1 件。**3 件とも `fixed_in: []`** で、affected range は最新版まで覆うため cap(`chromadb<1.0`)を外しても解消しない = #4。`app/stores/vector_store/chroma.py` は `PersistentClient` / `Client()`(組み込み・in-process)しか構築せず、Chroma サーバ・テナント・RBAC を一切使わないため到達不能。**`HttpClient` へ切り替える / 独立 Chroma サーバに接続する変更が入る前に必ず再評価する**(その時点で 3 件すべて reachable になる) | 維持中(再評価期限 2027-01-20。2026-09-22 再検証: chromadb 最新はなお 1.5.9、3 件とも修正リリースなし。除外理由の本文は `mise.toml` の `api:audit` コメント Group 1) |
+| `CVE-2026-111182` / `-111186` / `-111189` / `-120506` (orjson) | pip-audit `--ignore-vuln`(`api:audit`) | orjson 3.13.0(chromadb の推移的依存のみ)の key-cache 衝突 1 件、compact serializer のヒープオーバーフロー 2 件、解放済み memoryview の読み出し 1 件(PYSEC-2026-4403〜4406)。**修正版は未公開**(3.13.0 が PyPI 最新、OSV は `last_affected: 3.13.0`)。chromadb が orjson を呼ぶのは HTTP クライアント/サーバのモジュールだけで組み込みクライアントは読み込まず、FastAPI の eager import も `ORJSONResponse` を使わない限り呼ばれない(2026-12-11 計測: 全 1607 テストで loads/dumps 呼び出し 0 回)。**修正版の orjson が公開されたら lock を上げてエントリを撤去する**。`chromadb.HttpClient`・`ORJSONResponse`・`app/` からの直接 import のいずれかを入れる前に再評価する | 維持中(再評価期限 2027-01-20。2026-12-11 追加。除外理由の本文は `mise.toml` の `api:audit` コメント Group 3) |
+| `CVE-2026-137940` (pillow) | pip-audit `--ignore-vuln`(`py:audit` / `api:audit`) | pillow 13.0.0 の `ImageMath` 整数除算でプロセスが落ちる。修正版は未公開、`ImageMath` はこのリポジトリにも依存パッケージにも呼び出しがない。**修正版の pillow が公開されたら lock を上げて撤去する**。`PIL.ImageMath` を使う前に再評価する | 維持中(2026-12-22 追加、2026-12-28 再確認、再評価期限 2027-01-20) |
 | `rimraf@5>glob` → `14.0.7` | override | **撤去済み(2026-12-22)** — gaxios 8.4.0 に解決され、rimraf@5 / glob@10 が依存ツリーから消えた | 撤去済み |
 | `js-yaml@>=4.0.0 <4.3.2` → `^4.3.2` | override | **撤去済み(2026-09-19)** — `openapi-typescript` → `@redocly/openapi-core`(dev-only)の quadratic-CPU DoS 3件: merge-key(GHSA-52cp-r559-cp3m、patched 4.3.0)、`!!omap`(GHSA-5p4m-2wfm-xmqj / CVE-2026-59870、patched 4.3.1)、`maxTotalMergeKeys` が空 merge source に対して CPU を制限しない(GHSA-2883-xcg3-v3hh、patched 4.3.2)。射程は 2 度拡大したが理由は同一で、**この override が pin した patch 版がそのまま実解決版になるため、次の advisory が旧射程の外側に落ちる**(`<4.3.0` は 4.3.0 を、`<4.3.1` は 4.3.1 を取りこぼした)。宣言していた撤去条件(「`openapi-typescript` が pin する `@redocly/openapi-core` の `js-yaml` 範囲が `>=4.3.2` へ上がった時点」)が成立 | 撤去済み(2026-09-19 — `openapi-typescript` 7.13.0 が解決する `@redocly/openapi-core` が 1.34.18 → **1.34.20** に上がり、その `js-yaml` 依存が exact pin `4.3.2` になった。override を外して再解決しても js-yaml は 4.3.2 のままで 4.3.0 に戻らず、`pnpm audit --audit-level=moderate` も clean) |
 | `postcss@<8.5.18` | override | **撤去済み(2026-08-08)** — `next` 16.3.0 が `postcss` 8.5.23 を直接 pin し、宣言していた撤去条件(「next の pin が `>=8.5.18` に達したら」)が成立。override 無しで 8.5.23/8.5.25 に解決することを確認 | 撤去済み |
@@ -408,3 +408,29 @@ Node 27 alpha の overlay レーン(`mise.node27.toml`、`verify-node27` ジョ�
 | 2026-12-11 の結果 | CPython 3.15.0b4 で 11 lane 中 10 lane が sync・ruff・pyright・pytest まで通る。`frameworks/beeai` だけが `fastuuid` の cp315 wheel が無く install で落ちる。3.16 alpha は uv 0.11.32 が配布しておらず未実行(配布されると同じスクリプトで実測に切り替わる) |
 | ハブの 3.15 | §8 の既存の不採用理由(`onnxruntime` / `torch` の cp315 wheel)のまま。ハブ(`services/api`)は 3.14 を維持する |
 | 採否 | ハブと各リポジトリが決める。検証区分は証拠を記録するところまで |
+
+## 10. 定例保守と例外の期限(2026-12-28 の決定)
+
+判断の理由は [ADR-0015](./adr/0015-maintenance-cadence.md)。対象は 4 リポジトリで、ハブがこの節の正本。
+
+### 10.1 定例日
+
+**毎月第1・第3水曜日(JST)** に行う。
+
+### 10.2 例外の期限
+
+一時的な例外(監査の除外、クールダウンの除外、版の据え置き)には再評価期限を付ける。
+
+- 期限は定例日(第1・第3水曜日)にする。設定する日から 3 か月以内。
+- 期限の当日の定例で、撤去するか、理由を確認して次の定例日へ延長する。延長は承認者がマージする PR で行う。
+- ハブでは `tests/repo/audit-exception-deadline.spec.ts` が、`pip-audit` の除外に期限があることと、期限が定例日であることを検査する。期限切れそのものは検査しない(定例で確認する)。
+
+### 10.3 定例日の作業
+
+1. **期限**: すべての例外について、修正版が出ていないかを確認する。出ていれば取り込んで撤去する。
+2. **脆弱性スキャン**: 依存の監査(`pnpm audit`、`pip-audit`)、シークレットスキャン、直近の `security-daily` の結果。Dependabot alerts を読めない環境では、そのことを報告に書く。
+3. **最新化**: ランタイムとライブラリを、§9 の区分と §9.5 のクールダウンに従って上げる。メジャー更新は承認者に確認する。
+4. **反映**: 変更は PR にして CI を通す。マージは承認者が行う。
+5. **報告**: 実施内容、残った例外と期限、承認者の操作が要る項目。
+
+critical の修正版が出ている場合は、定例日を待たない。

@@ -167,7 +167,8 @@ description = "Python sidecar quality gate (uv sync + ruff + pyright + pytest + 
 # already run `uv sync` by the time it reaches here; the security-daily job calls
 # this task cold, and --frozen makes that path materialise the env from the lock
 # without silently re-resolving it.
-# Ignored since 2026-12-22 (approved by Fukuchan77), re-evaluate by 2027-01-05:
+# Ignored since 2026-12-22 (approved by Fukuchan77). Re-checked 2026-12-28 (13.0.0 is
+# still the latest), re-evaluate by 2027-01-20 (docs/dependency-policy.md §10):
 #   CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9) - `pillow` 13.0.0: `ImageMath` integer
 #     divide / modulo of INT32_MIN by -1 raises a hardware exception (process crash).
 # No fix release exists (13.0.0 is the latest). Neither lane nor any installed
@@ -335,6 +336,8 @@ description = "Run pip-audit to fail on non-ignored dependency vulnerabilities"
 # orjson release outside the affected range is published (bump uv.lock, then
 # drop the four flags). Re-evaluate before shipping any of: `chromadb.HttpClient`,
 # `ORJSONResponse`, or a direct `import orjson` in `app/`.
+#
+# Groups 1 and 3 (deadline added 2026-12-28): re-evaluate by 2027-01-20.
 #
 # Group 4 (added 2026-12-22) - `pillow` 13.0.0 (CVE-2026-137940). Same entry and
 # retirement condition as `py:audit` above; here pillow comes from `llama-index-core`.
