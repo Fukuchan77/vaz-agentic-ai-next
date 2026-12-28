@@ -221,7 +221,7 @@ description = "Write a full gitleaks JSON report to /tmp for .gitleaksignore reg
 [tasks."api:dev"]
 dir = "services/api"
 description = "Start FastAPI development server with hot reload"
-run = "uv run uvicorn app.main:app --reload --port 8000"
+run = "uv run uvicorn app.main:app --reload --port 8001"
 
 [tasks."api:test"]
 dir = "services/api"

@@ -86,17 +86,17 @@ LLM_BASE_URL=http://localhost:11434
 
 ```bash
 # Start FastAPI dev server with hot reload
-mise run dev
+mise run api:dev
 
-# Server starts at http://localhost:8000
-# OpenAPI docs: http://localhost:8000/docs
+# Server starts at http://localhost:8001
+# OpenAPI docs: http://localhost:8001/docs
 ```
 
 ### 4. Verify Health Check
 
 ```bash
 # Liveness check (no authentication required)
-curl http://localhost:8000/health
+curl http://localhost:8001/health
 ```
 
 **Response:**
@@ -113,7 +113,7 @@ dependencies are reachable.
 
 ```bash
 # Readiness check (no authentication required)
-curl http://localhost:8000/health/ready
+curl http://localhost:8001/health/ready
 ```
 
 For deep dependency checks, use `/health/ready` instead. It runs concurrent
@@ -150,7 +150,7 @@ All `/v1/` endpoints require the `X-API-Key` header. Replace `your-api-key-here`
 conversation, and the server mints one bound to your API key and returns it.
 
 ```bash
-curl -X POST http://localhost:8000/v1/agent/chat \
+curl -X POST http://localhost:8001/v1/agent/chat \
   -H "Content-Type: application/json" \
   -H "X-API-Key: your-api-key-here" \
   -d '{
@@ -184,7 +184,7 @@ conversation - the server echoes it back on success. Presenting a
 #### Step 1: Ingest Documents
 
 ```bash
-curl -X POST http://localhost:8000/v1/rag/ingest \
+curl -X POST http://localhost:8001/v1/rag/ingest \
   -H "Content-Type: application/json" \
   -H "X-API-Key: your-api-key-here" \
   -d '{
@@ -207,7 +207,7 @@ curl -X POST http://localhost:8000/v1/rag/ingest \
 #### Step 2: Query with Corrective RAG
 
 ```bash
-curl -X POST http://localhost:8000/v1/rag/query \
+curl -X POST http://localhost:8001/v1/rag/query \
   -H "Content-Type: application/json" \
   -H "X-API-Key: your-api-key-here" \
   -d '{
@@ -237,7 +237,7 @@ See [`CorrectiveRAGWorkflow`](app/workflows/corrective_rag.py) for implementatio
 ### Pattern 3: SSE Streaming
 
 ```bash
-curl -X POST http://localhost:8000/v1/agent/stream \
+curl -X POST http://localhost:8001/v1/agent/stream \
   -H "Content-Type: application/json" \
   -H "X-API-Key: your-api-key-here" \
   -N \

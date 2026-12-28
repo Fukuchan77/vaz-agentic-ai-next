@@ -50,7 +50,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 All tooling runs through `mise` (which wraps `uv`). Check `mise.toml` before running bare tools.
 
 ```bash
-mise run dev                 # uvicorn dev server, hot reload, :8000
+mise run api:dev             # uvicorn dev server, hot reload, :8001
 mise run test                # full suite with coverage
 mise run test:unit           # fast, real network blocked
 mise run test:integration    # real stores + FunctionModel LLM

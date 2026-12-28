@@ -38,7 +38,7 @@ durable job・承認フローを試すには Postgres/Redis/Inngest が必要な
 (`services/agent`。`--via-parser` ingest や tier2 評価に必要)は opt-in で
 `docker compose --env-file .env.local --profile sidecar up -d` で起動します。
 
-`db:migrate` は `.env.local` を自動では読まないため、上記ではサブシェル内で読み込んでいます。
+`db:migrate` は `.env.local` を自動では読まないため、`scripts/up.sh` がサブシェル内で読み込んでいます。
 対話シェルへ export したままにすると、Next.js と `docker compose` のどちらでもシェルの値が
 `.env.local` より優先され、後から `.env.local` を編集しても反映されなくなるため避けてください。
 
@@ -77,13 +77,13 @@ Ollama は `granite4.2:latest` を汎用の既定値とし、リソース制約�
 | **集約品質ゲート**              | `mise run check`              |
 | Python サイドカー品質ゲート      | `mise run py:check`(`check` 非依存) |
 | Python API 品質ゲート            | `mise run api:check`(`check` 非依存) |
-| `agent-service.ts` 再生成      | `mise run openapi:gen`        |
+| `agent-service.ts` / `api-service.ts`(SSE イベントの JSON Schema を含む)再生成 | `mise run openapi:gen`        |
 
 ### 品質ゲート(git フック)
 
 `pnpm install` で `.githooks/` のフックが有効化されます:
 
-- **pre-commit** — lint/format(biome)→ 型チェック(全ワークスペース)→ 単体テスト → `pnpm audit` → モデル ID ハードコード検出ゲート(`scripts/forbid-model-ids.sh`)
+- **pre-commit** — staged 差分の秘密情報スキャン(gitleaks)→ lint/format(biome)→ 型チェック(全ワークスペース)→ 単体テスト → `pnpm audit` → モデル ID ハードコード検出ゲート(`scripts/forbid-model-ids.sh`)→ `services/api` の leg(`services/api/` が staged の場合だけ)
 - **pre-push** — `services/api` の leg のみ(Ollama が見つかれば local テストと evals。pushed commit が `services/api/` に触れる場合だけ)。ブラウザ E2E は走らせません。`tests.yml` の `e2e` ジョブ(Chromium + WebKit)が E2E の唯一のゲートです。ローカル LLM との実往復は必要なときに `mise run test:e2e:ollama` を手動で実行してください(CI にもありません)
 
 緊急時は `--no-verify` でスキップできます。

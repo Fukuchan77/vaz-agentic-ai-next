@@ -194,7 +194,7 @@ class TestLivenessContractDrift:
 
     def _readme_liveness_response(self) -> dict[str, object]:
         """Parse the `json` fence following the `/health` curl example."""
-        fence = _fence_after(_readme_text(), "curl http://localhost:8000/health\n", "json")
+        fence = _fence_after(_readme_text(), "curl http://localhost:8001/health\n", "json")
         return json.loads(fence)
 
     async def test_readme_liveness_example_matches_the_real_response(self) -> None:

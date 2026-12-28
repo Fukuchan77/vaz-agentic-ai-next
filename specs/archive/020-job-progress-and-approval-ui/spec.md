@@ -21,7 +21,7 @@
 - Inngest は関数本体を再実行するので、`step.run` の外で出すイベントは保存が重複する。読み出し側と画面が同じキー(`jobEventKey`)で除く。
 - 配信は Redis を購読してから DB を読む。間に出たイベントはどちらかに必ずある。
 - 承認待ちは `job_step` の `pending` から判定し、画面側では推測しない。
-- R7 は [ADR-0013](../../docs/adr/0013-api-access-guard.md) の追記。`NODE_ENV=production` は `AUTH_REQUIRED=false` を引き続き拒否する。
+- R7 は [ADR-0013](../../../docs/adr/0013-api-access-guard.md) の追記。`NODE_ENV=production` は `AUTH_REQUIRED=false` を引き続き拒否する。
 
 ## Out of Scope
 
