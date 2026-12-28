@@ -10,8 +10,8 @@
 		"governance": [".sdd/memory/constitution.md", "docs/adr/0013-api-access-guard.md"]
 	},
 	"approvals": {
-		"requirements": { "generated": true, "approved": false },
-		"design": { "generated": true, "approved": false },
-		"tasks": { "generated": true, "approved": false }
+		"requirements": { "generated": true, "approved": true },
+		"design": { "generated": true, "approved": true },
+		"tasks": { "generated": true, "approved": true }
 	}
 }

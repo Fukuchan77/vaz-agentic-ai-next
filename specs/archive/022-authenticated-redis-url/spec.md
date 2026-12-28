@@ -2,7 +2,7 @@
 
 ## Project Description
 
-`REDIS_URL` は未設定だと `redis://redis:6379`(認証なし)になった。設計判断は [ADR-0013](../../docs/adr/0013-api-access-guard.md) の追記。
+`REDIS_URL` は未設定だと `redis://redis:6379`(認証なし)になった。設計判断は [ADR-0013](../../../docs/adr/0013-api-access-guard.md) の追記。
 
 ## Requirements
 
