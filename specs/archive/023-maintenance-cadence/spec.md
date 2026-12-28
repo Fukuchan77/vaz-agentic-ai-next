@@ -2,7 +2,7 @@
 
 ## Project Description
 
-例外の期限がばらばらで、定期の保守がなかった。設計判断は [ADR-0015](../../docs/adr/0015-maintenance-cadence.md)。
+例外の期限がばらばらで、定期の保守がなかった。設計判断は [ADR-0015](../../../docs/adr/0015-maintenance-cadence.md)。
 
 ## Requirements
 
