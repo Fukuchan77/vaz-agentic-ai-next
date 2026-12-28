@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MAX_USER_TEXT_CHARS } from "@vaz/schemas/request-limits";
 import type { UIMessage } from "ai";
 import { Chat } from "@/features/chat/Chat";
 
@@ -457,4 +458,10 @@ describe("Chat — MessageItem tool rendering (shadcn migration)", () => {
 
 		expect(screen.queryByText("このツールは外部メールを送信します")).not.toBeNull();
 	});
+});
+
+test("the composer stops input at the server's user text cap", () => {
+	render(<Chat />);
+
+	expect(composer().maxLength).toBe(MAX_USER_TEXT_CHARS);
 });

@@ -1,4 +1,5 @@
 import { chatRequestSchema } from "@vaz/schemas/chat";
+import { MAX_USER_TEXT_CHARS } from "@vaz/schemas/request-limits";
 
 /**
  * Part-type allow-list: a `file` / `source-url` / `reasoning-file` part makes
@@ -7,7 +8,7 @@ import { chatRequestSchema } from "@vaz/schemas/chat";
  */
 const parse = (role: "user" | "assistant", type: string) =>
 	chatRequestSchema.safeParse({
-		messages: [{ id: "m1", role, parts: [{ type, url: "https://example.com/x.png" }] }],
+		messages: [{ id: "m1", role, parts: [{ type, text: "hi", url: "https://example.com/x.png" }] }],
 	});
 
 describe("chatRequestSchema part-type allow-list", () => {
@@ -36,5 +37,29 @@ describe("chatRequestSchema part-type allow-list", () => {
 		["assistant", "tool-unknown"],
 	] as const)("rejects %s %s", (role, type) => {
 		expect(parse(role, type).success).toBe(false);
+	});
+});
+
+describe("chatRequestSchema user text cap", () => {
+	const parseParts = (role: "user" | "assistant", texts: unknown[]) =>
+		chatRequestSchema.safeParse({
+			messages: [{ id: "m1", role, parts: texts.map((text) => ({ type: "text", text })) }],
+		});
+
+	test("accepts a user message at the cap", () => {
+		expect(parseParts("user", ["a".repeat(MAX_USER_TEXT_CHARS)]).success).toBe(true);
+	});
+
+	test("counts all text parts of one user message", () => {
+		const half = "a".repeat(MAX_USER_TEXT_CHARS / 2);
+		expect(parseParts("user", [half, `${half}a`]).success).toBe(false);
+	});
+
+	test("rejects a non-string user text", () => {
+		expect(parseParts("user", [["a"]]).success).toBe(false);
+	});
+
+	test("does not count assistant text", () => {
+		expect(parseParts("assistant", ["a".repeat(MAX_USER_TEXT_CHARS + 1)]).success).toBe(true);
 	});
 });
