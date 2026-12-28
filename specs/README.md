@@ -38,8 +38,8 @@
 | [`016-security-review-remediation`](./archive/016-security-review-remediation/ARCHIVED.md) | アーカイブ済み | セキュリティレビューの修正 | ADR-0013 |
 | [`017-repository-structure`](./archive/017-repository-structure/ARCHIVED.md) | アーカイブ済み | 6 → 4 リポジトリの段階統合 | ADR-0014 |
 | [`018-ci-gate-consolidation`](./archive/018-ci-gate-consolidation/ARCHIVED.md) | アーカイブ済み | CI ゲートの一本化と pre-push の軽量化 | 憲章 2.5.0、AGENTS.md |
-| [`019-chat-abort-and-limits`](./019-chat-abort-and-limits/spec.md) | 承認待ち | チャットの中断伝播、パート型の許可リスト、出力と時間の上限 | [ADR-0013](../docs/adr/0013-api-access-guard.md) |
-| [`020-job-progress-and-approval-ui`](./020-job-progress-and-approval-ui/spec.md) | 承認待ち | ジョブの状態更新、進捗の再表示、承認画面とジョブ投入 | [ADR-0013](../docs/adr/0013-api-access-guard.md) |
+| [`019-chat-abort-and-limits`](./archive/019-chat-abort-and-limits/ARCHIVED.md) | アーカイブ済み | チャットの中断伝播、パート型の許可リスト、出力と時間の上限 | [ADR-0013](../docs/adr/0013-api-access-guard.md) |
+| [`020-job-progress-and-approval-ui`](./archive/020-job-progress-and-approval-ui/ARCHIVED.md) | アーカイブ済み | ジョブの状態更新、進捗の再表示、承認画面とジョブ投入 | [ADR-0013](../docs/adr/0013-api-access-guard.md) |
 
 承認が済んだ spec は `archive/` へ移す。
 

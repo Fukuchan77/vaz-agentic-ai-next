@@ -2,7 +2,7 @@
 
 ## Project Description
 
-`POST /api/chat` は、クライアントが中断してもモデル呼び出しを続け、クライアントが書いた `file` パートの URL をサーバーが取得し、出力トークンと実行時間に上限がなかった。この 3 点を直す。設計判断は [ADR-0013](../../docs/adr/0013-api-access-guard.md) の追記。
+`POST /api/chat` は、クライアントが中断してもモデル呼び出しを続け、クライアントが書いた `file` パートの URL をサーバーが取得し、出力トークンと実行時間に上限がなかった。この 3 点を直す。設計判断は [ADR-0013](../../../docs/adr/0013-api-access-guard.md) の追記。
 
 ## Requirements
 
@@ -18,7 +18,7 @@
 - `@vaz/agents` は `streamText` に `abortSignal`、`maxOutputTokens`、`timeout.totalMs`、`onAbort` を渡す。
 - 許可リストは `@vaz/schemas` の `chatRequestSchema` に持つ。`@vaz/tools` は参照できない(依存方向)ので名前を列挙し、登録ツールとのずれはテストで検出する。
 - `dynamic-tool` は、モデルが存在しないツールを呼んだときに SDK が作る型。拒否すると、その会話の以後の要求がすべて `400` になる。
-- 停止理由の 4 値は変えない([ADR-0004](../../docs/adr/0004-stop-reason-vocabulary.md))。
+- 停止理由の 4 値は変えない([ADR-0004](../../../docs/adr/0004-stop-reason-vocabulary.md))。
 
 ## Out of Scope
 

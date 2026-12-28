@@ -73,7 +73,7 @@ tenant, add `AUTH_REQUIRED=false` to `.env.local` for local development. Rate li
 (`services/agent`, needed for `--via-parser` ingest and tier2 evals) is opt-in behind a
 compose profile: `docker compose --env-file .env.local --profile sidecar up -d`.
 
-`db:migrate` does not read `.env.local` itself, so the migrate line loads it in a subshell.
+`db:migrate` does not read `.env.local` itself, so `scripts/up.sh` loads it in a subshell.
 Keep it scoped that way: values exported into your interactive shell take precedence over
 `.env.local` for both Next.js and `docker compose`, so later edits would be silently ignored.
 
@@ -121,7 +121,7 @@ equivalents also work.
 | Dev server (Turbopack)          | `mise run dev`               | `apps/web`                                                |
 | Production build                | `mise run build`             | `apps/web`, `NODE_ENV=production`                         |
 | Serve production build          | `mise run start`             | `apps/web`                                                |
-| Unit tests (watch)              | `mise run test`              | all Vitest projects (`web` / `worker` / `packages`)       |
+| Unit tests (watch)              | `mise run test`              | all Vitest projects (`web` / `worker` / `packages` / `repo`)       |
 | Unit tests (once)               | `mise run test:run`          | all Vitest projects                                       |
 | Coverage                        | `mise run test:coverage`     | lines/functions ≥ 80%                                     |
 | E2E tests                       | `mise run test:e2e`          | Playwright                                                 |
@@ -136,7 +136,7 @@ equivalents also work.
 | **Aggregate quality gate**      | `mise run check`             | lint + typecheck + test:run + audit + lint:model-ids       |
 | Python sidecar quality gate     | `mise run py:check`          | `services/agent`; NOT a dependency of `check`      |
 | Python API quality gate         | `mise run api:check`         | `services/api`; NOT a dependency of `check`        |
-| Regenerate agent-service types  | `mise run openapi:gen`       | FastAPI OpenAPI → `packages/schemas/src/generated/*`       |
+| Regenerate FastAPI TS types     | `mise run openapi:gen`       | `agent-service.ts`, `api-service.ts`, SSE-event schema     |
 
 ### Project Structure
 
@@ -163,8 +163,9 @@ services/api/      # Standalone Python agent API lane with an independent qualit
 
 `pnpm install` activates the checked-in hooks in `.githooks/` (via `core.hooksPath`):
 
-- **pre-commit** — `biome check` → `tsc --noEmit` (all workspace members) → `vitest run` →
-  `pnpm audit` → hardcoded-model-ID gate (`scripts/forbid-model-ids.sh`)
+- **pre-commit** — staged-diff secret scan (gitleaks) → `biome check` → `tsc --noEmit` (all
+  workspace members) → `vitest run` → `pnpm audit` → hardcoded-model-ID gate
+  (`scripts/forbid-model-ids.sh`) → the `services/api` leg (only when `services/api/` is staged)
 - **pre-push** — only the `services/api` leg (Ollama-gated local tests and evals, and only when a
   pushed commit touches `services/api/`). Browser E2E is not run here: the `e2e` job in
   `tests.yml` (Chromium + WebKit) is the single E2E gate. To exercise the real local-LLM chat
@@ -223,7 +224,8 @@ role (learning guide, ADRs, cross-cutting reviews) — see [docs/README.md](docs
 the map and the single-source-of-truth rules.
 
 The pre-001 root `src/`/`tests/` layout was migrated into `apps/web`; see
- for that decision record.
+[ADR-0003](docs/adr/0003-consolidation-direction.md) and
+[ADR-0014](docs/adr/0014-repository-structure.md) for the decision records.
 
 ## ⚖️ License
 
