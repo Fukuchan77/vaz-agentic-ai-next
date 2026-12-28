@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MAX_CHAT_MESSAGE_PARTS, MAX_CHAT_MESSAGES } from "./request-limits";
+import { MAX_CHAT_MESSAGE_PARTS, MAX_CHAT_MESSAGES, MAX_USER_TEXT_CHARS } from "./request-limits";
 
 /**
  * Part types a client may send back, per role. An allow-list, because
@@ -44,6 +44,27 @@ const messageSchema = z
 				message: `Part type is not accepted for ${message.role} messages`,
 			});
 		});
+		if (message.role !== "user") return;
+		let chars = 0;
+		for (const [index, part] of message.parts.entries()) {
+			if (part.type !== "text") continue;
+			if (typeof part.text !== "string") {
+				ctx.addIssue({
+					code: "custom",
+					path: ["parts", index, "text"],
+					message: "Text must be a string",
+				});
+				return;
+			}
+			chars += part.text.length;
+		}
+		if (chars > MAX_USER_TEXT_CHARS) {
+			ctx.addIssue({
+				code: "custom",
+				path: ["parts"],
+				message: `A user message must not exceed ${MAX_USER_TEXT_CHARS} characters`,
+			});
+		}
 	});
 
 /**

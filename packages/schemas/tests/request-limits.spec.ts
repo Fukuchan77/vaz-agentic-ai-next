@@ -12,7 +12,7 @@ import {
 
 const STEP_ID = "3fa85f64-5717-4562-b3fc-2c963f66afa6";
 const plan = (task: unknown, goal = "g") => ({ goal, steps: [{ stepId: STEP_ID, task }] });
-const msg = { id: "m", role: "user" as const, parts: [{ type: "text" }] };
+const msg = { id: "m", role: "user" as const, parts: [{ type: "text", text: "a" }] };
 
 describe("supervisorPlanSchema caps", () => {
 	test("accepts values at the cap and rejects one past it", () => {
@@ -55,7 +55,9 @@ describe("chatRequestSchema caps", () => {
 		expect(chatRequestSchema.safeParse(n(MAX_CHAT_MESSAGES)).success).toBe(true);
 		expect(chatRequestSchema.safeParse(n(MAX_CHAT_MESSAGES + 1)).success).toBe(false);
 		const parts = (count: number) => ({
-			messages: [{ ...msg, parts: Array.from({ length: count }, () => ({ type: "text" })) }],
+			messages: [
+				{ ...msg, parts: Array.from({ length: count }, () => ({ type: "text", text: "a" })) },
+			],
 		});
 		expect(chatRequestSchema.safeParse(parts(MAX_CHAT_MESSAGE_PARTS)).success).toBe(true);
 		expect(chatRequestSchema.safeParse(parts(MAX_CHAT_MESSAGE_PARTS + 1)).success).toBe(false);

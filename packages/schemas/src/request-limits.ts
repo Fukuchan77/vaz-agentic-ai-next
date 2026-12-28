@@ -10,6 +10,12 @@
  */
 export const MAX_CHAT_MESSAGES = 100;
 export const MAX_CHAT_MESSAGE_PARTS = 50;
+/**
+ * Characters (UTF-16 code units, as `maxLength` counts them) in one user message,
+ * summed over its text parts. Assistant text is model output, capped per step by
+ * `MAX_CHAT_OUTPUT_TOKENS`, and is not counted.
+ */
+export const MAX_USER_TEXT_CHARS = 8000;
 export const MAX_CHAT_BODY_BYTES = 512 * 1024;
 /** Output cap for one model step of a chat turn (a turn runs at most 5 steps). */
 export const MAX_CHAT_OUTPUT_TOKENS = 2048;
