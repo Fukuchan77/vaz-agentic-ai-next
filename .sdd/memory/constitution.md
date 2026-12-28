@@ -1,6 +1,6 @@
 <!--
 SYNC IMPACT REPORT
-Version Change: 2.6.0 → 2.6.1
+Version Change: 2.6.0 → 2.7.0（MINOR: `--no-verify` の扱いという判断の変更を含むため）
 Bump criterion: 宣言済みの版の変更は、意図した版上げ（判断の変更）を MINOR、実態への追随（強制された訂正）を PATCH とする。
 Modified Principles（存在しないパス・CI ジョブ・ツール名を現状に合わせて訂正）:
   - 2. 層の責任境界 → 型の真実源と検証テスト。`sdk_version` 定数の規則は対象が無いため削除
@@ -9,6 +9,7 @@ Modified Principles（存在しないパス・CI ジョブ・ツール名を現�
   - 6. コンテキスト → ツール数の機械検証は未実装なので、目視確認に訂正（上限 20 は不変）
   - 11. 依存 → uv の 2 レーンの記述と検証手段
 Modified Sections:
+  - Additional Constraints / フック負荷配分 → `--no-verify` は原則禁止。`Fukuchan77` が操作ごとに許可した場合だけ実行できる（2026-12-29 の決定）
   - Additional Constraints → Turborepo の記述を削除、Python 3.15 の理由を `onnxruntime` だけに訂正、
     生成物の場所、pip-audit の起動形、Dependabot の fastapi ignore（撤去済み）、evals と pre-commit の記述
 Added Sections:
@@ -16,7 +17,7 @@ Added Sections:
 Removed Sections:
   - none
 Templates Status:
-  ✅ README.md / AGENTS.md / CLAUDE.md - 変更不要
+  ✅ README.md / README.ja.md / AGENTS.md / フックのメッセージ - `--no-verify` の扱いを同じ内容に更新
 Deferred Items:
   - TODO(BRANCH_COVERAGE_THRESHOLD): 実測ベースライン取得後に確定（継続）
 -->
@@ -320,7 +321,7 @@ SHA ピンの目的は未審査コードの実行を防ぐことだが、実行�
 
 **フック負荷配分**: pre-commit は速いものだけ（gitleaks, biome, tsc, vitest, audit, モデル ID 検出、
 `services/api` を変更したときは ruff と ty）。pre-push は `services/api` の Ollama 依存 leg だけ。ブラウザ E2E と重い監査は CI（`tests.yml` の `e2e` と `gate`）。実 LLM の往復は手動。
-`.githooks/pre-commit` を単一の入口とする。緊急時の `--no-verify` は許すが、CI で同等チェックを必ず再実行する。
+`.githooks/pre-commit` を単一の入口とする。`--no-verify` とフックの無効化は禁止する（MUST NOT）。緊急時は、`Fukuchan77` がその操作ごとに明示的に許可した場合に限り実行できる。理由と飛ばした項目を PR に記録し、CI で同等のチェックを必ず通す。
 
 **spec 参照規則（2.6.0）**: (R-A) 完了した spec は `specs/archive/` へ移し、各ディレクトリの `ARCHIVED.md` で参照不要であることを明示する。(R-B) 成果物のコード・設定・文書は spec のパス・番号・要件 ID（`R5.1`、`Req 4.3` など）を参照しない。必要な情報は文書または ADR に書く。例外は spec 索引（`specs/README.md`）、`.sdd/` の記録、追記専用の `docs/cross-repo-adoption-review.md`。`tests/repo/no-spec-references.spec.ts` が機械検証する。
 
@@ -364,7 +365,7 @@ SHA ピンの目的は未審査コードの実行を防ぐことだが、実行�
 | 2.4.0 | 2026-11-15 | MINOR | Node の正本の版を Node 24 LTS → Node 26 LTS へ上げた（意図した版上げのため MINOR。ベータレーンの検証記録は `next-agentic-stack` PR #77）。worker ローダー（ADR-0010）と Dockerfile の pnpm の入れ方を両対応に直したうえで、`mise.toml`、worker の `ARG NODE_VERSION`、`engines.node`、`@types/node` の据え置きを 26 に揃えた（spec 011）。規範（原則 1〜11）は変更なし。 |
 | 2.5.0 | 2026-12-13 | MINOR | フック負荷配分を改めた。ブラウザ E2E を pre-push から外し、CI の `e2e` ジョブ（Chromium + WebKit）を唯一の E2E ゲートにした（二重実行の解消と、クラウドで WebKit を取得できず push のたびに迂回が要る問題の解消。spec 018）。原則 1〜11 は変更なし。 |
 | 2.6.0 | 2026-12-13 | MINOR | spec 参照規則（R-A: 完了 spec は `specs/archive/` へ、R-B: 成果物は spec を参照しない）を追加。本文の spec 引用を文書・ADR 参照に置換。`AGENTS.md` と同時に更新。 |
-| 2.6.1 | 2026-12-29 | PATCH | 継承元から残っていた、ハブに存在しないパス・CI ジョブ・ツールの記述（py-schemas、turbo、`/v1/chat`、`apps/agent-api`、tool-count-check など）を現状に合わせて訂正。Python 3.15 の非採用理由を `onnxruntime` だけに訂正。`ALLOW_MODEL_REQUESTS = False` を実装。 |
+| 2.7.0 | 2026-12-29 | MINOR | `--no-verify` とフックの無効化を原則禁止とし、`Fukuchan77` が操作ごとに許可した場合だけ実行できると改めた。あわせて、継承元から残っていた、ハブに存在しないパス・CI ジョブ・ツールの記述（py-schemas、turbo、`/v1/chat`、`apps/agent-api`、tool-count-check など）を現状に合わせて訂正。Python 3.15 の非採用理由を `onnxruntime` だけに訂正。`ALLOW_MODEL_REQUESTS = False` を実装。 |
 
 ### 未決事項（Deferred）
 
@@ -374,6 +375,6 @@ SHA ピンの目的は未審査コードの実行を防ぐことだが、実行�
 
 ---
 
-**Version**: 2.6.1 |
+**Version**: 2.7.0 |
 **Ratified**: 2026-08-29 |
 **Last amended**: 2026-12-29

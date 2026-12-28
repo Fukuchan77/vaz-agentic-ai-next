@@ -86,7 +86,7 @@ Ollama は `granite4.2:latest` を汎用の既定値とし、リソース制約�
 - **pre-commit** — staged 差分の秘密情報スキャン(gitleaks)→ lint/format(biome)→ 型チェック(全ワークスペース)→ 単体テスト → `pnpm audit` → モデル ID ハードコード検出ゲート(`scripts/forbid-model-ids.sh`)→ `services/api` の leg(`services/api/` が staged の場合だけ)
 - **pre-push** — `services/api` の leg のみ(Ollama が見つかれば local テストと evals。pushed commit が `services/api/` に触れる場合だけ)。ブラウザ E2E は走らせません。`tests.yml` の `e2e` ジョブ(Chromium + WebKit)が E2E の唯一のゲートです。ローカル LLM との実往復は必要なときに `mise run test:e2e:ollama` を手動で実行してください(CI にもありません)
 
-緊急時は `--no-verify` でスキップできます。
+`--no-verify` とフックの無効化は禁止です。緊急時は `Fukuchan77` がその操作ごとに許可した場合に限り実行でき、理由と飛ばした項目を PR に記録して CI で同じチェックを通します。
 
 ### サプライチェーン対策
 
