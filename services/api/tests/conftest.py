@@ -10,6 +10,7 @@ import pytest
 import pytest_asyncio
 from httpx import ASGITransport
 from httpx import AsyncClient
+from pydantic_ai import models
 from pydantic_ai.messages import ModelResponse
 from pydantic_ai.messages import TextPart
 from pydantic_ai.messages import ToolCallPart
@@ -39,6 +40,7 @@ from app.main import create_app
 
 
 _UNIT_TESTS_ROOT = Path(__file__).resolve().parent / "unit"
+_LIVE_TESTS_ROOT = Path(__file__).resolve().parent / "local"
 
 
 class LiveTestCountGuard:
@@ -103,6 +105,15 @@ def _hermetic_unit_network(request: pytest.FixtureRequest) -> Iterator[None]:
 
     with block_network():
         yield
+
+
+@pytest.fixture(autouse=True)
+def _refuse_real_model_requests(
+    request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Refuse real LLM requests everywhere but the live `tests/local/` lane."""
+    if _LIVE_TESTS_ROOT not in request.node.path.parents:
+        monkeypatch.setattr(models, "ALLOW_MODEL_REQUESTS", False)
 
 
 @pytest.fixture(autouse=True)

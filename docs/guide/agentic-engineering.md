@@ -9,14 +9,12 @@
 - `CLAUDE.md` / `AGENTS.md` のペア編集規約（AE-2: エージェント向けコンテキストファイルを実態と
   乖離させない）
 - [`scripts/forbid-model-ids.sh`](../../scripts/forbid-model-ids.sh)（`lint:model-ids`）— 機械的ゲート（AE-3）の一例
-- — spec-driven な開発の実例（AE-2）。`.sdd/memory/constitution.md` §5.1 は
+- `.sdd/memory/constitution.md` — spec-driven な開発の実例（AE-2）。原則 1 は
   マルチエージェント採用のゲート判断（AE-1 の「まずシンプルに始める」を制度化したもの）
 
 ## (b) 兄弟リポジトリの教材
 
-- 5 repo 横断レビュー X-16（下記）が指す教材: `beeai-agentic-ai-sandbox/effective_agents/`
-  の `_print_usage()`（マルチエージェント構成の ~15 倍コスト可視化）と
-  `pydantic-ai-sandbox/patterns/deep-research/COMPARISON.md`（6 パターンの比較表）。
+- 5 repo 横断レビュー X-16（下記）が指す教材: `pydantic-ai-sandbox/patterns/deep-research/COMPARISON.md`（6 パターンの比較表）。
   マルチエージェント化を検討する際の判断材料（実装は不要、読み物としての参照）
 - `pydantic-ai-agentic-patterns` 第1章・第8章・第10章・第12章 — AI エージェント序章、デザインパターン、Orchestrator-Workers、総合実践
 
@@ -24,7 +22,7 @@
 
 `pydantic-ai-sandbox` と `pydantic-ai-agentic-patterns` は Anthropic の 6 パターンを**純粋に
 重複して**実装している（統合計画 §4.3。補完ではない）。**どちらもこのハブへは移設しない**
-（: sandbox 側は 8 レーン独立 uv 構成が成立要件で崩す価値が薄い。教材側は書籍原稿
+（sandbox 側は 10 レーン独立 uv 構成が成立要件で崩す価値が薄い。教材側は書籍原稿
 14 章の実装であり、Phase 1で章をリンク参照に留めた判断と同じ理由 — コードだけを
 引き剥がすと、対応する章の解説から実装が分離し、書籍としての一体性を壊す）。代わりに
 **リンク先の使い分けを固定する**:

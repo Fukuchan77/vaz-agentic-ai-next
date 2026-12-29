@@ -13,7 +13,7 @@
 #                          until docs/tool-design-conventions.md has been reviewed
 #   3. api:audit           pip-audit (only when pyproject.toml / uv.lock is staged)
 #
-# Run from the hub root. To skip temporarily: git commit --no-verify
+# Run from the hub root. --no-verify needs Fukuchan77's approval for that one commit.
 set -e
 
 staged=$(git diff --cached --name-only --diff-filter=ACMR)
@@ -41,7 +41,7 @@ done
 if [ -n "$offenders" ]; then
 	echo "[pre-commit:api] ✗ real (non-mock) agent tool detected:$offenders" >&2
 	echo "[pre-commit:api]   review services/api/docs/tool-design-conventions.md, then" >&2
-	echo "[pre-commit:api]   commit with --no-verify once the conventions are applied." >&2
+	echo "[pre-commit:api]   then ask Fukuchan77 to approve --no-verify for this one commit." >&2
 	exit 1
 fi
 

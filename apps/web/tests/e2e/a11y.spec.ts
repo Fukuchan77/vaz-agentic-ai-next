@@ -7,9 +7,7 @@ import { expect, test } from "@playwright/test";
  * nothing in this repo verified that — this spec is the first a11y coverage
  * here. Scans the home page's default (empty) state and, separately, the
  * error-notification state (a shadcn/Tailwind Alert, after the Carbon migration)
- * against the WCAG 2.1 A/AA rule set. Modeled on
- * `beeai-agentic-ai-sandbox/apps/frontend/tests/e2e/09-accessibility.spec.ts`
- * (docs/cross-repo-adoption-backlog.md, X-14b).
+ * against the WCAG 2.1 A/AA rule set (docs/cross-repo-adoption-backlog.md, X-14b).
  *
  * §3 addition: chat approval a11y test (task 3.3) — uses a model-free route
  * mock to render the ApprovalCard without a real model/API key.

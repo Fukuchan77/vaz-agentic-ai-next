@@ -13,21 +13,22 @@ This file provides guidance to agents when working with code in this repository.
 All tooling runs through `mise` (which wraps `uv`). Check `mise.toml` before running bare tools.
 
 ```bash
-mise run dev                 # uvicorn dev server, hot reload, :8000
-mise run test                # full suite with coverage
-mise run test:unit           # fast, no LLM/I/O
-mise run test:integration    # real stores + FunctionModel LLM
-mise run test:e2e            # full HTTP stack (AsyncClient)
-mise run test:ci             # what PR CI runs: unit+integration+e2e + coverage gate
-mise run test:benchmark      # latency/throughput/cache-hit benchmarks (-s)
-mise run test:local          # requires a running Ollama instance (-m ollama)
-mise run test:redis          # requires a reachable Redis server (-m redis)
-mise run evals               # offline LLM-judge golden set; makes REAL LLM calls (pre-push only)
-mise run evals:pr-gate       # diff two EvalReport JSON files for regressions; offline, no LLM calls, not wired into CI
-mise run lint                # ruff check + ty check (type checker is `ty`, NOT mypy)
-mise run format              # ruff format
-mise run audit               # pip-audit dependency vulnerability scan
-mise run build               # docker build
+mise run api:dev             # uvicorn dev server, hot reload, :8001
+mise run api:test            # full suite with coverage
+mise run api:test:unit       # fast, no LLM/I/O
+mise run api:test:integration # real stores + FunctionModel LLM
+mise run api:test:e2e        # full HTTP stack (AsyncClient)
+mise run api:test:ci         # what PR CI runs: unit+integration+e2e + coverage gate
+mise run api:test:benchmark  # latency/throughput/cache-hit benchmarks (-s)
+mise run api:test:local      # requires a running Ollama instance (-m ollama)
+mise run api:test:redis      # requires a reachable Redis server (-m redis)
+mise run api:evals           # offline LLM-judge golden set; makes REAL LLM calls (pre-push only)
+mise run api:evals:pr-gate   # diff two EvalReport JSON files for regressions; offline, no LLM calls, not wired into CI
+mise run api:lint            # ruff check + ty check (type checker is `ty`, NOT mypy)
+mise run api:format          # ruff format
+mise run api:audit           # pip-audit dependency vulnerability scan
+mise run api:check           # full lane gate: sync + lint + tests with coverage + audit
+mise run api:build           # docker build
 ```
 
 Run a single test: `uv run pytest tests/unit/stores/test_session_store.py::test_name -v`
@@ -121,7 +122,7 @@ Run a single test: `uv run pytest tests/unit/stores/test_session_store.py::test_
 - **`asyncio_mode = "auto"`**: all coroutine tests are collected and awaited automatically — no `@pytest.mark.asyncio` needed
 - **`EXPECT_LIVE_TESTS=N`** env var: session fails if the actual executed test count ≠ N — used to guard gated test lanes from silent skips
 - **`chroma` marker**: opt-in (`RUN_CHROMA_INTEGRATION_TESTS` env var); downloads a Hugging Face embedding model — do not run routinely: `RUN_CHROMA_INTEGRATION_TESTS=1 EXPECT_LIVE_TESTS=6 uv run pytest tests/integration/test_chroma_query_with_scores.py` (`6` = `tests/support/chroma.py::CHROMA_LIVE_TEST_COUNT`)
-- **`redis` marker**: gated on live reachability, not an opt-in var — `tests/support/redis.py::redis_reachable()` probes a real server and the lane skips (never fails) when none answers: `EXPECT_LIVE_TESTS=7 mise run test:redis` (`7` = `tests/support/redis.py::REDIS_LIVE_TEST_COUNT`)
+- **`redis` marker**: gated on live reachability, not an opt-in var — `tests/support/redis.py::redis_reachable()` probes a real server and the lane skips (never fails) when none answers: `EXPECT_LIVE_TESTS=9 mise run api:test:redis` (`9` = `tests/support/redis.py::REDIS_LIVE_TEST_COUNT`)
 - **`ollama` marker**: applied per test *function* across every module in `tests/local/`, so `tests/support/ollama.py::OLLAMA_LIVE_TEST_COUNT` is a sum, not one module's count. `test_local_test_gating.py` pins it against the pre-push hook literal and the prose restatements in `CLAUDE.md`/`AGENTS.md` — raise all three in lockstep; `docs/adapter-probe-report*.md` deliberately keeps its own run's count
 - Tests for cloud-provider API key validation must `monkeypatch.delenv("LLM_API_KEY")` explicitly (the autouse fixture sets it by default)
 
@@ -144,7 +145,7 @@ The former `--ignore-vuln` entry for `PYSEC-2026-3740` (GHSA-8mgp-746c-j5xp / CV
 
 A separate `--ignore-vuln` group covers 3 CVEs on `chromadb` 0.6.3, held below 1.0 as a shelved major. They now also carry PYSEC IDs (`PYSEC-2026-3813`/`-3814`/`-3815`), which is what raw `pip-audit` prints as the primary ID — `--ignore-vuln` matches aliases, so the CVE-form entries still suppress them. None has a fix release (`fixed_in: []`, and the affected range covers even the latest 1.5.9), so upgrading chromadb would not close them — all three need ChromaDB's server (multi-tenant HTTP API/RBAC/`trust_remote_code`), and this codebase only ever uses the embedded client (`app/stores/vector_store/chroma.py`), so they're unreachable today. They become reachable the moment anything switches to `chromadb.HttpClient` — see the note beside that example in `docs/production_deployment.md`.
 
-**Suppression-policy tier (X-12, `docs/cross-repo-adoption-backlog.md`)**: across the sibling Agentic AI repos there's a 3-tier spectrum — no `--ignore-vuln` at all (`beeai-agentic-ai-sandbox`, unreachable advisories just aren't in a scanned extra), reasoned suppression with a mandatory dated deadline + tracking issue (`pydantic-ai-sandbox`'s Runbook), and reasoned suppression with no deadline (this repo, both groups above). This repo is deliberately on tier 3 — its advisories are all reachable from the default scan (no extra to skip, so tier 1 doesn't fit) and it has no per-repo issue tracker to link a deadline against — but tier 2's dated review deadline is a real gap: nothing today forces an entry to be revisited except an incidental dependency bump. Not yet implemented; see CLAUDE.md for the fuller writeup.
+**Suppression-policy tier (X-12, `docs/cross-repo-adoption-backlog.md`)**: across the sibling Agentic AI repos there's a 3-tier spectrum — no `--ignore-vuln` at all (unreachable advisories just aren't in a scanned extra), reasoned suppression with a mandatory dated deadline + tracking issue (`pydantic-ai-sandbox`'s Runbook), and reasoned suppression with no deadline (this repo, both groups above). This repo is deliberately on tier 3 — its advisories are all reachable from the default scan (no extra to skip, so tier 1 doesn't fit) and it has no per-repo issue tracker to link a deadline against — but tier 2's dated review deadline is a real gap: nothing today forces an entry to be revisited except an incidental dependency bump. Not yet implemented; see CLAUDE.md for the fuller writeup.
 
 `pydantic-ai-litellm` is pinned `>=0.2.8,<0.3.0` in `pyproject.toml` — capped below its next **minor**, not its next major: it's a 0.x package depending on six private pydantic-ai APIs, so its minors are its breaking releases and `<1.0` would admit 0.3.x–0.9.x unreviewed. Mirrors how `fastapi` is handled for 0.x versioning; `tests/unit/test_pydantic_ai_api_lock.py` is what catches such a breakage, not the pin.
 
@@ -152,11 +153,11 @@ Both 429 producers (the global `RateLimitMiddleware` and the per-route `enforce_
 
 ## CI Gating
 
-- **PR CI** (`.github/workflows/pr.yml`): lint → `test:ci` → `test:redis` → `audit`. Never runs live LLM or Ollama tests, nor the `chroma`-marked tests (they self-skip unless `RUN_CHROMA_INTEGRATION_TESTS` is set, since they download a Hugging Face embedding model). The `redis`-marked lane does run here — CI starts a `redis:7-alpine` service container and sets `EXPECT_LIVE_TESTS=9` (7 session-store + 2 rate-limiter cases) so a broken container fails the run instead of passing as a silent zero-collected green. `asyncio_mode = "auto"` means an unmarked coroutine test in this lane still runs instead of silently passing unawaited.
-- **Nightly** (`.github/workflows/security.yml`): `pip-audit` + gitleaks, cron `37 3 * * *`. Steps run sequentially — a red `pip-audit` means gitleaks never runs that night, which hid 365 pre-existing findings for months (all `main`'s history) until `pip-audit` was fixed on 2026-08-29. All 365 are confirmed false positives (dummy `test-`/`sk-test-` keys in `tests/**` fixtures, 4 placeholder curl `-H "X-API-Key: ..."` lines in `README.md`); none in `app/`. `.gitleaksignore` lists them by exact `<commit>:<file>:<rule>:<line>` fingerprint (from `gitleaks detect --source . --report-format json`) — fingerprint-scoped, not text- or path-scoped, so a new commit reusing the same dummy string still gets flagged (verified). Regenerate the same way to add new entries; never hand-edit existing lines.
+- **PR CI** (hub `.github/workflows/api.yml`, path-filtered): `api:check` (lint → tests with coverage → `audit`), then `api:test:redis`. Never runs live LLM or Ollama tests, nor the `chroma`-marked tests (they self-skip unless `RUN_CHROMA_INTEGRATION_TESTS` is set, since they download a Hugging Face embedding model). The `redis`-marked lane does run here — CI starts a `redis:7-alpine` service container and sets `EXPECT_LIVE_TESTS=9` (7 session-store + 2 rate-limiter cases) so a broken container fails the run instead of passing as a silent zero-collected green. `asyncio_mode = "auto"` means an unmarked coroutine test in this lane still runs instead of silently passing unawaited.
+- **Daily** (hub `.github/workflows/security-daily.yml`): audits this lane's lock in its own job and scans the full history with gitleaks as a separate job. The former standalone nightly workflow ran them as sequential steps, so a red `pip-audit` meant gitleaks never ran that night, which hid 365 pre-existing findings for months (all `main`'s history) until `pip-audit` was fixed on 2026-08-29. All 365 are confirmed false positives (dummy `test-`/`sk-test-` keys in `tests/**` fixtures, 4 placeholder curl `-H "X-API-Key: ..."` lines in `README.md`); none in `app/`. `.gitleaksignore` lists them by exact `<commit>:<file>:<rule>:<line>` fingerprint (from `gitleaks detect --source . --report-format json`) — fingerprint-scoped, not text- or path-scoped, so a new commit reusing the same dummy string still gets flagged (verified). Regenerate the same way to add new entries; never hand-edit existing lines.
 - **pre-commit** (`scripts/hooks/pre-commit.sh`, run by the hub's `.githooks/pre-commit`): `ruff`+`ty`, `pip-audit` on dependency changes, `real-tool-conventions-guard` (fires on any non-mock `@agent.tool` under `app/agents/`, forcing review of `docs/tool-design-conventions.md`). gitleaks + model-id guard are hub-wide steps.
 - **pre-push** (`scripts/hooks/pre-push.sh`, run by the hub's `.githooks/pre-push` when a pushed commit touches `services/api/`): probes Ollama at `API_OLLAMA_BASE_URL`, runs `EXPECT_LIVE_TESTS=6 mise run test:local` + `evals` when reachable (the pinned count guards against a lane that silently collects zero live cases), warns and lets the push through when not.
-- **Dependabot** (`.github/dependabot.yml`): weekly `uv` + `github-actions`, minors/patches grouped. Its `ignore:` list no longer has `fastapi`/`starlette` entries (dropped with slowapi); it holds `chromadb`/`redis` majors, shelved pending a client-compatibility pass. **redis's pass was run on 2026-09-05** — the client moved 5.3.1 → 8.1.0 (`redis>=8.1.0,<9.0`) after the live `-m redis` lane (7/7) and the full unit+integration+e2e suite came back green; the ignore entry stays but now shelves redis **9.x**. **`sentence-transformers` had its pass on 2026-09-21** (PR #37) — cap `<6.0` → `<7.0`, package 5.7.0 → 6.1.0, after the HF-download-gated `chroma` lane (6/6 against a fresh `HF_HOME`) and `mise run api:check` (1557 passed / 22 skipped, 96% coverage) both came back green from an HF-reachable machine; the same run established the `chromadb.types` deprecation entry as pre-existing (the lane failed 6/6 on 5.7.0 too). Guarded by `tests/unit/test_dependabot_config.py`; `docs/dependency-runbook.md` is the accept/shelve process.
+- **Dependabot** (the `/services/api` entry of the hub's root `.github/dependabot.yml`): weekly `uv` + `github-actions`, minors/patches grouped. Its `ignore:` list no longer has `fastapi`/`starlette` entries (dropped with slowapi); it holds `chromadb`/`redis` majors, shelved pending a client-compatibility pass. **redis's pass was run on 2026-09-05** — the client moved 5.3.1 → 8.1.0 (`redis>=8.1.0,<9.0`) after the live `-m redis` lane (7/7) and the full unit+integration+e2e suite came back green; the ignore entry stays but now shelves redis **9.x**. **`sentence-transformers` had its pass on 2026-09-21** (PR #37) — cap `<6.0` → `<7.0`, package 5.7.0 → 6.1.0, after the HF-download-gated `chroma` lane (6/6 against a fresh `HF_HOME`) and `mise run api:check` (1557 passed / 22 skipped, 96% coverage) both came back green from an HF-reachable machine; the same run established the `chromadb.types` deprecation entry as pre-existing (the lane failed 6/6 on 5.7.0 too). Guarded by the hub's `tests/repo/dependabot.spec.ts`; `docs/dependency-runbook.md` is the accept/shelve process.
 
 ## Feature Status
 
@@ -168,19 +169,17 @@ Both 429 producers (the global `RateLimitMiddleware` and the per-route `enforce_
 ## Cross-repo review
 
 `docs/cross-repo-adoption-backlog.md` lists what this repo exports to, and imports from, the four
-sibling Agentic AI repositories (`beeai-agentic-ai-sandbox`, `pydantic-ai-sandbox`, `vaz-ai-next`,
+sibling Agentic AI repositories (`pydantic-ai-sandbox`, `vaz-ai-next`,
 `vaz-agentic-ai-next`). The full 5-repo matrix and the item bodies (X-1 … X-16) are in
 `vaz-agentic-ai-next/docs/cross-repo-adoption-review.md` — cite item IDs, do not restate them here.
 
 **Multi-agent adoption gate (X-16)**: this codebase is single-agent today (`chat_agent` + the
 `corrective_rag` *workflow* — a fixed search/evaluate/synthesize path, not multiple cooperating
-agents). Before adopting an actual multi-agent construction, read `beeai-agentic-ai-sandbox`'s
-`effective_agents/README.md` (workflow-vs-agent decision framework, the 6 patterns, and the
-~15x-token cost warning for multi-agent constructions) and `pydantic-ai-sandbox`'s
+agents). Before adopting an actual multi-agent construction, read `pydantic-ai-sandbox`'s
 `patterns/deep-research/COMPARISON.md` (per-framework adopt/wrap guidance). Gating material for a
 future decision, not a to-do.
 
-**Evals PR gate (X-8)**: `evals/pr_gate.py` (`mise run evals:pr-gate`) diffs two `EvalReport` JSON
+**Evals PR gate (X-8)**: `evals/pr_gate.py` (`mise run api:evals:pr-gate`) diffs two `EvalReport` JSON
 snapshots — pass/fail flips (`trigger_balance`, regressions vs. improvements kept separate), a
 pass-rate delta, per-case token/duration averages. (a) the `Judge[T]` DI seam it needed already
 existed in `evals/graders.py` before this work — nothing to build there. (b) is offline-metrics

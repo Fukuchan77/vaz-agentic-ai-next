@@ -236,7 +236,7 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 | レーン | リポジトリ | 検証対象（2026-10-03 時点。版の現況は各リポの `package.json` / `mise.toml` が正本） |
 |---|---|---|
 | TypeScript ベータ | `Fukuchan77/next-agentic-stack` | TypeScript 7.x nightly(確認日 2026-12-06 時点 7.2)、Next.js canary、Playwright alpha（Node 26 LTS はハブへ取り込み済み、2026-11-15。記録は `next-agentic-stack` の `docs/beta-lane/2026-11-15-node-26.md`） |
-| Python ベータ | `Fukuchan77/pydantic-ai-sandbox` | Python 3.15(2026-12-11 時点で 3.15 は `patterns/rate-limit` レーンのみ。他の全レーンは 3.14 が下限。詳細は §9.6)、pydantic-ai のベータ機能（slowapi を外した starlette 1.x / 最新 FastAPI はハブへ取り込み済み、2026-10-03） |
+| Python ベータ | `Fukuchan77/pydantic-ai-sandbox` | Python 3.15(2026-12-28 から全レーンの下限。詳細は §9.6)、pydantic-ai のベータ機能（slowapi を外した starlette 1.x / 最新 FastAPI はハブへ取り込み済み、2026-10-03） |
 
 ### 8.1 据え置き中のメジャーと、取り込みに必要な証拠
 
@@ -247,7 +247,7 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 |---|---|---|
 | `typescript` 6.x（@vaz/schemas 隔離） | `openapi-typescript` 7.13.0 が TS 6 compiler API に依存（[ADR-0009](../docs/adr/0009-typescript-7-adoption.md)） | `openapi-typescript` が TS 7 に対応した新版をリリースし、`mise run openapi:gen` が root TS 7 で byte-identical に完走すること |
 | `@types/node` `^26` | ランタイムの Node 26 LTS に合わせている | Node のランタイム側を上げる判断が先。型だけを先行させない |
-| `services/api` の Python 3.14 固定（3.15 は不採用） | 3.14 は 2026-10-06 に取り込み済み（憲章 2.3.0）。3.15 は `chromadb<1.0` → `onnxruntime` と `sentence-transformers` → `torch` に cp315 の wheel が無く解決しない（`services/api/CLAUDE.md`「Dependency pins that are load-bearing」） | 3.15 で `uv sync` と `api:check` が green であること（`pydantic-ai-sandbox`） |
+| `services/api` の Python 3.14 固定（3.15 は不採用） | 3.14 は 2026-10-06 に取り込み済み（憲章 2.3.0）。3.15 は `chromadb<1.0` → `onnxruntime` に cp315 の wheel も sdist も無く解決しない（2026-12-28 時点の 1.32.0。`torch` は 2.16.0 が cp315 の wheel を公開済みで障害ではない）。`onnxruntime` を除いた試行では、chromadb の依存 `overrides` 7.7.0 が 3.15 で `DeprecationWarning` を出すため、版上げ時に警告の棚卸しも要る（`services/api/CLAUDE.md`「Dependency pins that are load-bearing」） | 3.15 で `uv sync` と `api:check` が green であること（`pydantic-ai-sandbox`） |
 
 ### 8.2 取り込みの手順
 
@@ -294,7 +294,7 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 | TypeScript | 7.1.2(stable。2026-12-17 公開、2026-12-22 にハブへ取り込み)。`@vaz/schemas` の 6.0.3 は ADR-0009 の隔離 | 7.2-dev | 7.1 の stable が出たので §9.4 の解除条件は成立した(学習用の更新は各リポジトリで行う) |
 | Next.js | 16.5.3 | 16.6 canary | |
 | React | 19.3.1 | 19.3.1 | |
-| ai / @ai-sdk/react | 7.1.20 / 4.0.216(組で上げる。2026-12-27 にハブへ取り込み) | 同左 | |
+| ai / @ai-sdk/react | 7.1.21 / 4.0.217(組で上げる。2026-12-28 にハブへ取り込み) | 同左 | |
 | Zod / Tailwind / Vitest | 4.6.7 / 4.3.5 / 5.1.2 | 同左 | |
 | Playwright | 1.66.1。ブラウザは chromium と webkit の 2 系 (Firefox は外す) | 1.67 alpha | |
 | Biome | 2.6.12 | 同左 | |
@@ -304,7 +304,7 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 
 ### 9.3 CI の統一事項
 
-- すべての `uses:` を 40 桁 SHA で固定する。`actions/checkout` は v7.0.1、`jdx/mise-action` は v5.7.0(ハブは 2026-12-27 に上げた。他リポジトリは次の定期更新で追随)、`actions/upload-artifact` は v7.0.2 にそろえる。
+- すべての `uses:` を 40 桁 SHA で固定する。`actions/checkout` は v7.0.1、`jdx/mise-action` は v5.7.1(ハブと検証 2 リポジトリは 2026-12-28 に上げた。`from-genai-to-agentic-ai` は次の定期更新で追随)、`actions/upload-artifact` は v7.0.2 にそろえる。
 - すべての `actions/checkout` に `persist-credentials: false` を付ける(ジョブのトークンを `.git/config` に残さない)。ハブは `tests/repo/ci-workflows.spec.ts` が守る。他のリポジトリは 2026-12-11 に同じ変更を入れた(`secure-dev-roadmap` / `from-genai-to-agentic-ai` / `genai-lab-ts` は設定済み)。
 - 本番と学習の `runs-on` は `ubuntu-24.04` に固定する。検証は `ubuntu-latest` でよい。
 - PR で動くワークフローを持つ(検証の `next-agentic-stack` も `pull_request` を足した)。
@@ -314,14 +314,14 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 
 ### 9.3.1 CI 版マトリクス(2026-12-07 の確認)
 
-6 リポジトリ + `docling-llamaindex-pipeline`(Python のみ、本番相当)の `.github/workflows` を突き合わせた結果。SHA は各リポジトリのコメントの版と一致する。
+6 リポジトリ(2026-12-13 の統合前)と `docling-llamaindex-pipeline`(Python のみ、本番相当)の `.github/workflows` を突き合わせた結果。統合後の 4 リポジトリでは、`genai-lab-ts` と `secure-dev-roadmap` は `from-genai-to-agentic-ai` の `labs/` と `security/` にある。SHA は各リポジトリのコメントの版と一致する。
 
 | 項目 | 目標の版 | 備考 |
 |---|---|---|
 | `actions/checkout` | v7.0.1 | 全リポジトリ一致 |
-| `jdx/mise-action` | v5.7.0(ハブのみ。他は v5.5.0) | `secure-dev-roadmap` は 7 日クールダウンのため v5.4.0 のまま(次の定期更新で解消) |
+| `jdx/mise-action` | v5.7.1(`from-genai-to-agentic-ai` は v5.6.2) | 次の定期更新で解消 |
 | `actions/upload-artifact` | v7.0.2 | 全リポジトリ一致 |
-| `github/codeql-action` | v4.39.5 | ハブ・`next-agentic-stack`・`pydantic-ai-sandbox`。`secure-dev-roadmap` は 2026-12-07 に導入(`docling-llamaindex-pipeline` も同日)。学習用の `from-genai-to-agentic-ai` と `genai-lab-ts` は 2026-12-11 に導入。言語は §9.3.2 |
+| `github/codeql-action` | v4.39.7 | ハブ・`next-agentic-stack`・`pydantic-ai-sandbox`。`secure-dev-roadmap` は 2026-12-07 に導入(`docling-llamaindex-pipeline` も同日)。学習用の `from-genai-to-agentic-ai` と `genai-lab-ts` は 2026-12-11 に導入。言語は §9.3.2 |
 | `gitleaks/gitleaks-action` | v3.0.0 | `pydantic-ai-sandbox` を v2.3.9 から更新 |
 | `actions/dependency-review-action` | v5.0.1 | ハブ。`pydantic-ai-sandbox` を v5.0.0 から更新 |
 | `actions/cache` | v6.1.0 | ハブ(`cache/save`・`cache/restore`)と `pydantic-ai-sandbox` |
@@ -337,7 +337,7 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 
 ### 9.3.2 SAST の方針(2026-12-11 の再検証)
 
-- **CodeQL を全 6 リポジトリで回す**。言語は各リポジトリのソース(JS/TS、Python)に加えて `actions`(ワークフローの式注入や過剰な権限を見る)を足す。
+- **CodeQL を全リポジトリで回す**。言語は各リポジトリのソース(JS/TS、Python)に加えて `actions`(ワークフローの式注入や過剰な権限を見る)を足す。
 - **semgrep は CI に入れない**。2026-12-07 の時点では「ルール運用が要る」という見込みだけの判断だったので、2026-12-11 に各リポジトリの `.sdd/security/reviewed-decisions.md` で裏付けを取り直した。
   semgrep はローカルの `/dependency-security-refresh` などで実行済みで、台帳の semgrep 行(`from-genai-to-agentic-ai` 8 件、ハブ 2 件、`secure-dev-roadmap` 1 件)に本物の脆弱性は 0 件だった。
   コード系ルール(`detect-non-literal-regexp`、logger の資格情報漏えいなど)は誤検知で、依存待機期間のルール(7 日以上を要求)は §9.5 の方針(24h / 3 日)と食い違い、CI に入れると常に red になる。CodeQL と重なる部分も大きい。
@@ -352,7 +352,7 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
   `tsconfig.json` の `es2026` と、7.1 のコンパイラ API(`typescript/ast`、`typescript/sync`)を読む 26 本のテストが 7.0.2 では通らない。
   `from-genai-to-agentic-ai`(7.1.0-dev の exact pin)は、解説モジュール 1-1 が 7.1 先行版の方針を前提にしている。
   両者とも **7.1.0 の stable が公開されたら stable へ上げる**(解除条件)。それまで 7.0.2 には戻さない。
-  2026-12-17 に stable の 7.1.2 が公開され、解除条件は成立した(ハブは 2026-12-22 に取り込み済み)。
+  2026-12-17 に stable の 7.1.2 が公開され、解除条件は成立した。学習用も 2026-12-22 に 7.1.2 へ上げたので、この例外は終了した。
 - **`pnpm`**: npm の `latest` タグ(12.26.0)を採る。`next-12` タグの 12.27.0 は本番・学習には入れない。
 
 ### 9.5 クールダウン表(2026-12-10 の決定)
@@ -375,11 +375,12 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 
 ### 9.6 `pydantic-ai-sandbox` の Python 下限(2026-12-11)
 
-検証区分の `pydantic-ai-sandbox` は、全レーンの `requires-python` 下限を 3.14 にそろえた(`patterns/rate-limit` だけが 3.15)。
-以前 3.13 を残していた `contracts` / `deep-research` / `rag` / `frameworks/llamaindex` / `frameworks/beeai` の上限・下限は、
-いずれも 3.14 で lint・型検査・テストが緑になることを確認して外した。3.15 への全面移行はまだできない:
-`frameworks/beeai` は `beeai-framework` → `litellm` → `fastuuid` に cp315 の wheel が無く、maturin のソースビルドが失敗する。
-ハブ(`services/api`)の 3.15 は §8 の既存の不採用理由(`onnxruntime` / `torch` の cp315 wheel)のまま。
+検証区分の `pydantic-ai-sandbox` は、2026-12-28 にルートと全レーンの `requires-python` 下限を 3.15 にそろえた。
+2026-12-11 の時点では下限は 3.14 だった(`patterns/rate-limit` だけが 3.15)。
+以前 3.13 を残していた `contracts` / `deep-research` / `rag` / `frameworks/llamaindex` の上限・下限は、
+いずれも 3.14 で lint・型検査・テストが緑になることを確認して外した。
+2026-12-11 の時点で install を止めていた BeeAI レーンは、2026-12-28 に削除した。
+ハブ(`services/api`)の 3.15 は §8 の不採用理由(`onnxruntime` の cp315 wheel が無い)により据え置く。
 
 ### 9.7 先行 runtime の検証は `next-agentic-stack` に集約する(2026-12-11)
 
@@ -403,10 +404,10 @@ Node 27 alpha の overlay レーン(`mise.node27.toml`、`verify-node27` ジョ�
 
 | 項目 | 置き場 |
 |---|---|
-| レーン | `pydantic-ai-sandbox` の `scripts/verify-python-prerelease.sh --python 3.15\|3.16` と、CI `python-prerelease-lane.yml`(情報用、`continue-on-error`、手動と lane ファイルを変える PR だけ。同リポジトリの `test_ci_usage_policy.py` がスケジュールを security 専用に保つので cron は置かない)。 |
+| レーン | `pydantic-ai-sandbox` の `scripts/verify-python-prerelease.sh --python 3.16`（2026-12-28 から 3.15 は通常のゲートが検証する） と、CI `python-prerelease-lane.yml`(情報用、`continue-on-error`、手動と lane ファイルを変える PR だけ。同リポジトリの `test_ci_usage_policy.py` がスケジュールを security 専用に保つので cron は置かない)。 |
 | 検証記録(失敗を含む) | `pydantic-ai-sandbox` の `docs/python-prerelease/`(最初の記録は 2026-12-11) |
-| 2026-12-11 の結果 | CPython 3.15.0b4 で 11 lane 中 10 lane が sync・ruff・pyright・pytest まで通る。`frameworks/beeai` だけが `fastuuid` の cp315 wheel が無く install で落ちる。3.16 alpha は uv 0.11.32 が配布しておらず未実行(配布されると同じスクリプトで実測に切り替わる) |
-| ハブの 3.15 | §8 の既存の不採用理由(`onnxruntime` / `torch` の cp315 wheel)のまま。ハブ(`services/api`)は 3.14 を維持する |
+| 2026-12-11 の結果 | CPython 3.15.0b4 で 11 lane 中 10 lane が sync・ruff・pyright・pytest まで通る。残る 1 lane(2026-12-28 に削除した BeeAI レーン)は install で落ちた。3.16 alpha は uv 0.11.32 が配布しておらず未実行(配布されると同じスクリプトで実測に切り替わる) |
+| ハブの 3.15 | §8 の不採用理由(`onnxruntime` の cp315 wheel が無い)により据え置く。ハブ(`services/api`)は 3.14 を維持する |
 | 採否 | ハブと各リポジトリが決める。検証区分は証拠を記録するところまで |
 
 ## 10. 定例保守と例外の期限(2026-12-28 の決定)

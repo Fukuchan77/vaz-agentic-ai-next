@@ -45,7 +45,7 @@
 
 | 領域 | 現状 | [HR] が提案する Python 側の対応物 |
 |---|---|---|
-| チャット・オーケストレーション | `@vaz/agents` `createChatAgent`(AI SDK v7 `streamText` + `stopWhen` + `prepareStep` + `toolApproval`)。防御は まで配線済み | Pydantic AI `Agent` + `VercelAIAdapter.dispatch_request()`([HR] §1.1) |
+| チャット・オーケストレーション | `@vaz/agents` `createChatAgent`(AI SDK v7 `streamText` + `stopWhen` + `prepareStep` + `toolApproval`)。防御は sticky taint・監査フック・承認ポリシー・allowlist まで配線済み | Pydantic AI `Agent` + `VercelAIAdapter.dispatch_request()`([HR] §1.1) |
 | HITL | `needsApproval` + `createToolApprovalPolicy` + `RECIPIENT_ALLOWLIST` の独立 2 ゲート | `requires_approval=True` + フロント `addToolOutput()`([HR] §1.1) |
 | RAG 取り込み | `packages/rag/src/ingest`: テキスト系 3 拡張子のみ。embedding は `createEmbedder` が単一ライターとして provenance(provider/model/dim)を刻み、`assertNoProviderMixing` が混在を拒否。**次元は DDL 固定 768** | LlamaParse / Docling による PDF・図表の構造保持パーシング([HR] §1) |
 | RAG 評価 | tier1 ユニット評価 + tier3 LLM judge(`@vaz/evals`)。**忠実性(ハルシネーション有無)の回帰監視は無い** | LlamaIndex Faithfulness / Relevancy 評価モジュール([HR] §3.2)、PR ごとの CI ゲート(§3.3) |
@@ -90,7 +90,7 @@ sandbox は「パターン集」であり、そのまま import する対象で�
 | 構成 | RV-1..RV-7 のみ実施。Python 導入なし | チャット/ジョブ本線は VAZ のまま。`services/agent`(FastAPI)を**ステートレスな解析・評価サービス**として追加 | チャット本線を Pydantic AI + `VercelAIAdapter` へ移行。Next.js は BFF プロキシ化 |
 | PDF・複雑文書 ingest | 不可(TS に Docling/LlamaParse 同等が薄い) | ○ Docling/LlamaParse を Python 側で | ○ 同左 |
 | RAG 忠実性の CI ゲート | 自作 judge の拡張のみ(LlamaIndex Faithfulness 相当の再発明) | ○ LlamaIndex 評価モジュールをそのまま | ○ 同左 |
-| 実装済み防御の扱い | 温存 | **温存**(チャット経路に変更なし) | sticky taint・監査フック・承認ポリシー・allowlist を Python へ再実装。`VercelAIAdapter` の既定サニタイズ([HR] §1.1 注意点 1)と の関係も再設計 |
+| 実装済み防御の扱い | 温存 | **温存**(チャット経路に変更なし) | sticky taint・監査フック・承認ポリシー・allowlist を Python へ再実装。`VercelAIAdapter` の既定サニタイズ([HR] §1.1 注意点 1)と既存防御の関係も再設計 |
 | 運用負荷 | 増なし | 中(ステートレス 1 サービス追加。DB/Redis 接続なし) | 大(認証境界の二重化 [HR] §1.1 注意点 2、デプロイ 2 系統、障害面の拡大) |
 | リスク | 機会損失(忠実性評価・PDF 対応の遅延) | 低〜中(境界契約のドリフトが主リスク → §3.3 で対策) | 中〜高(防御の再実装は退行の温床。移行中の二重メンテ) |
 

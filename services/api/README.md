@@ -1,10 +1,12 @@
-# fastapi-pydantic-ai-agent
+# services/api — FastAPI + Pydantic AI lane
 
-Agentic AI framework built with FastAPI, Pydantic AI, and LlamaIndex Workflows. Type-safe agents, event-driven RAG, SSE streaming.
+Agent API built with FastAPI, Pydantic AI, and LlamaIndex Workflows. Type-safe agents, event-driven RAG, SSE streaming.
+It lives in the [`vaz-agentic-ai-next`](../../README.md) hub (formerly the `fastapi-pydantic-ai-agent` repository,
+[ADR-0007](../../docs/adr/0007-fastapi-single-source-of-truth.md)). Run the `mise` commands below from the hub root.
 
 [![Python 3.14](https://img.shields.io/badge/python-3.14-blue.svg)](https://www.python.org/downloads/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-green.svg)](https://fastapi.tiangolo.com/)
-[![Pydantic AI](https://img.shields.io/badge/Pydantic_AI-1.70+-purple.svg)](https://ai.pydantic.dev/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.137+-green.svg)](https://fastapi.tiangolo.com/)
+[![Pydantic AI](https://img.shields.io/badge/Pydantic_AI-2.x-purple.svg)](https://ai.pydantic.dev/)
 
 ## 🎯 Overview
 
@@ -36,22 +38,23 @@ Built as a starter kit for engineers to rapidly prototype AI agent APIs with zer
 ### 1. Clone and Setup
 
 ```bash
-# Clone the repository
-git clone <repository-url>
-cd fastapi-pydantic-ai-agent
+# Clone the hub
+git clone https://github.com/Fukuchan77/vaz-agentic-ai-next.git
+cd vaz-agentic-ai-next
 
-# Install dependencies with uv (via mise)
+# Install the pinned tools (uv included)
 mise install
+(cd services/api && uv sync)
 
-# Git hooks: nothing to install here. In the vaz-agentic-ai-next hub, the root
-# `pnpm install` activates .githooks/, which runs this lane's
-# scripts/hooks/pre-commit.sh / pre-push.sh as legs.
+# Git hooks: the root `pnpm install` activates .githooks/, which runs this
+# lane's scripts/hooks/pre-commit.sh / pre-push.sh as legs.
 ```
 
 ### 2. Configure Environment
 
 ```bash
 # Copy example environment file
+cd services/api
 cp .env.example .env
 
 # Edit .env with your settings
@@ -316,60 +319,42 @@ Every error response — regardless of status code or which layer raised it — 
 
 ```
 app/
-├── main.py                     # FastAPI app factory, lifespan, global middleware
-├── config.py                   # Pydantic Settings (all env vars)
-├── observability.py            # Logfire initialization helpers
-│
-├── api/                        # FastAPI route handlers
-│   ├── health.py               # GET /health, /health/ready
-│   └── v1/
-│       ├── router.py           # Aggregates v1 sub-routers
-│       ├── agent.py            # POST /v1/agent/chat, /v1/agent/stream
-│       ├── _stream.py          # SSE event-source generator + lifecycle hardening
-│       └── rag.py              # POST /v1/rag/query, /v1/rag/ingest
-│
-├── patterns/                   # Reusable, protocol-agnostic wire-format patterns
-│   └── sse.py                  # Typed 5-event SSE union + to_sse()/parse_sse_events()
-│
-├── agents/                     # Pydantic AI agent layer
-│   ├── deps.py                 # AgentDeps dataclass, dependency factories
-│   └── chat_agent.py           # Agent definition and registered tools
-│
-├── workflows/                  # LlamaIndex Workflow layer
-│   ├── events.py               # Event classes: SearchEvent, EvaluateEvent
-│   ├── state.py                # WorkflowState Pydantic model
-│   └── corrective_rag.py       # CorrectiveRAGWorkflow (steps)
-│
-├── models/                     # Request/Response Pydantic schemas
-│   ├── agent.py                # ChatRequest, ChatResponse
-│   ├── rag.py                  # RAGQueryRequest, RAGQueryResponse, IngestRequest
-│   └── errors.py               # ErrorResponse, structured error models
-│
-├── deps/                       # FastAPI dependency functions
-│   ├── auth.py                 # api_key_header dependency (X-API-Key)
-│   └── workflow.py             # get_rag_workflow — per-request factory
-│
-└── stores/                     # Pluggable store implementations
-    ├── vector_store.py         # VectorStore Protocol + InMemoryVectorStore
-    └── session_store.py        # SessionStore Protocol + InMemorySessionStore
+├── main.py              # create_app() factory, middleware and router registration
+├── lifespan.py          # Shared singletons (settings, clients, stores)
+├── observability.py     # Logfire initialization
+├── api/                 # health.py, errors.py, v1/ (agent, rag, SSE lifecycle)
+├── agents/              # Pydantic AI agent, deps, guardrails, mock tools
+├── llm/                 # Model factory and FallbackModel
+├── workflows/           # LlamaIndex Corrective RAG workflow, citations, cache
+├── patterns/            # SSE wire contract (sse.py)
+├── models/              # Request/response schemas
+├── config/              # Pydantic Settings, split by domain
+├── deps/                # FastAPI dependencies (auth, settings, workflow)
+├── middleware/          # CORS, rate limit, request id/size, security headers
+├── security/            # Principal
+├── services/            # Server-issued session ids
+└── stores/              # session_store/ and vector_store/ (protocol + implementations)
 ```
 
 ## 🧪 Testing
 
 ```bash
 # Run all tests with coverage
-mise run test
+mise run api:test
 
 # Run specific test suites
-mise run test:unit          # Fast unit tests (no LLM calls)
-mise run test:integration   # Integration tests (real stores, mocked LLM)
-mise run test:e2e           # End-to-end HTTP tests
+mise run api:test:unit          # Fast unit tests (no LLM calls)
+mise run api:test:integration   # Integration tests (real stores, mocked LLM)
+mise run api:test:e2e           # End-to-end HTTP tests
 
 # Run linter and type checker
-mise run lint
+mise run api:lint
 
 # Format code
-mise run format
+mise run api:format
+
+# The full lane gate (sync, lint, type check, tests, audit)
+mise run api:check
 ```
 
 **Test Layers:**
@@ -385,12 +370,11 @@ mise run format
 ### Build and Run
 
 ```bash
-# Build image
-mise run build
-# Or: docker build -t fastapi-pydantic-ai-agent:latest .
+# Build image (runs `docker build` in services/api)
+mise run api:build
 
-# Run container
-docker run -p 8000:8000 \
+# Run container (container listens on 8000; map host 8001 to avoid services/agent on 8000)
+docker run -p 8001:8000 \
   -e API_KEY=your-api-key \
   -e LLM_MODEL=openai:gpt-4o \
   -e LLM_API_KEY=sk-... \
@@ -405,7 +389,7 @@ services:
   api:
     build: .
     ports:
-      - '8000:8000'
+      - '8001:8000' # container listens on 8000; host 8001 avoids services/agent on 8000
     environment:
       - API_KEY=${API_KEY}
       - LLM_MODEL=${LLM_MODEL}

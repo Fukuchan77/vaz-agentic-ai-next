@@ -112,3 +112,21 @@ test("failJob ignores a job id that is not a UUID", async () => {
 	);
 	expect(setStatus).not.toHaveBeenCalled();
 });
+
+test("an expired approval wait consumes its pending step, so no form is left behind", async () => {
+	const claimed: string[][] = [];
+	const { run } = harness({
+		requiresApproval: () => true,
+		jobStepStore: {
+			registerPending: async () => {},
+			recordStepUsage: async () => {},
+			claimPending: async (_jobId, stepIds) => {
+				claimed.push([...stepIds]);
+				return { rowCount: stepIds.length, totalTokens: 0 };
+			},
+		},
+		approvalGate: async () => null,
+	});
+	await expect(run).rejects.toThrow("expired");
+	expect(claimed).toEqual([[stepId]]);
+});

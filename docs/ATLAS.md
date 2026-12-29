@@ -4,16 +4,16 @@
 役割・区分・入口のような**変わりにくい事実**だけをここに書く。**古くなる数字**(open PR、直近の merge 数)は書かず、`mise run atlas` で取る。
 版・クールダウン・CI の統一表は [`dependency-policy.md`](./dependency-policy.md) §9 が正本で、ここでは繰り返さない。
 
-最終確認: 2026-12-13(C3 の後)。他リポジトリのパスはコードスパンで書く(`tests/repo/doc-links.spec.ts` が辿れないため)。
+最終確認: 2026-12-29。他リポジトリのパスはコードスパンで書く(`tests/repo/doc-links.spec.ts` が辿れないため)。
 
 ## 4 リポジトリの早見表
 
 | リポジトリ | 区分(§9.1) | 役割 | 技術 | 入口(そのリポジトリ内) |
 |---|---|---|---|---|
 | [`vaz-agentic-ai-next`](https://github.com/Fukuchan77/vaz-agentic-ai-next)(ハブ、このリポジトリ) | 本番 | Web UI、チャット、耐久ジョブ、承認、RAG、FastAPI レーン。他のリポジトリの成果の取り込み先 | Next.js 16 / AI SDK 7 / pnpm monorepo、`services/api`(Python 3.14) | [`AGENTS.md`](../AGENTS.md)、[`docs/README.md`](./README.md) |
-| [`from-genai-to-agentic-ai`](https://github.com/Fukuchan77/from-genai-to-agentic-ai) | 学習 | 初心者から本番までの学習カリキュラムと、それを支える `@platform/*` パッケージ | pnpm workspace(`apps/web`、`packages/ai-core`、`packages/eval-suite`) |、`docs/README.md` |
-| [`next-agentic-stack`](https://github.com/Fukuchan77/next-agentic-stack) | 検証 | 先行版(Next canary、TS 7.2-dev、Node 27 alpha)の検証。結果はハブへ §8 の手順で渡す | 単一の Next アプリ | `docs/beta-lane/`、 |
-| [`pydantic-ai-sandbox`](https://github.com/Fukuchan77/pydantic-ai-sandbox) | 検証 | Pydantic AI のパターン集と、先行版 Python(3.15 beta など)の検証 | Python(uv)、`patterns/*` に独立した lockfile 10 本 | `patterns/README.md`、`docs/README.md` |
+| [`from-genai-to-agentic-ai`](https://github.com/Fukuchan77/from-genai-to-agentic-ai) | 学習 | 初心者から本番までの学習カリキュラムと、それを支える `@platform/*` パッケージ | pnpm workspace(`apps/web`、`packages/ai-core`、`packages/eval-suite`) | `docs/README.md` |
+| [`next-agentic-stack`](https://github.com/Fukuchan77/next-agentic-stack) | 検証 | 先行版(Next canary、TS 7.2-dev、Node 27 alpha)の検証。結果はハブへ §8 の手順で渡す | 単一の Next アプリ | `docs/beta-lane/` |
+| [`pydantic-ai-sandbox`](https://github.com/Fukuchan77/pydantic-ai-sandbox) | 検証 | Pydantic AI のパターン集と、先行版 Python の検証(3.15 は全レーンの下限。次は 3.16) | Python(uv)、`patterns/*` に独立した lockfile 10 本 | `patterns/README.md`、`docs/README.md` |
 
 ## 目的から探す
 
@@ -21,7 +21,7 @@
 |---|---|
 | 版・CI・クールダウンの方針 | ハブ [`dependency-policy.md`](./dependency-policy.md) §9 |
 | 他リポジトリとの取り込み手順 | ハブ [`dependency-policy.md`](./dependency-policy.md) §8、[`cross-repo-adoption-review.md`](./cross-repo-adoption-review.md) |
-| 構成の判断(submodule・monorepo・統合の順序) | [ADR-0014](./adr/0014-repository-structure.md)、 |
+| 構成の判断(submodule・monorepo・統合の順序) | [ADR-0014](./adr/0014-repository-structure.md) |
 | セキュリティの脅威モデルとレビュー | [`.sdd/security/threat-model.md`](../.sdd/security/threat-model.md)、[`.sdd/reviews/`](../.sdd/reviews/security-review-20261210.md) |
 | OWASP の対応表 | [`owasp-llm-top10-mapping.md`](./owasp-llm-top10-mapping.md)、[`owasp-agentic-threats-mitigations-mapping.md`](./owasp-agentic-threats-mitigations-mapping.md) |
 | 学習の順序 | `from-genai-to-agentic-ai` のカリキュラム(ハブの [`guide/`](./guide/README.md) とは重複させない) |
