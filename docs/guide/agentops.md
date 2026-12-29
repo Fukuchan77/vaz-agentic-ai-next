@@ -162,7 +162,6 @@ regression / case-failure だけで決まる — コスト・レイテンシが�
   「可観測性」節が参照する正本）。
 - [`docs/adr/0001-mcp-position.md`](../adr/0001-mcp-position.md) — MCP 採用判断。
 - `packages/evals/README.md` — tier1/tier2/tier3 の詳細とゴールデンセットの出自。
-- — 本文書の要件根拠。
 
 ---
 

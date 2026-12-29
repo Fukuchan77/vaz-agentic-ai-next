@@ -314,7 +314,7 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 
 ### 9.3.1 CI 版マトリクス(2026-12-07 の確認)
 
-6 リポジトリ + `docling-llamaindex-pipeline`(Python のみ、本番相当)の `.github/workflows` を突き合わせた結果。SHA は各リポジトリのコメントの版と一致する。
+6 リポジトリ(2026-12-13 の統合前)と `docling-llamaindex-pipeline`(Python のみ、本番相当)の `.github/workflows` を突き合わせた結果。統合後の 4 リポジトリでは、`genai-lab-ts` と `secure-dev-roadmap` は `from-genai-to-agentic-ai` の `labs/` と `security/` にある。SHA は各リポジトリのコメントの版と一致する。
 
 | 項目 | 目標の版 | 備考 |
 |---|---|---|
@@ -337,7 +337,7 @@ pnpm 11→12 更新が Dockerfile を 11.10.0 に置き去りにしたまま全�
 
 ### 9.3.2 SAST の方針(2026-12-11 の再検証)
 
-- **CodeQL を全 6 リポジトリで回す**。言語は各リポジトリのソース(JS/TS、Python)に加えて `actions`(ワークフローの式注入や過剰な権限を見る)を足す。
+- **CodeQL を全リポジトリで回す**。言語は各リポジトリのソース(JS/TS、Python)に加えて `actions`(ワークフローの式注入や過剰な権限を見る)を足す。
 - **semgrep は CI に入れない**。2026-12-07 の時点では「ルール運用が要る」という見込みだけの判断だったので、2026-12-11 に各リポジトリの `.sdd/security/reviewed-decisions.md` で裏付けを取り直した。
   semgrep はローカルの `/dependency-security-refresh` などで実行済みで、台帳の semgrep 行(`from-genai-to-agentic-ai` 8 件、ハブ 2 件、`secure-dev-roadmap` 1 件)に本物の脆弱性は 0 件だった。
   コード系ルール(`detect-non-literal-regexp`、logger の資格情報漏えいなど)は誤検知で、依存待機期間のルール(7 日以上を要求)は §9.5 の方針(24h / 3 日)と食い違い、CI に入れると常に red になる。CodeQL と重なる部分も大きい。

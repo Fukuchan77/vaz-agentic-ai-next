@@ -33,7 +33,7 @@ curl http://localhost:8000/healthz
 ## 品質ゲート
 
 ```bash
-mise run py:check       # uv sync + ruff check + pyright + pytest（services/agent 配下で実行）
+mise run py:check       # uv sync + ruff check + pyright + pytest + py:audit（services/agent 配下で実行）
 ```
 
 個別に実行する場合:
@@ -71,9 +71,9 @@ editable install しない）。
 
 呼び出し側（TS 側）が読む env は本サービスの管轄外だが参考として記載: nightly runner と
 ingest CLI（`--via-parser`）は `AGENT_SERVICE_URL` でこのサービスの到達先を解決する
-（例: `AGENT_SERVICE_URL=http://localhost:8000`。Task 8/9 で配線）。
+（例: `AGENT_SERVICE_URL=http://localhost:8000`）。
 
-## サービス間トークン方針（S2S token / NFR-4・）
+## サービス間トークン方針（S2S token）
 
 **このサービスはブラウザに公開しない。** 呼び出し元は次の 2 者のみ:
 
@@ -86,9 +86,8 @@ ingest CLI（`--via-parser`）は `AGENT_SERVICE_URL` でこのサービスの�
 件数・文字数の上限がある。compose のポートは `127.0.0.1` のみに公開される。
 
 いずれも内部ネットワーク経由で、サービス間トークン（S2S token）を用いて到達する想定
-（トークン発行・検証の実装は Out of Scope — 本 spec は Phase B のコンテナ化/本番配備要件を
-含まない。）。ユーザーがブラウザから直接到達できる経路は存在しないため、JWT
-ミドルウェアは現時点で要件化していない — 将来 spec でユーザー到達可能なパスをこのサービスに
+（トークン発行・検証の実装は Out of Scope）。ユーザーがブラウザから直接到達できる経路は存在しないため、JWT
+ミドルウェアは現時点で要件化していない — 将来ユーザー到達可能なパスをこのサービスに
 追加する場合にのみ、その時点で JWT 検証ミドルウェアの追加を要件とする。
 
 compose の `sidecar` サービス（opt-in profile）は
@@ -123,10 +122,25 @@ services/agent/
   app/
     __init__.py
     config.py           # env 検証 + judge model allowlist（モデル ID 直書きの唯一の許可場所）
-    main.py              # FastAPI app 構築 + /healthz + telemetry フック
-    telemetry.py          # fail-soft OTel 初期化 + サニタイズ済みログユーティリティ
+    deps.py             # X-API-Key 検証（verify_service_key）
+    main.py             # FastAPI app 構築 + /healthz + ルータ登録 + telemetry フック
+    middleware.py       # リクエストサイズ上限などのミドルウェア
+    schemas.py          # Eval / Parse の入出力 Pydantic スキーマ
+    telemetry.py        # fail-soft OTel 初期化 + サニタイズ済みログユーティリティ
+    eval/
+      llama.py          # LlamaIndex Faithfulness / Relevancy 評価
+    parse/
+      docling.py        # Docling / LlamaParse 構造保持パーシング
+    routes/
+      eval.py           # /eval/faithfulness, /eval/relevancy
+      parse.py          # /parse
   tests/
+    conftest.py
+    test_auth_and_limits.py
     test_config.py
+    test_eval.py
+    test_llama.py
     test_main.py
+    test_parse.py
     test_telemetry.py
 ```
