@@ -40,14 +40,14 @@ Phase 3 は「HTTP タイムアウトに縛られない長時間ジョブを `ap
 
 ## 2. 受入基準 → 各軸が要求する耐久能力
 
-| AC | 要求 | 判定軸 |
-| --- | --- | --- |
-| | 耐久エンジンが制御フローを駆動 / web(投入) ↔ worker(実行) を分離 | 軸 C（分離モデル） |
-| | 破壊的ツールで中断し承認 UI（approve/reject/edit）を提示 | 軸 A（中断/再開・HITL） |
-| | 承認イベント受信でチェックポイントから再開 | 軸 A |
-| | 進捗イベント（step-start/tool-call/token/completion/error）を永続化し SSE 配信 | 軸 D（イベント/可観測性） |
-| | 10 分超のジョブが **worker 再起動を跨いで完走** | 軸 B（再起動跨ぎ耐久） |
-| | 承認待ち中断→**翌日承認→再開完走** の E2E が通る | 軸 A + 軸 B |
+| 要求 | 判定軸 |
+| --- | --- |
+| 耐久エンジンが制御フローを駆動 / web(投入) ↔ worker(実行) を分離 | 軸 C（分離モデル） |
+| 破壊的ツールで中断し承認 UI（approve/reject/edit）を提示 | 軸 A（中断/再開・HITL） |
+| 承認イベント受信でチェックポイントから再開 | 軸 A |
+| 進捗イベント（step-start/tool-call/token/completion/error）を永続化し SSE 配信 | 軸 D（イベント/可観測性） |
+| 10 分超のジョブが **worker 再起動を跨いで完走** | 軸 B（再起動跨ぎ耐久） |
+| 承認待ち中断→**翌日承認→再開完走** の E2E が通る | 軸 A + 軸 B |
 
 ---
 
@@ -231,14 +231,14 @@ Phase 3 の耐久ワークフローエンジンは **Inngest（TS SDK, self-host
 
 ### 受入基準 → 採用プリミティブ 対応表
 
-| AC | Inngest プリミティブ |
+| 要求 | Inngest プリミティブ |
 | --- | --- |
-| | `inngest.send()`（web 投入）＋ Connect worker（実行）で decouple |
-| | 破壊的 step 手前の `step.waitForEvent`；承認 UI は `job/approval.*` イベントを送出 |
-| | `waitForEvent` 前の `step.run` は memoize → checkpoint 再開で二重発火なし |
-| | `Realtime` publish（step-start/tool-call/token/completion/error）→ SSE + `useJobStream` |
-| | 永続 step backend（Postgres/Redis）で再起動跨ぎ継続 |
-| | `waitForEvent({ timeout: "7d" })` の日跨ぎ suspend → 翌日イベントで resume（E2E 対象） |
+| 制御フローの駆動と web / worker の分離 | `inngest.send()`（web 投入）＋ Connect worker（実行）で decouple |
+| 破壊的ツールでの中断と承認 | 破壊的 step 手前の `step.waitForEvent`；承認 UI は `job/approval.*` イベントを送出 |
+| 承認受信でのチェックポイント再開 | `waitForEvent` 前の `step.run` は memoize → checkpoint 再開で二重発火なし |
+| 進捗イベントの永続化と SSE 配信 | `Realtime` publish（step-start/tool-call/token/completion/error）→ SSE + `useJobStream` |
+| 再起動跨ぎの完走 | 永続 step backend（Postgres/Redis）で再起動跨ぎ継続 |
+| 翌日承認からの再開 | `waitForEvent({ timeout: "7d" })` の日跨ぎ suspend → 翌日イベントで resume（E2E 対象） |
 
 ---
 

@@ -88,4 +88,3 @@ upstream の原稿・実装へのリンクを正本とする**と裁定した。
 
 - [`docs/agentic-engineering-review.md`](../agentic-engineering-review.md) — 8 手法の一次情報レビュー（本ガイドが骨格として使う ID 体系の正本）
 - [`docs/cross-repo-adoption-review.md`](../cross-repo-adoption-review.md) — 5 リポジトリ横断の取り込み項目（X-1〜X-16）
-- — 本ガイドを構築した spec

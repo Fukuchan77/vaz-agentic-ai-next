@@ -10,7 +10,6 @@
 | [`guide/`](./guide/README.md) | 学習ガイドと、継続的に更新する運用・実装方針 |
 | [`adr/`](./adr/) | 採用・不採用を確定したアーキテクチャ判断と再検討条件 |
 | `docs/*.md` | 複数カテゴリを横断するレビュー、調査報告、ポリシー |
-| | 変更ごとの仕様と作業記録(現行設計の正本ではない。一覧と読み方は ) |
 
 ## 正本の選び方
 
@@ -27,8 +26,7 @@
   判断の理由は [`adr/0012-dependency-cooldown-matrix.md`](./adr/0012-dependency-cooldown-matrix.md) に残す。
 - 4 リポジトリの入口(役割・区分・入口の早見表)は [`ATLAS.md`](./ATLAS.md) が正本。
 - リポジトリ構成(submodule と monorepo の比較、学習リポの統合と 6 → 4 の結果)は
-  [`adr/0014-repository-structure.md`](./adr/0014-repository-structure.md)が正本で、
-  根拠は に残す。
+  [`adr/0014-repository-structure.md`](./adr/0014-repository-structure.md)が正本。
 - セキュリティレビューの記録は [`.sdd/reviews/`](../.sdd/reviews/security-review-20261210.md)、脅威モデルは
   [`.sdd/security/threat-model.md`](../.sdd/security/threat-model.md) が正本。指摘の修正は
    と
