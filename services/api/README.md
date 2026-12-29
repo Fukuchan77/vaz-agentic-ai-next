@@ -373,8 +373,8 @@ mise run api:check
 # Build image (runs `docker build` in services/api)
 mise run api:build
 
-# Run container
-docker run -p 8000:8000 \
+# Run container (container listens on 8000; map host 8001 to avoid services/agent on 8000)
+docker run -p 8001:8000 \
   -e API_KEY=your-api-key \
   -e LLM_MODEL=openai:gpt-4o \
   -e LLM_API_KEY=sk-... \
@@ -389,7 +389,7 @@ services:
   api:
     build: .
     ports:
-      - '8000:8000'
+      - '8001:8000' # container listens on 8000; host 8001 avoids services/agent on 8000
     environment:
       - API_KEY=${API_KEY}
       - LLM_MODEL=${LLM_MODEL}

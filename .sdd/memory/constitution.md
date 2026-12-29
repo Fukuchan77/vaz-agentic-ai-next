@@ -1,23 +1,18 @@
 <!--
 SYNC IMPACT REPORT
-Version Change: 2.6.0 → 2.7.0（MINOR: `--no-verify` の扱いという判断の変更を含むため）
-Bump criterion: 宣言済みの版の変更は、意図した版上げ（判断の変更）を MINOR、実態への追随（強制された訂正）を PATCH とする。
-Modified Principles（存在しないパス・CI ジョブ・ツール名を現状に合わせて訂正）:
-  - 2. 層の責任境界 → 型の真実源と検証テスト。`sdk_version` 定数の規則は対象が無いため削除
-  - 3. 4 層防御 → CI ジョブ名。`ALLOW_MODEL_REQUESTS = False` は `services/api` の conftest に実装した
-  - 5. 単一経路 → エンドポイント名とレート制限の場所
-  - 6. コンテキスト → ツール数の機械検証は未実装なので、目視確認に訂正（上限 20 は不変）
-  - 11. 依存 → uv の 2 レーンの記述と検証手段
+Version Change: 2.7.0 → 2.7.1（PATCH: 既存コマンド名とフック記述の実態合わせ）
+Modified Principles:
+  - none
 Modified Sections:
-  - Additional Constraints / フック負荷配分 → `--no-verify` は原則禁止。`Fukuchan77` が操作ごとに許可した場合だけ実行できる（2026-12-29 の決定）
-  - Additional Constraints → Turborepo の記述を削除、Python 3.15 の理由を `onnxruntime` だけに訂正、
-    生成物の場所、pip-audit の起動形、Dependabot の fastapi ignore（撤去済み）、evals と pre-commit の記述
+  - Additional Constraints / フック負荷配分 → `services/api` pre-commit leg の項目（ruff・ty・実ツール規約ガード・依存変更時の pip-audit）を実態に合わせる
+  - Governance / Compliance review → 存在しない `/sdd-design` を `/sdd-plan` に訂正
 Added Sections:
   - none
 Removed Sections:
   - none
 Templates Status:
-  ✅ README.md / README.ja.md / AGENTS.md / フックのメッセージ - `--no-verify` の扱いを同じ内容に更新
+  ✅ .sdd/memory/constitution.md - updated
+  ✅ ~/.claude/sdd/templates/constitution.md - checked (no drift)
 Deferred Items:
   - TODO(BRANCH_COVERAGE_THRESHOLD): 実測ベースライン取得後に確定（継続）
 -->
@@ -320,7 +315,7 @@ SHA ピンの目的は未審査コードの実行を防ぐことだが、実行�
 `eval-pr.yml` のブロックを有効化する。**しきい値の引き下げは PR で明示的に行う**。テストを通すための暗黙の引き下げを禁ずる。
 
 **フック負荷配分**: pre-commit は速いものだけ（gitleaks, biome, tsc, vitest, audit, モデル ID 検出、
-`services/api` を変更したときは ruff と ty）。pre-push は `services/api` の Ollama 依存 leg だけ。ブラウザ E2E と重い監査は CI（`tests.yml` の `e2e` と `gate`）。実 LLM の往復は手動。
+`services/api` を変更したときは ruff・ty・実ツール規約ガード、および依存ファイル変更時の pip-audit）。pre-push は `services/api` の Ollama 依存 leg だけ。ブラウザ E2E と重い監査は CI（`tests.yml` の `e2e` と `gate`）。実 LLM の往復は手動。
 `.githooks/pre-commit` を単一の入口とする。`--no-verify` とフックの無効化は禁止する（MUST NOT）。緊急時は、`Fukuchan77` がその操作ごとに明示的に許可した場合に限り実行できる。理由と飛ばした項目を PR に記録し、CI で同等のチェックを必ず通す。
 
 **spec 参照規則（2.6.0）**: (R-A) 完了した spec は `specs/archive/` へ移し、各ディレクトリの `ARCHIVED.md` で参照不要であることを明示する。(R-B) 成果物のコード・設定・文書は spec のパス・番号・要件 ID（`R5.1`、`Req 4.3` など）を参照しない。必要な情報は文書または ADR に書く。例外は spec 索引（`specs/README.md`）、`.sdd/` の記録、追記専用の `docs/cross-repo-adoption-review.md`。`tests/repo/no-spec-references.spec.ts` が機械検証する。
@@ -340,7 +335,7 @@ SHA ピンの目的は未審査コードの実行を防ぐことだが、実行�
   - MAJOR: 後方非互換な変更（原則の削除・再定義）。
   - MINOR: 原則・節の追加、または実質的な拡張。
   - PATCH: 明確化・表現修正。
-- **Compliance review**: 設計とタスクを MUST 原則に対して検査する（`/sdd-design`, `/sdd-tasks`,
+- **Compliance review**: 設計とタスクを MUST 原則に対して検査する（`/sdd-plan`, `/sdd-tasks`,
   `/sdd-analyze`）。加えて原則 10 に従い、各実装フェーズ完了後に新規コンテキストで敵対的レビューを行う。
   適合判定は 1 ラウンド 1 ファイルで残し、過去のラウンドを上書きしない。
 - **本憲章の正本**: `.sdd/memory/constitution.md`（git 追跡対象）。他のパスの文書は案内または履歴であり、正本ではない。
@@ -366,6 +361,7 @@ SHA ピンの目的は未審査コードの実行を防ぐことだが、実行�
 | 2.5.0 | 2026-12-13 | MINOR | フック負荷配分を改めた。ブラウザ E2E を pre-push から外し、CI の `e2e` ジョブ（Chromium + WebKit）を唯一の E2E ゲートにした（二重実行の解消と、クラウドで WebKit を取得できず push のたびに迂回が要る問題の解消。spec 018）。原則 1〜11 は変更なし。 |
 | 2.6.0 | 2026-12-13 | MINOR | spec 参照規則（R-A: 完了 spec は `specs/archive/` へ、R-B: 成果物は spec を参照しない）を追加。本文の spec 引用を文書・ADR 参照に置換。`AGENTS.md` と同時に更新。 |
 | 2.7.0 | 2026-12-29 | MINOR | `--no-verify` とフックの無効化を原則禁止とし、`Fukuchan77` が操作ごとに許可した場合だけ実行できると改めた。あわせて、継承元から残っていた、ハブに存在しないパス・CI ジョブ・ツールの記述（py-schemas、turbo、`/v1/chat`、`apps/agent-api`、tool-count-check など）を現状に合わせて訂正。Python 3.15 の非採用理由を `onnxruntime` だけに訂正。`ALLOW_MODEL_REQUESTS = False` を実装。 |
+| 2.7.1 | 2026-12-29 | PATCH | Governance の存在しない `/sdd-design` を `/sdd-plan` に訂正し、フック負荷配分の `services/api` pre-commit leg の記述（ruff・ty・実ツール規約ガード・依存変更時の pip-audit）を実態に合わせて補完。規範自体は変更なし。 |
 
 ### 未決事項（Deferred）
 
@@ -375,6 +371,6 @@ SHA ピンの目的は未審査コードの実行を防ぐことだが、実行�
 
 ---
 
-**Version**: 2.7.0 |
+**Version**: 2.7.1 |
 **Ratified**: 2026-08-29 |
 **Last amended**: 2026-12-29

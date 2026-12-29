@@ -13,21 +13,22 @@ This file provides guidance to agents when working with code in this repository.
 All tooling runs through `mise` (which wraps `uv`). Check `mise.toml` before running bare tools.
 
 ```bash
-mise run dev                 # uvicorn dev server, hot reload, :8000
-mise run test                # full suite with coverage
-mise run test:unit           # fast, no LLM/I/O
-mise run test:integration    # real stores + FunctionModel LLM
-mise run test:e2e            # full HTTP stack (AsyncClient)
-mise run test:ci             # what PR CI runs: unit+integration+e2e + coverage gate
-mise run test:benchmark      # latency/throughput/cache-hit benchmarks (-s)
-mise run test:local          # requires a running Ollama instance (-m ollama)
-mise run test:redis          # requires a reachable Redis server (-m redis)
-mise run evals               # offline LLM-judge golden set; makes REAL LLM calls (pre-push only)
-mise run evals:pr-gate       # diff two EvalReport JSON files for regressions; offline, no LLM calls, not wired into CI
-mise run lint                # ruff check + ty check (type checker is `ty`, NOT mypy)
-mise run format              # ruff format
-mise run audit               # pip-audit dependency vulnerability scan
-mise run build               # docker build
+mise run api:dev             # uvicorn dev server, hot reload, :8001
+mise run api:test            # full suite with coverage
+mise run api:test:unit       # fast, no LLM/I/O
+mise run api:test:integration # real stores + FunctionModel LLM
+mise run api:test:e2e        # full HTTP stack (AsyncClient)
+mise run api:test:ci         # what PR CI runs: unit+integration+e2e + coverage gate
+mise run api:test:benchmark  # latency/throughput/cache-hit benchmarks (-s)
+mise run api:test:local      # requires a running Ollama instance (-m ollama)
+mise run api:test:redis      # requires a reachable Redis server (-m redis)
+mise run api:evals           # offline LLM-judge golden set; makes REAL LLM calls (pre-push only)
+mise run api:evals:pr-gate   # diff two EvalReport JSON files for regressions; offline, no LLM calls, not wired into CI
+mise run api:lint            # ruff check + ty check (type checker is `ty`, NOT mypy)
+mise run api:format          # ruff format
+mise run api:audit           # pip-audit dependency vulnerability scan
+mise run api:check           # full lane gate: sync + lint + tests with coverage + audit
+mise run api:build           # docker build
 ```
 
 Run a single test: `uv run pytest tests/unit/stores/test_session_store.py::test_name -v`
@@ -121,7 +122,7 @@ Run a single test: `uv run pytest tests/unit/stores/test_session_store.py::test_
 - **`asyncio_mode = "auto"`**: all coroutine tests are collected and awaited automatically — no `@pytest.mark.asyncio` needed
 - **`EXPECT_LIVE_TESTS=N`** env var: session fails if the actual executed test count ≠ N — used to guard gated test lanes from silent skips
 - **`chroma` marker**: opt-in (`RUN_CHROMA_INTEGRATION_TESTS` env var); downloads a Hugging Face embedding model — do not run routinely: `RUN_CHROMA_INTEGRATION_TESTS=1 EXPECT_LIVE_TESTS=6 uv run pytest tests/integration/test_chroma_query_with_scores.py` (`6` = `tests/support/chroma.py::CHROMA_LIVE_TEST_COUNT`)
-- **`redis` marker**: gated on live reachability, not an opt-in var — `tests/support/redis.py::redis_reachable()` probes a real server and the lane skips (never fails) when none answers: `EXPECT_LIVE_TESTS=7 mise run test:redis` (`7` = `tests/support/redis.py::REDIS_LIVE_TEST_COUNT`)
+- **`redis` marker**: gated on live reachability, not an opt-in var — `tests/support/redis.py::redis_reachable()` probes a real server and the lane skips (never fails) when none answers: `EXPECT_LIVE_TESTS=9 mise run api:test:redis` (`9` = `tests/support/redis.py::REDIS_LIVE_TEST_COUNT`)
 - **`ollama` marker**: applied per test *function* across every module in `tests/local/`, so `tests/support/ollama.py::OLLAMA_LIVE_TEST_COUNT` is a sum, not one module's count. `test_local_test_gating.py` pins it against the pre-push hook literal and the prose restatements in `CLAUDE.md`/`AGENTS.md` — raise all three in lockstep; `docs/adapter-probe-report*.md` deliberately keeps its own run's count
 - Tests for cloud-provider API key validation must `monkeypatch.delenv("LLM_API_KEY")` explicitly (the autouse fixture sets it by default)
 
@@ -178,7 +179,7 @@ agents). Before adopting an actual multi-agent construction, read `pydantic-ai-s
 `patterns/deep-research/COMPARISON.md` (per-framework adopt/wrap guidance). Gating material for a
 future decision, not a to-do.
 
-**Evals PR gate (X-8)**: `evals/pr_gate.py` (`mise run evals:pr-gate`) diffs two `EvalReport` JSON
+**Evals PR gate (X-8)**: `evals/pr_gate.py` (`mise run api:evals:pr-gate`) diffs two `EvalReport` JSON
 snapshots — pass/fail flips (`trigger_balance`, regressions vs. improvements kept separate), a
 pass-rate delta, per-case token/duration averages. (a) the `Judge[T]` DI seam it needed already
 existed in `evals/graders.py` before this work — nothing to build there. (b) is offline-metrics

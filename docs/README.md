@@ -29,7 +29,6 @@
   [`adr/0014-repository-structure.md`](./adr/0014-repository-structure.md)が正本。
 - セキュリティレビューの記録は [`.sdd/reviews/`](../.sdd/reviews/security-review-20261210.md)、脅威モデルは
   [`.sdd/security/threat-model.md`](../.sdd/security/threat-model.md) が正本。指摘の修正は
-   と
   [`adr/0013-api-access-guard.md`](./adr/0013-api-access-guard.md) で追う。
 - 比較調査が採用判断に至り、その判断が実装済みになった文書は `spikes/` に残さず ADR に昇格する。
   耐久ワークフローは [`adr/0005-durable-workflow-engine.md`](./adr/0005-durable-workflow-engine.md)、

@@ -55,10 +55,11 @@ For each PR above:
    at a time.
 4. After closing all 14, a fresh Dependabot run (next weekly `schedule.interval`) is
    expected to propose at most the grouped `minor-and-patch` PR plus any dependency this
-   runbook did not anticipate. Any new proposal touching `starlette`, `fastapi`,
-   `chromadb`, or `redis` majors, or `fastapi` minors, should never appear — if one does,
-   `.github/dependabot.yml`'s `ignore` entries have regressed and
-   `tests/unit/test_dependabot_config.py` should already be failing.
+   runbook did not anticipate. Any new proposal touching `chromadb` or `redis` majors
+   (`fastapi`/`starlette` ignore entries were dropped when `slowapi` was removed) should
+   never appear — if one does, the hub's `.github/dependabot.yml` `ignore` entries for
+   `/services/api` have regressed and the hub's `tests/repo/dependabot.spec.ts` should
+   already be failing.
 
 ## Re-derivation note
 

@@ -81,7 +81,7 @@ MCP annotation → `needsApproval` の決定論写像をアダプタ層に固定
 | `destructiveHint` | `true` | `true`（`'user-approval'` 強制） | 既存 `needsApproval: true` の email ツールと同じ扱い — 破壊的操作は常に人間承認 |
 | `readOnlyHint` | `true` かつ `destructiveHint` 不在/`false` | `false`（自動承認） | `searchDocuments`/`getCurrentTime` と同等の非破壊ツール |
 | `idempotentHint` | `false` | `destructiveHint` の値をそのまま維持（緩和しない） | 冪等でない = 再実行で追加の副作用があり得るため、`destructiveHint: false` だけを理由に自動承認へ倒さない |
-| `openWorldHint` | `true` | 承認要否は変えないが、後述 §3 の sticky taint 対象に加える | オープンワールド（外部/未知のデータ源）とのやり取りは の「信頼できない入力」前提に合致する |
+| `openWorldHint` | `true` | 承認要否は変えないが、後述 §3 の sticky taint 対象に加える | オープンワールド（外部/未知のデータ源）とのやり取りは RAG 結果と同じ「信頼できない入力」前提に合致する |
 | annotation 自体が未宣言 | — | `'user-approval'` をデフォルト（fail-closed） | `isApprovalCapable`（`approval-policy.ts`）が「`needsApproval` フィールドが無いツールは承認対象外」とする現行 in-process 規約と非対称 — MCP はサーバ側の申告を信頼しないため、未申告は安全側（承認要）に倒す |
 
 この表は実装時にコードとして固定する（例: `mcpAnnotationsToApproval(annotations)` のような
