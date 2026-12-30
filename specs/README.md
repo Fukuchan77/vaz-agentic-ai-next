@@ -43,6 +43,7 @@
 | [`021-chat-headers-and-text-cap`](./archive/021-chat-headers-and-text-cap/ARCHIVED.md) | アーカイブ済み | 応答ヘッダー、user 入力の文字数上限 | [ADR-0013](../docs/adr/0013-api-access-guard.md) |
 | [`022-authenticated-redis-url`](./archive/022-authenticated-redis-url/ARCHIVED.md) | アーカイブ済み | `REDIS_URL` の既定値廃止、パスワード必須 | [ADR-0013](../docs/adr/0013-api-access-guard.md) |
 | [`023-maintenance-cadence`](./archive/023-maintenance-cadence/ARCHIVED.md) | アーカイブ済み | 定例保守(第1・第3水曜)と例外の期限の統一 | [ADR-0015](../docs/adr/0015-maintenance-cadence.md) |
+| [`024-api-model-routing`](./024-api-model-routing/spec.md) | 実装済み(承認待ち) | `services/api` の接続先と Ollama の経路 | services/api/CLAUDE.md |
 
 承認が済んだ spec は `archive/` へ移す。
 

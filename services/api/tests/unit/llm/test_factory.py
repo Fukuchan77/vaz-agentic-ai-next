@@ -81,7 +81,7 @@ class TestBuildFallbackModel:
 
         fallback = model.models[1]
         assert fallback.model_name == "anthropic/claude-3-5-sonnet-20241022"
-        assert fallback.settings is None or "litellm_api_base" not in fallback.settings
+        assert fallback.base_url is None
 
     def test_same_provider_fallback_keeps_llm_base_url(self) -> None:
         """A fallback on the SAME provider as the primary should keep the shared base_url."""
@@ -94,8 +94,7 @@ class TestBuildFallbackModel:
         model = build_fallback_model(settings)
 
         fallback = model.models[1]
-        assert fallback.settings is not None
-        assert fallback.settings["litellm_api_base"] == "http://localhost:11434/"
+        assert fallback.base_url == "http://localhost:11434"
 
 
 class TestSettingsForModelId:

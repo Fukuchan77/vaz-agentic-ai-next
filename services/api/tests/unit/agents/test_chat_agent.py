@@ -35,7 +35,7 @@ class TestBuildModel:
     """Test suite for build_model LiteLLM factory."""
 
     def test_build_model_ollama_provider(self, monkeypatch) -> None:
-        """build_model should create LiteLLMModel with ollama/model format."""
+        """build_model should create LiteLLMModel on LiteLLM's ollama_chat route."""
         from pydantic import HttpUrl
 
         monkeypatch.delenv("LLM_API_KEY", raising=False)
@@ -49,9 +49,9 @@ class TestBuildModel:
         with patch("app.agents.chat_agent.LiteLLMModel") as mock_model:
             build_model(settings)
             mock_model.assert_called_once_with(
-                model_name="ollama/llama3.2",
+                model_name="ollama_chat/llama3.2",
                 api_key=None,
-                settings={"litellm_api_base": "http://localhost:11434/v1"},
+                api_base="http://localhost:11434/v1",
             )
 
     def test_build_model_ollama_default_api_base(self, monkeypatch) -> None:
@@ -66,15 +66,15 @@ class TestBuildModel:
         with patch("app.agents.chat_agent.LiteLLMModel") as mock_model:
             build_model(settings)
             mock_model.assert_called_once_with(
-                model_name="ollama/granite3.3:latest",
+                model_name="ollama_chat/granite3.3:latest",
                 api_key=None,
-                settings={"litellm_api_base": "http://localhost:11434"},
+                api_base="http://localhost:11434",
             )
 
     def test_build_model_ollama_with_tag_in_model_name(self, monkeypatch) -> None:
         """build_model should handle ollama models with version tags correctly.
 
-        Verifies that ollama:granite3.3:latest is converted to ollama/granite3.3:latest
+        Verifies that ollama:granite3.3:latest is converted to ollama_chat/granite3.3:latest
         with the full tag preserved in the model name.
         """
         monkeypatch.delenv("LLM_API_KEY", raising=False)
@@ -88,13 +88,13 @@ class TestBuildModel:
             build_model(settings)
             # Verify the tag (:latest) is preserved in the conversion
             mock_model.assert_called_once_with(
-                model_name="ollama/granite3.3:latest",
+                model_name="ollama_chat/granite3.3:latest",
                 api_key=None,
-                settings={"litellm_api_base": "http://localhost:11434"},
+                api_base="http://localhost:11434",
             )
 
     def test_build_model_openai_with_custom_base_url(self) -> None:
-        """build_model should create LiteLLMModel with custom litellm_api_base for openai."""
+        """build_model should create LiteLLMModel with custom api_base for openai."""
         from pydantic import HttpUrl
 
         settings = Settings(
@@ -109,11 +109,11 @@ class TestBuildModel:
             mock_model.assert_called_once_with(
                 model_name="openai/gpt-4o",
                 api_key="test-openai-key-16",
-                settings={"litellm_api_base": "https://custom.openai.com/v1"},
+                api_base="https://custom.openai.com/v1",
             )
 
     def test_build_model_openai_with_api_key_only(self) -> None:
-        """build_model should create LiteLLMModel with no settings when base_url is absent."""
+        """build_model should create LiteLLMModel with no api_base when base_url is absent."""
         settings = Settings(
             api_key=SecretStr("test-api-key-12345"),
             llm_model="openai:gpt-4o",
@@ -125,7 +125,7 @@ class TestBuildModel:
             mock_model.assert_called_once_with(
                 model_name="openai/gpt-4o",
                 api_key="test-openai-key-16",
-                settings=None,
+                api_base=None,
             )
 
     def test_build_model_openai_requires_api_key_for_cloud(self, monkeypatch) -> None:
