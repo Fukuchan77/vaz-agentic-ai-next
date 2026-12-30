@@ -30,11 +30,11 @@ class TestBuildModelCaseNormalization:
 
         with patch("app.agents.chat_agent.LiteLLMModel") as mock_model:
             build_model(settings)
-            # Should normalize to "ollama/granite3.3:latest" and set default base URL
+            # Should normalize to "ollama_chat/granite3.3:latest" and set default base URL
             mock_model.assert_called_once_with(
-                model_name="ollama/granite3.3:latest",
+                model_name="ollama_chat/granite3.3:latest",
                 api_key=None,
-                settings={"litellm_api_base": "http://localhost:11434"},
+                api_base="http://localhost:11434",
             )
 
     def test_build_model_normalizes_mixed_case_openai_provider(self) -> None:
@@ -51,7 +51,7 @@ class TestBuildModelCaseNormalization:
             mock_model.assert_called_once_with(
                 model_name="openai/gpt-4o",
                 api_key="test-openai-key-16",
-                settings=None,
+                api_base=None,
             )
 
     def test_build_model_normalizes_anthropic_uppercase(self) -> None:
@@ -68,5 +68,5 @@ class TestBuildModelCaseNormalization:
             mock_model.assert_called_once_with(
                 model_name="anthropic/claude-3-5-sonnet-20241022",
                 api_key="test-anthropic-key",
-                settings=None,
+                api_base=None,
             )

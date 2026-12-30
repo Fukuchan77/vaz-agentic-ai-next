@@ -80,7 +80,7 @@ LLM_API_KEY=sk-...your-openai-key...
 API_KEY=my-secret-api-key
 SESSION_SIGNING_KEY=my-session-signing-key
 LLM_MODEL=ollama:llama3
-# No /v1 suffix: LiteLLM appends it for Ollama (see app/agents/chat_agent.py)
+# No /v1 suffix: LiteLLM appends the API path for Ollama (see app/agents/chat_agent.py)
 LLM_BASE_URL=http://localhost:11434
 # LLM_API_KEY not required for Ollama
 ```

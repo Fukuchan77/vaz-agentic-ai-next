@@ -171,7 +171,7 @@ class TestBuildJudgeModel:
         )
         model = _build_judge_model(settings)
         assert model.model_name == "anthropic/claude-3-5-sonnet-20241022"
-        assert model.settings is None or "litellm_api_base" not in model.settings
+        assert model.base_url is None
 
     def test_same_provider_judge_model_keeps_llm_base_url(self) -> None:
         """A judge_model on the SAME provider as llm_model should keep the shared base_url."""
@@ -181,8 +181,7 @@ class TestBuildJudgeModel:
             judge_model="ollama:llama3.1",
         )
         model = _build_judge_model(settings)
-        assert model.settings is not None
-        assert model.settings["litellm_api_base"] == "http://localhost:11434/"
+        assert model.base_url == "http://localhost:11434"
 
     def test_cloud_judge_model_without_llm_api_key_raises(self) -> None:
         """A cloud judge_model with no llm_api_key must fail loudly, not build unauthenticated.

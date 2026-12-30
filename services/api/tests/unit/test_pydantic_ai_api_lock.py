@@ -63,7 +63,6 @@ from pydantic_ai.toolsets.wrapper import WrapperToolset
 from pydantic_ai.usage import RunUsage
 from pydantic_ai.usage import UsageLimits
 from pydantic_ai_litellm import LiteLLMModel
-from pydantic_ai_litellm import LiteLLMModelSettings
 
 
 # Layer A - symbol existence per module. Every module this project actually
@@ -113,7 +112,7 @@ _EXPECTED_SYMBOLS: dict[str, frozenset[str]] = {
     "pydantic_ai.settings": frozenset({"ModelSettings"}),
     "pydantic_ai.usage": frozenset({"UsageLimits", "RunUsage"}),
     "pydantic_ai.exceptions": frozenset({"FallbackExceptionGroup", "ModelHTTPError"}),
-    "pydantic_ai_litellm": frozenset({"LiteLLMModel", "LiteLLMModelSettings"}),
+    "pydantic_ai_litellm": frozenset({"LiteLLMModel"}),
 }
 
 
@@ -175,13 +174,11 @@ _DATACLASS_FIELD_TARGETS: dict[str, type] = {
 # whichever of the two shapes the pinned resolution implements it as.
 _EXPECTED_ANNOTATIONS: dict[str, frozenset[str]] = {
     "ModelProfile": frozenset({"supports_json_schema_output"}),
-    "LiteLLMModelSettings": frozenset({"litellm_api_base"}),
     "ModelSettings": frozenset({"max_tokens"}),
 }
 
 _ANNOTATION_TARGETS: dict[str, type] = {
     "ModelProfile": ModelProfile,
-    "LiteLLMModelSettings": LiteLLMModelSettings,
     "ModelSettings": ModelSettings,
 }
 

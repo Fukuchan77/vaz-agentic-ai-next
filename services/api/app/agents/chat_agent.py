@@ -9,7 +9,6 @@ from pydantic_ai.models import Model
 from pydantic_ai.models import infer_model
 from pydantic_ai.settings import ModelSettings
 from pydantic_ai_litellm import LiteLLMModel
-from pydantic_ai_litellm import LiteLLMModelSettings
 
 from app.agents.deps import AgentDeps
 from app.config import Settings
@@ -34,7 +33,7 @@ def build_model(settings: Settings) -> Model:
 
     Converts the internal "provider:model" format to LiteLLM's "provider/model"
     format (e.g. "openai:gpt-4o" → "openai/gpt-4o", "ollama:granite4.1:8b" →
-    "ollama/granite4.1:8b") and delegates all provider routing to LiteLLM.
+    "ollama_chat/granite4.1:8b") and delegates all provider routing to LiteLLM.
 
     API key handling:
         - Cloud providers (openai, anthropic, groq): llm_api_key is required
@@ -58,29 +57,29 @@ def build_model(settings: Settings) -> Model:
     else:
         provider_name, model_name = "openai", llm_model
 
-    # LiteLLM uses "provider/model" format
-    litellm_model_name = f"{provider_name}/{model_name}"
+    # LiteLLM uses "provider/model" format. Ollama goes through `ollama_chat`
+    # (`/api/chat`, native tool calls, reasoning kept apart from the reply);
+    # LiteLLM's `ollama` route calls `/api/generate`, which emulates tools in the
+    # prompt and forces JSON replies while any tool is registered.
+    litellm_provider = "ollama_chat" if provider_name == "ollama" else provider_name
+    litellm_model_name = f"{litellm_provider}/{model_name}"
 
     api_key = settings.llm_api_key.get_secret_value() if settings.llm_api_key else None
 
-    # Build optional settings dict (litellm_api_base for custom / Ollama endpoints).
-    # Typed as LiteLLMModelSettings (not a bare dict) because `litellm_api_base`
-    # is a LiteLLM-specific key absent from pydantic-ai's own `ModelSettings`.
-    model_settings: LiteLLMModelSettings = {}
-    if settings.llm_base_url:
-        model_settings["litellm_api_base"] = str(settings.llm_base_url)
-    elif provider_name == "ollama":
-        # Ollama base URL does NOT include /v1 suffix because LiteLLM
-        # automatically appends /v1 when making requests to Ollama endpoints.
-        # This differs from OllamaEmbeddingVectorStore which calls the Ollama API
-        # directly (not through LiteLLM) and therefore needs the full URL with /v1.
-        # See: https://docs.litellm.ai/docs/providers/ollama
-        model_settings["litellm_api_base"] = "http://localhost:11434"
+    # The endpoint is a constructor argument, not a model setting: the app wraps
+    # this model in a `FallbackModel`, which does not apply a member model's
+    # `settings` to the request.
+    api_base = str(settings.llm_base_url).rstrip("/") if settings.llm_base_url else None
+    if api_base is None and provider_name == "ollama":
+        # No /v1 suffix: LiteLLM appends the API path (`/api/chat`) itself. This
+        # differs from OllamaEmbeddingVectorStore, which calls the
+        # OpenAI-compatible API directly and therefore needs `/v1`.
+        api_base = "http://localhost:11434"
 
     return LiteLLMModel(
         model_name=litellm_model_name,
         api_key=api_key,
-        settings=model_settings if model_settings else None,
+        api_base=api_base,
     )
 
 
@@ -177,11 +176,11 @@ def build_chat_agent(
     )
 
     # Agent-level model_settings is the only attachment point transparent to
-    # FallbackModel: member settings survive selection, but an agent-level value
-    # overrides them per key, and this applies uniformly to every model member
-    # actually tried. Do NOT move this to the guardrails install
-    # idiom (`agent.override(...)`) - overriding model_settings there replaces
-    # the agent layer *and* nulls the run layer, silently dropping these values.
+    # FallbackModel: a member model's own `settings` are not applied, while an
+    # agent-level value applies uniformly to every member actually tried. Do NOT
+    # move this to the guardrails install idiom (`agent.override(...)`) - overriding
+    # model_settings there replaces the agent layer *and* nulls the run layer,
+    # silently dropping these values.
     model_settings: ModelSettings = {
         "max_tokens": settings.llm_max_output_tokens,
         "temperature": settings.llm_temperature,
