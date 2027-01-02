@@ -6,6 +6,16 @@ import { parse } from "yaml";
  * the network by default. Each setting is silent when it goes missing.
  */
 
+vi.mock("node:os", () => ({
+	networkInterfaces: () => ({
+		lo0: [{ address: "127.0.0.1", family: "IPv4", internal: true }],
+		en0: [
+			{ address: "fe80::1", family: "IPv6", internal: false },
+			{ address: "192.0.2.10", family: "IPv4", internal: false },
+		],
+	}),
+}));
+
 const read = (path: string) => readFile(new URL(`../../${path}`, import.meta.url), "utf8");
 
 test("the Inngest engine has telemetry turned off", async () => {
@@ -36,4 +46,30 @@ test("every default `next dev` entry point listens on loopback only", async () =
 	for (const command of commands) {
 		expect(command).toContain("--hostname 127.0.0.1");
 	}
+});
+
+test("the local Playwright dev server listens on loopback only", async () => {
+	expect(await read("playwright.config.ts")).toContain('"dev --hostname 127.0.0.1"');
+});
+
+describe("allowedDevOrigins", () => {
+	const load = async () => (await import("../../apps/web/next.config")).default.allowedDevOrigins;
+
+	beforeEach(() => {
+		vi.resetModules();
+	});
+	afterEach(() => {
+		vi.unstubAllEnvs();
+	});
+
+	test("adds no origin by default", async () => {
+		vi.stubEnv("DEV_LAN", undefined);
+		expect(await load()).toEqual([]);
+	});
+
+	test("allows the LAN addresses under dev:lan, which sets DEV_LAN", async () => {
+		vi.stubEnv("DEV_LAN", "1");
+		expect(await load()).toEqual(["127.0.0.1", "192.0.2.10"]);
+		expect(await read("mise.toml")).toMatch(/^env = \{ DEV_LAN = "1" \}$/m);
+	});
 });

@@ -38,6 +38,8 @@ description = "Start web dev server (Turbopack, apps/web; loopback only)"
 [tasks."dev:lan"]
 # Reachable from other machines. With AUTH_REQUIRED=false anyone who reaches it can spend your keys.
 run = "pnpm --filter @vaz/web exec next dev --port ${PORT:-3000} --hostname 0.0.0.0"
+# Makes next.config.ts allow this machine's LAN addresses as dev origins.
+env = { DEV_LAN = "1" }
 description = "Start web dev server on every interface (trusted networks only)"
 
 [tasks.build]

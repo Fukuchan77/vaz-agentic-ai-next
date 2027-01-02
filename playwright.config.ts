@@ -31,7 +31,7 @@ export default defineConfig({
 		// only the pnpm wrapper during teardown and waits forever while Next keeps
 		// port 3000 open. Keeping Next in Playwright's process group makes teardown
 		// deterministic and prevents a stale server from poisoning the next run.
-		command: `node node_modules/next/dist/bin/next ${process.env.CI ? "start" : "dev"} --port ${PORT}`,
+		command: `node node_modules/next/dist/bin/next ${process.env.CI ? "start" : "dev --hostname 127.0.0.1"} --port ${PORT}`,
 		cwd: "apps/web",
 		url: `http://localhost:${PORT}`,
 		reuseExistingServer: !process.env.CI,
