@@ -119,7 +119,7 @@ equivalents also work.
 
 | Purpose                       | mise                        | Notes                                                    |
 | ------------------------------ | ----------------------------- | ---------------------------------------------------------- |
-| Dev server (Turbopack)          | `mise run dev`               | `apps/web`                                                |
+| Dev server (Turbopack)          | `mise run dev`               | `apps/web`; 127.0.0.1 only (`mise run dev:lan` for the LAN)       |
 | Production build                | `mise run build`             | `apps/web`, `NODE_ENV=production`                         |
 | Serve production build          | `mise run start`             | `apps/web`                                                |
 | Unit tests (watch)              | `mise run test`              | all Vitest projects (`web` / `worker` / `packages` / `repo`)       |

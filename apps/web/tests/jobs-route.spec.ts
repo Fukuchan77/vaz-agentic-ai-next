@@ -1,3 +1,4 @@
+import { jobIdSchema } from "@vaz/schemas/workflows";
 import { POST } from "@/app/api/jobs/route";
 
 /**
@@ -122,23 +123,44 @@ test("returns 400 when the request fails schema validation (empty steps)", async
 describe("Idempotency-Key header (adversarial-review fix)", () => {
 	const key = "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d";
 
-	test("uses the client-supplied Idempotency-Key as the jobId", async () => {
-		const res = await POST(jsonRequest(validBody, { "Idempotency-Key": key }));
-
+	const submit = async (body: unknown, idempotencyKey: string = key): Promise<string> => {
+		const res = await POST(jsonRequest(body, { "Idempotency-Key": idempotencyKey }));
 		expect(res.status).toBe(202);
-		expect(await res.json()).toEqual({ jobId: key });
+		return (await res.json()).jobId;
+	};
+	const asUser = (userId: string) => {
+		authMock.mockResolvedValue({ user: { id: userId, role: "member" } });
+		toRuntimeContextMock.mockReturnValue({ userId, role: "member" });
+	};
+
+	test("a retry of the same submission gets the same jobId, which is a valid UUID", async () => {
+		const first = await submit(validBody);
+
+		expect(await submit(validBody, key.toUpperCase())).toBe(first);
+		expect(jobIdSchema.safeParse(first).success).toBe(true);
 		expect(submitJob).toHaveBeenCalledWith(fakeEngine, {
-			jobId: key,
+			jobId: first,
 			userId: null,
 			plan: validBody,
 		});
 	});
 
-	test("two submissions with the same Idempotency-Key produce the same jobId", async () => {
-		const first = await POST(jsonRequest(validBody, { "Idempotency-Key": key }));
-		const second = await POST(jsonRequest(validBody, { "Idempotency-Key": key }));
+	test("never uses the client-supplied key as the jobId", async () => {
+		expect(await submit(validBody)).not.toBe(key);
+	});
 
-		expect((await first.json()).jobId).toBe((await second.json()).jobId);
+	test("a different plan under a reused key is a different job, not a silent drop", async () => {
+		const first = await submit(validBody);
+
+		expect(await submit({ ...validBody, goal: "something else" })).not.toBe(first);
+	});
+
+	test("two callers sending the same key do not share a job", async () => {
+		asUser("user_a");
+		const first = await submit(validBody);
+		asUser("user_b");
+
+		expect(await submit(validBody)).not.toBe(first);
 	});
 
 	test("returns 400 for a malformed Idempotency-Key header (never reaches the engine)", async () => {

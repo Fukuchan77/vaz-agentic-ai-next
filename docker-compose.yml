@@ -79,6 +79,8 @@ services:
       INNGEST_SIGNING_KEY: ${INNGEST_SIGNING_KEY:?set INNGEST_SIGNING_KEY in .env.local}
       INNGEST_POSTGRES_URI: postgres://${POSTGRES_USER:-vaz}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.local}@db:5432/${POSTGRES_DB:-vaz}
       INNGEST_REDIS_URI: redis://:${REDIS_PASSWORD:?set REDIS_PASSWORD in .env.local}@redis:6379
+      # Without this, `inngest start` reports to inn.gs (verified on v1.60.0).
+      DO_NOT_TRACK: "1"
     depends_on:
       db:
         condition: service_healthy

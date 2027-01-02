@@ -65,7 +65,7 @@ Ollama は `granite4.2:latest` を汎用の既定値とし、リソース制約�
 
 | 用途                         | mise                        |
 | ---------------------------- | ---------------------------- |
-| 開発サーバー(Turbopack)        | `mise run dev`               |
+| 開発サーバー(127.0.0.1 のみ。LAN へは `mise run dev:lan`) | `mise run dev`               |
 | 単体テスト(1 回)               | `mise run test:run`          |
 | E2E テスト                     | `mise run test:e2e`          |
 | Lint / format チェック          | `mise run lint`               |

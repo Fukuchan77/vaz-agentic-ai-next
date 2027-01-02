@@ -39,4 +39,4 @@ set -a
 # shellcheck disable=SC1091
 . ./.env.local
 set +a
-exec pnpm --filter @vaz/web exec next dev --port "${PORT:-3000}"
+exec pnpm --filter @vaz/web exec next dev --port "${PORT:-3000}" --hostname 127.0.0.1
