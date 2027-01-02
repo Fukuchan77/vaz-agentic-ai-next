@@ -56,6 +56,13 @@
 - DB だけを使う処理(web の DB、ingest CLI)は `REDIS_URL` を要求しない。
 - `scripts/up.sh` は dev サーバーにも `.env.local` を渡す。Next.js はリポジトリ直下の env ファイルを読まない。
 
+## 追記(2027-01-02): 開発時の公開範囲とジョブの冪等キー
+
+姉妹の `agentic-doc-starter` の実装レビューで見つかった点を当てはめた([横断レビュー §13](../cross-repo-adoption-review.md))。
+
+1. **開発サーバーは `127.0.0.1` で待ち受ける。** `next dev` の既定は全インターフェースで、`AUTH_REQUIRED=false` の開発機では同じネットワークの誰もが API キーを使えた。LAN に出すときは `mise run dev:lan` を明示して使う。`next start` は変えない。
+2. **`Idempotency-Key` をそのまま `jobId` にしない。** `jobId` は呼び出し元・キー・検証済みの plan から導く(`apps/web/src/lib/job-id.ts`)。キーを `jobId` にすると、他人のジョブと id が衝突し、同じキーで送った別の plan は捨てられたのに `202` が返った。同じ利用者が同じ内容を再送したときだけ同じ `jobId` になる。重複の排除は Inngest のイベント id の保持期間内に限る(従来と同じ)。期間を過ぎた再送は同じ `jobId` で再実行される。
+
 ## 再検討条件
 
 - 利用者ごとの課金上限が要るとき(固定窓ではなく、トークン単位の予算を DB に持つ)。

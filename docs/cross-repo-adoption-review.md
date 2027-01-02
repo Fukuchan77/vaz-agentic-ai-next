@@ -929,3 +929,39 @@ BeeAI レーンへの言及は当時のものである。2026-12-28 に `Fukucha
   および同 repo を取り込み元とするものは追わない。
 - `pydantic-ai-sandbox` の BeeAI レーン(`patterns/frameworks/beeai`)は削除した。コードは git の履歴にだけ残る。
 
+
+---
+
+## §13 追記（2027-01-02）— `agentic-doc-starter` からの知見
+
+§1〜§9 は時点固定の記録として変更しない。姉妹の `agentic-doc-starter`(文書レビューのスターター。`main` は `aa1fdc0`)を
+作る間に分かったことを、ハブと `next-agentic-stack` に当てはめた。4 レポの版管理の対象には加えない。
+
+### 当てはめて直したもの
+
+| 知見 | 確かめたこと | 対応 |
+| --- | --- | --- |
+| Inngest は `DO_NOT_TRACK` がないと `inn.gs` に接続する | v1.60.0 の `inngest start` を単体で起動し、プロキシで `inn.gs:443` への接続 5 件を観測した。`DO_NOT_TRACK=1` では 0 件 | `docker-compose.yml` の engine に設定 |
+| pydantic-ai 2.85 は端末やエージェントからの実行で、1 日 1 回 `info.pydantic.dev` に新版を問い合わせる | 2.85.0 の wheel の `_version_check.py` を読んだ。両 Python レーンが 2.85.0 | `mise.toml` の `[env]` に `PYDANTIC_AI_NO_VERSION_CHECK` |
+| `next dev` は全インターフェースで待ち受ける | `--hostname` の指定がなかった | 既定を `127.0.0.1` にし、`mise run dev:lan` を追加([ADR-0013](adr/0013-api-access-guard.md)) |
+| 再利用した冪等キーは、内容が違えば拒否する | `/api/jobs` は `Idempotency-Key` をそのまま `jobId` にし、`job` 行は id の衝突を無視して挿入する | `jobId` を呼び出し元・キー・plan から導く([ADR-0013](adr/0013-api-access-guard.md)) |
+
+### 進め方の知見
+
+代わりの指標を、確かめたい事実として扱わない。同 repo では gate の成功、終了コード 0、SHA の形式、モデル一覧への掲載を
+そのまま信じて、4 件の誤りが出た。完了と書く前の確認は [`AGENTS.md`](../AGENTS.md) の「Before claiming done」に置いた。
+
+- 壊して確かめる: gate が成功した状態で 187 件を意図して壊すと、37 件をテストが検出しなかった。
+- 非機能計測は、LLM の分析が失敗しても PASS になった。計測や手動テストは、対象の処理が実際に走ったことも検査する
+  (ハブの eval は全件スキップを `allSkipped` として区別している)。
+- ワークフローの構造テストは、動くことを保証しない。固定した Action のコミットが実在せず、全ジョブが起動前に失敗した。
+
+### 当てはまらなかった、または残したもの
+
+- 非 ASCII のトークンで 500 になる件: `services/api` と `services/agent` は対処済み。
+- `main` 向けの PR で CodeQL が動かない件: ハブの `codeql.yml` は PR のブランチを制限していない。
+- 監査の 1 失敗が残りを隠す件: `security-daily.yml` は系統ごとに別 job で、隠れない。
+- 残り: `services/api` は、壊れた JSON には認証より先に 422 を返す。サイズ上限は `Content-Length` だけを見る
+  (`RequestSizeLimitMiddleware` の docstring に記載済みで、本番はリバースプロキシで制限する前提)。
+- MLX の知見(モデル一覧では準備を判定できない、長い思考の後にツール呼び出しが崩れる)は、MLX を持つ
+  `pydantic-ai-sandbox` 向けで、ハブには当てはまらない。

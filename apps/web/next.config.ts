@@ -12,6 +12,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
 	// React Compiler auto-memoization (removes the need for manual useMemo/useCallback).
 	reactCompiler: true,
+	// The dev server listens on 127.0.0.1, and without this it refuses its own scripts
+	// to a page opened by that address (the page then never hydrates).
+	allowedDevOrigins: ["127.0.0.1"],
 	async headers() {
 		return [{ source: "/:path*", headers: securityHeaders }];
 	},

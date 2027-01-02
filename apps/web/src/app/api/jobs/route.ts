@@ -5,6 +5,7 @@ import { createInngestEngine } from "@vaz/worker/src/inngest";
 import { type DurableEngine, type JobRequest, submitJob } from "@vaz/worker/src/main";
 import { z } from "zod";
 import { guardCostRoute } from "@/lib/access-guard";
+import { deriveJobId } from "@/lib/job-id";
 import { listJobs, resolveJobCaller } from "@/lib/jobs";
 
 /**
@@ -25,13 +26,11 @@ import { listJobs, resolveJobCaller } from "@/lib/jobs";
  * `MAX_PLAN_STEPS` LLM calls (× Inngest retries) with no limit. `userId` is
  * `null` only when `AUTH_REQUIRED=false`.
  *
- * IDEMPOTENCY (adversarial-review fix): `submitJob`'s `engine.send({ ..., id })`
- * only dedupes a retried/replayed event carrying the SAME id — it can't help a
- * client-side retry (network timeout, double submit) that never reused
- * anything, since `jobId` used to be minted fresh on every call. An optional
- * client-supplied `Idempotency-Key` header lets a caller retry safely: reusing
- * the same header value collapses to the one durable run Inngest already
- * dedupes on `id`, instead of dispatching the plan twice under two fresh ids.
+ * IDEMPOTENCY: an optional `Idempotency-Key` header (UUID) makes a retried
+ * submission safe. The `jobId` is derived from the caller, the key and the plan
+ * (`@/lib/job-id`), and Inngest dedupes events on it. The key is never used as
+ * the `jobId` itself: that let one caller's key collide with another caller's
+ * job, and dropped a different plan sent under a reused key while answering `202`.
  */
 export async function POST(req: Request) {
 	const guarded = await guardCostRoute(req, { scope: "jobs", maxBodyBytes: MAX_JOB_BODY_BYTES });
@@ -54,7 +53,10 @@ export async function POST(req: Request) {
 	}
 
 	const request: JobRequest = {
-		jobId: idempotencyKey ?? randomUUID(),
+		jobId:
+			idempotencyKey === null
+				? randomUUID()
+				: deriveJobId(guarded.userId, idempotencyKey, parsed.data),
 		userId: guarded.userId,
 		plan: parsed.data,
 	};

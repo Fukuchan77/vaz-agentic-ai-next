@@ -35,7 +35,7 @@ Tasks are managed via **mise** (`mise.toml` is the source of truth). Direct `pnp
 
 | Action | Mise Task | Direct Command (Single / Specific Target) |
 | --- | --- | --- |
-| Dev server (Turbopack) | `mise run dev` | `pnpm --filter @vaz/web exec next dev` |
+| Dev server (Turbopack) | `mise run dev` (loopback only; `mise run dev:lan` for other machines) | `pnpm --filter @vaz/web exec next dev --hostname 127.0.0.1` |
 | Build (production) | `mise run build` | `NODE_ENV=production pnpm --filter @vaz/web exec next build` |
 | Bundle size budget | `mise run size` | `pnpm exec size-limit` (limits in `.size-limit.json`; needs `mise run build` first, so it is the separate CI job `tests.yml` `bundle-size`, not part of `check`) |
 | Unit tests (all workspace) | `mise run test:run` | `pnpm exec vitest run` |
@@ -64,6 +64,15 @@ Tasks are managed via **mise** (`mise.toml` is the source of truth). Direct `pnp
 | Single Python test (`services/agent`) | — | `cd services/agent && uv run pytest tests/test_eval.py::test_name -v` |
 | Single Python test (`services/api`) | — | `cd services/api && uv run pytest tests/unit/stores/test_session_store.py::test_name -v` |
 | OpenAPI TS Codegen | `mise run openapi:gen` | Regenerates `packages/schemas/src/generated/{agent-service,api-service}.ts` (+ snapshots, incl. `services/api`'s SSE-event JSON Schema) from both FastAPI lanes' Pydantic models |
+
+## Before claiming done
+
+A proxy signal is not the fact you want to confirm ([cross-repo review §13](docs/cross-repo-adoption-review.md)).
+
+- For each behaviour a test claims to protect, break the code and see that test fail. A green gate and coverage do not show this.
+- A manual or benchmark PASS states what was measured, and fails when the step it measures did not run.
+- A new or changed workflow counts as working only after a run on GitHub. Check that a pinned Action commit exists.
+- A backend (model, provider) counts as supported only after one successful run against the real thing.
 
 ## Code Style & Language Conventions
 
